@@ -18,3 +18,11 @@ vitest.config.d.ts
 # internal planning / local dev config — keep out of the repo
 docs/
 .claude/
+
+# design spikes, snapshots and design-tool state kept local
+/field-notes-alive.html
+/field-notes-spike.html
+/press-alive-spike.html
+/press-spike.html
+*.zip
+.impeccable/

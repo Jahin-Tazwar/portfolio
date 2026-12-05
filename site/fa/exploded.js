@@ -1,0 +1,398 @@
+/* Field Alive: exploded-view engine.
+   FA.Exploded.mount(host, project, { reduce, touch }) draws project.view (see fa/projects.js) as a
+   CSS 3D drawing that starts assembled and explodes on request. The stage is a focusable group
+   (Enter takes it apart, arrows turn it); the 3D DOM inside is aria-hidden, the numbered parts list
+   is the accessible path, and the notes panel announces the selected part. */
+(function () {
+  var uid = 0;
+  var YAW = -32, PITCH = 56, YAW_RANGE = 35, PITCH_MIN = 40, PITCH_MAX = 72;
+
+  function esc(s) { return String(s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); }
+  function strip(s) { return String(s).replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
+
+  // five faces of a box whose footprint is centred on (ox, oy), base at z = 0
+  function boxFaces(w, d, h, ox, oy, top, front) {
+    ox = ox || 0; oy = oy || 0;
+    function f(cls, l, t, fw, fh, tf, origin, inner) {
+      return '<div class="xv-f ' + cls + '" style="left:' + l + 'px;top:' + t + 'px;width:' + fw + 'px;height:' + fh + 'px;transform-origin:' + origin + ';transform:' + tf + '">' + (inner || '') + '</div>';
+    }
+    return f('t', ox - w / 2, oy - d / 2, w, d, 'translateZ(' + h + 'px)', '50% 50%', top)
+      + f('s', ox - w / 2, oy + d / 2 - h, w, h, 'rotateX(-90deg)', '50% 100%', front)
+      + f('n', ox - w / 2, oy - d / 2, w, h, 'rotateX(90deg)', '50% 0')
+      + f('e', ox + w / 2 - h, oy - d / 2, h, d, 'rotateY(90deg)', '100% 50%')
+      + f('w', ox - w / 2, oy - d / 2, h, d, 'rotateY(-90deg)', '0 50%');
+  }
+  function partFaces(pt) {
+    var w = pt.box[0], d = pt.box[1], h = pt.box[2];
+    if (pt.kind === 'frame') { // a ring: four bars around an open middle
+      var r = pt.ring || 20;
+      return boxFaces(w, r, h, 0, -(d / 2 - r / 2), pt.top) + boxFaces(w, r, h, 0, d / 2 - r / 2)
+        + boxFaces(r, d - 2 * r, h, -(w / 2 - r / 2), 0) + boxFaces(r, d - 2 * r, h, w / 2 - r / 2, 0);
+    }
+    return boxFaces(w, d, h, 0, 0, pt.top, pt.front);
+  }
+
+  // orthographic projection used only to fit the drawing to the sheet
+  function project(x, y, z, yaw, pitch) {
+    var a = yaw * Math.PI / 180, p = pitch * Math.PI / 180;
+    var x1 = x * Math.cos(a) - y * Math.sin(a), y1 = x * Math.sin(a) + y * Math.cos(a);
+    return [x1, y1 * Math.cos(p) - z * Math.sin(p)];
+  }
+  function bounds(parts, key, yaws, pitches) {
+    var b = [Infinity, Infinity, -Infinity, -Infinity];
+    parts.forEach(function (pt) {
+      var c = pt[key], w = pt.box[0] / 2, d = pt.box[1] / 2, h = pt.box[2];
+      yaws.forEach(function (yw) { pitches.forEach(function (pc) {
+        [-w, w].forEach(function (dx) { [-d, d].forEach(function (dy) { [0, h].forEach(function (dz) {
+          var q = project(c[0] + dx, c[1] + dy, c[2] + dz, yw, pc);
+          if (q[0] < b[0]) b[0] = q[0]; if (q[1] < b[1]) b[1] = q[1];
+          if (q[0] > b[2]) b[2] = q[0]; if (q[1] > b[3]) b[3] = q[1];
+        }); }); });
+      }); });
+    });
+    return b;
+  }
+
+  function mount(host, proj, opts) {
+    opts = opts || {};
+    var view = proj.view, parts = view.parts, id = ++uid;
+    var reduce = !!opts.reduce, touch = !!opts.touch, base = YAW;
+    var byId = {}; parts.forEach(function (p) { byId[p.id] = p; });
+    var state = 'assembled', sel = null, hover = null, yaw = base, pitch = PITCH;
+    var narrow = host.clientWidth < 560;
+
+    // ---------- markup ----------
+    var sceneHtml = '<div class="xv-floor"></div>';
+    parts.forEach(function (pt, i) {
+      var sw = pt.box[0] + 22, sd = pt.box[1] + 22;
+      sceneHtml += '<i class="xv-shd" data-i="' + i + '" style="left:' + (-sw / 2) + 'px;top:' + (-sd / 2) + 'px;width:' + sw + 'px;height:' + sd + 'px"></i>';
+    });
+    parts.forEach(function (pt, i) {
+      sceneHtml += '<div class="xv-part k-' + pt.kind + '" data-i="' + i + '">' + partFaces(pt)
+        + '<i class="xv-port" style="transform:translateZ(' + pt.box[2] + 'px)"></i></div>';
+    });
+    function status(pt) { return pt.kind === 'ghost' ? 'planned' : (pt.status || ''); }
+    function statusHtml(pt) { return status(pt) ? ' <span class="planned">' + esc(status(pt)) + '</span>' : ''; }
+    var unbuilt = parts.some(function (pt) { return pt.kind === 'ghost'; }) || (view.links || []).some(function (l) { return l[3] === 'planned'; });
+    var listHtml = parts.map(function (pt, i) {
+      return '<li><button type="button" aria-pressed="false" data-i="' + i + '"' + (pt.kind === 'ghost' ? ' class="ghost"' : '') + '>'
+        + '<span class="n" aria-hidden="true">' + pt.n + '</span><span class="nm">' + esc(pt.name) + statusHtml(pt)
+        + '<span class="fi">' + esc(pt.file) + '</span></span></button></li>';
+    }).join('');
+    var label = 'Exploded drawing of ' + strip(proj.name) + ', ' + parts.length + ' parts';
+    var keys = touch
+      ? 'Take it apart with the button, then tap a part to read about it. The same parts are listed below the drawing.'
+      : 'Enter or Space takes it apart and puts it back together. Arrow keys turn it, Home resets the angle, Escape clears the selected part. The same parts are listed below the drawing.';
+
+    host.innerHTML =
+      '<div class="xv' + (touch ? ' xv-touch' : '') + '" data-state="assembled" style="--xv-h:' + (view.h || 380) + 'px">'
+      + '<div class="xv-sheet">'
+      + '<div class="xv-stage" tabindex="0" role="group" aria-roledescription="interactive drawing" aria-label="' + esc(label) + '" aria-describedby="xvKeys' + id + '">'
+      + '<p class="xv-sr" id="xvKeys' + id + '">' + esc(keys) + '</p>'
+      + '<div class="xv-persp" aria-hidden="true"><div class="xv-cam">' + sceneHtml + '</div></div>'
+      + '<svg class="xv-wires" aria-hidden="true"><defs>'
+      + '<marker id="xvA' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--slate)"/></marker>'
+      + '<marker id="xvH' + id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--oxblood)"/></marker>'
+      + '</defs></svg>'
+      + '<div class="xv-tags" aria-hidden="true"></div>'
+      + '<div class="xv-hud"><button type="button" class="xv-go" aria-pressed="false">Take it apart</button>'
+      + '<span class="xv-hint">' + (touch ? 'Tap a part' : 'Drag to turn it') + '</span>'
+      + '<button type="button" class="xv-reset" hidden>Reset view</button></div>'
+      + '<div class="xv-title" aria-hidden="true"><span><b>' + esc(proj.name) + '</b></span><span>drawn from the source</span>'
+      + (unbuilt ? '<span class="xv-key"><i></i>not built yet</span>' : '') + '</div>'
+      + '</div>'
+      + '<div class="xv-below"><ol class="xv-list" aria-label="Parts of ' + esc(strip(proj.name)) + '">' + listHtml + '</ol>'
+      + '<div class="xv-info" aria-live="polite"></div></div>'
+      + '</div></div>';
+
+    var root = host.querySelector('.xv'), stage = root.querySelector('.xv-stage'), cam = root.querySelector('.xv-cam');
+    var partEls = [].slice.call(root.querySelectorAll('.xv-part')), shdEls = [].slice.call(root.querySelectorAll('.xv-shd'));
+    var portEls = partEls.map(function (el) { return el.querySelector('.xv-port'); });
+    var svg = root.querySelector('.xv-wires'), tagsEl = root.querySelector('.xv-tags');
+    var goBtn = root.querySelector('.xv-go'), resetBtn = root.querySelector('.xv-reset'), info = root.querySelector('.xv-info');
+    var listBtns = [].slice.call(root.querySelectorAll('.xv-list button'));
+    if (narrow || touch) root.classList.add('xv-nolabels');
+
+    // overlay elements, built once and moved each frame
+    var NS = 'http://www.w3.org/2000/svg';
+    function el(tag, cls) { var e = document.createElementNS(NS, tag); if (cls) e.setAttribute('class', cls); svg.appendChild(e); return e; }
+    var links = (view.links || []).map(function (l) {
+      var o = { a: byId[l[0]], b: byId[l[1]], label: l[2], opt: l[3] || '' };
+      o.path = el('path', 'fl' + (o.opt === 'planned' ? ' planned' : ''));
+      o.text = el('text', 'fx'); o.text.textContent = o.label; o.text.setAttribute('text-anchor', 'middle');
+      return o;
+    });
+    var leaders = parts.map(function () { return { line: el('path', 'ld'), dot: el('circle', 'dot') }; });
+    leaders.forEach(function (l) { l.dot.setAttribute('r', '2'); });
+    var tags = parts.map(function (pt, i) {
+      var b = document.createElement('span'); b.className = 'xv-tag'; b.setAttribute('data-i', i);
+      if (pt.kind === 'ghost') b.className += ' ghost';
+      b.innerHTML = '<b>' + pt.n + '</b><em>' + esc(pt.name) + '</em>';
+      tagsEl.appendChild(b); return b;
+    });
+
+    // ---------- camera ----------
+    var fit = { assembled: null, exploded: null };
+    function computeFit() {
+      var W = stage.clientWidth, H = stage.clientHeight;
+      // a phone cannot turn the model, so on a narrow stage pick the angle that lets the exploded view fill it
+      if (narrow) {
+        var bestS = -1, bestY = YAW;
+        [-32, -44, -56, -68, -20].forEach(function (y) {
+          var b = bounds(parts, 'e', [y], [PITCH]);
+          var sc = Math.min((W - 40) / (b[2] - b[0]), (H - 96) / (b[3] - b[1]));
+          if (sc > bestS * 1.06) { bestS = sc; bestY = y; }
+        });
+        if (bestY !== base) { if (Math.abs(yaw - base) < 0.5) yaw = bestY; base = bestY; }
+      } else if (!narrow && base !== YAW) { if (Math.abs(yaw - base) < 0.5) yaw = YAW; base = YAW; }
+      ['assembled', 'exploded'].forEach(function (k) {
+        var key = k === 'assembled' ? 'a' : 'e';
+        var yaws = touch ? [base] : [base - YAW_RANGE, base, base + YAW_RANGE], pitches = touch ? [PITCH] : [PITCH_MIN, PITCH, PITCH_MAX];
+        var all = bounds(parts, key, yaws, pitches), now = bounds(parts, key, [base], [PITCH]);
+        var padX = narrow ? 40 : 90, padY = narrow ? 96 : 120;
+        var sAll = Math.min((W - padX) / (all[2] - all[0]), (H - padY) / (all[3] - all[1]));
+        var sNow = Math.min((W - padX) / (now[2] - now[0]), (H - padY) / (now[3] - now[1]));
+        var s = Math.min(k === 'assembled' ? 1.2 : 1.1, Math.max(sAll, sNow * 0.86));
+        fit[k] = { s: s, cx: (now[0] + now[2]) / 2, cy: (now[1] + now[3]) / 2 };
+      });
+    }
+    function camTransform() {
+      var f = fit[state];
+      var lift = narrow ? 10 : 18; // leave room for the HUD row
+      return 'translate(' + (-f.cx * f.s).toFixed(1) + 'px,' + (-f.cy * f.s + lift).toFixed(1) + 'px) scale(' + f.s.toFixed(3) + ') rotateX(' + pitch.toFixed(1) + 'deg) rotateZ(' + yaw.toFixed(1) + 'deg)';
+    }
+
+    // ---------- parts ----------
+    function place(animate) {
+      var n = parts.length;
+      parts.forEach(function (pt, i) {
+        var c = state === 'exploded' ? pt.e : pt.a;
+        var lift = (state === 'exploded' && sel === i) ? 14 : 0;
+        var delay = (!animate || reduce) ? 0 : (state === 'exploded' ? i : (n - 1 - i)) * 60;
+        partEls[i].style.transitionDelay = delay + 'ms';
+        shdEls[i].style.transitionDelay = delay + 'ms';
+        partEls[i].style.transform = 'translate3d(' + c[0] + 'px,' + c[1] + 'px,' + (c[2] + lift) + 'px)';
+        var z = c[2] + lift, k = 1 + z / 520;
+        shdEls[i].style.transform = 'translate3d(' + c[0] + 'px,' + c[1] + 'px,1px) scale(' + k.toFixed(3) + ')';
+        shdEls[i].style.opacity = Math.max(0.16, 0.85 - z / 380).toFixed(2);
+      });
+      cam.style.transform = camTransform();
+    }
+
+    // ---------- overlay ----------
+    function draw() {
+      var sr = stage.getBoundingClientRect();
+      if (!sr.width) return;
+      svg.setAttribute('viewBox', '0 0 ' + sr.width + ' ' + sr.height);
+      var P = portEls.map(function (p) { var r = p.getBoundingClientRect(); return [r.left - sr.left, r.top - sr.top]; });
+      var cx = 0, cy = 0; P.forEach(function (q) { cx += q[0]; cy += q[1]; }); cx /= P.length; cy /= P.length;
+      var active = sel != null ? sel : hover;
+
+      links.forEach(function (l) {
+        var ia = parts.indexOf(l.a), ib = parts.indexOf(l.b), A = P[ia], B = P[ib];
+        var dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1;
+        var bow = l.opt === 'curve' ? 0.32 : 0.14;
+        var nx = -dy / len, ny = dx / len; if (ny > 0) { nx = -nx; ny = -ny; } // bow upward on screen
+        var C = [(A[0] + B[0]) / 2 + nx * len * bow, (A[1] + B[1]) / 2 + ny * len * bow];
+        var trim = 8, ua = [(C[0] - A[0]), (C[1] - A[1])], ub = [(C[0] - B[0]), (C[1] - B[1])];
+        var la = Math.hypot(ua[0], ua[1]) || 1, lb = Math.hypot(ub[0], ub[1]) || 1;
+        var A2 = [A[0] + ua[0] / la * trim, A[1] + ua[1] / la * trim], B2 = [B[0] + ub[0] / lb * trim, B[1] + ub[1] / lb * trim];
+        l.path.setAttribute('d', 'M' + A2[0].toFixed(1) + ' ' + A2[1].toFixed(1) + 'Q' + C[0].toFixed(1) + ' ' + C[1].toFixed(1) + ' ' + B2[0].toFixed(1) + ' ' + B2[1].toFixed(1));
+        var hot = active != null && (ia === active || ib === active), dim = active != null && !hot;
+        var mk = 'url(#' + (hot ? 'xvH' : 'xvA') + id + ')';
+        l.path.setAttribute('marker-end', l.opt === 'planned' ? '' : mk);
+        l.path.setAttribute('marker-start', l.opt === 'both' ? mk : '');
+        l.path.classList.toggle('hot', hot); l.path.classList.toggle('dim', dim);
+        var M = [0.25 * A[0] + 0.5 * C[0] + 0.25 * B[0], 0.25 * A[1] + 0.5 * C[1] + 0.25 * B[1]];
+        l.text.setAttribute('x', M[0].toFixed(1)); l.text.setAttribute('y', (M[1] - 5).toFixed(1));
+        l.text.classList.toggle('hot', hot); l.text.classList.toggle('dim', dim);
+      });
+
+      // balloons: pushed outward from the drawing's centre, then nudged apart
+      var T = P.map(function (q) {
+        var dx = q[0] - cx, dy = q[1] - cy, d = Math.hypot(dx, dy);
+        if (d < 12) { dx = 0; dy = -1; d = 1; }
+        var r = narrow ? 30 : 40;
+        return [q[0] + dx / d * r, q[1] + dy / d * r - 14];
+      });
+      for (var it = 0; it < 4; it++) {
+        for (var i = 0; i < T.length; i++) for (var j = i + 1; j < T.length; j++) {
+          var ddx = T[j][0] - T[i][0], ddy = T[j][1] - T[i][1], dd = Math.hypot(ddx, ddy) || 1;
+          if (dd < 28) { var push = (28 - dd) / 2; T[i][0] -= ddx / dd * push; T[i][1] -= ddy / dd * push; T[j][0] += ddx / dd * push; T[j][1] += ddy / dd * push; }
+        }
+      }
+      T.forEach(function (t, i) {
+        t[0] = Math.max(24, Math.min(sr.width - 24, t[0])); t[1] = Math.max(58, Math.min(sr.height - 22, t[1]));
+        var tg = tags[i], on = active === i, dim = active != null && !on;
+        tg.style.left = t[0].toFixed(1) + 'px'; tg.style.top = t[1].toFixed(1) + 'px';
+        tg.classList.toggle('flip', t[0] < P[i][0] - 4 || t[0] > sr.width - 150);
+        tg.classList.toggle('on', on); tg.classList.toggle('dim', dim);
+        var q = P[i], vx = t[0] - q[0], vy = t[1] - q[1], vl = Math.hypot(vx, vy) || 1;
+        var ex = t[0] - vx / vl * 11, ey = t[1] - vy / vl * 11;
+        leaders[i].line.setAttribute('d', 'M' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + 'L' + ex.toFixed(1) + ' ' + ey.toFixed(1));
+        leaders[i].line.classList.toggle('hot', on);
+        leaders[i].dot.setAttribute('cx', q[0].toFixed(1)); leaders[i].dot.setAttribute('cy', q[1].toFixed(1));
+        leaders[i].dot.classList.toggle('hot', on);
+      });
+    }
+    var until = 0, rafId = 0;
+    function frame() { draw(); rafId = performance.now() < until ? requestAnimationFrame(frame) : 0; }
+    function track(ms) { until = Math.max(until, performance.now() + ms); if (!rafId) rafId = requestAnimationFrame(frame); }
+
+    // ---------- selection and notes ----------
+    function notes() {
+      var i = sel != null ? sel : hover;
+      if (i == null) {
+        info.innerHTML = '<p class="flow">' + esc(view.flow) + '</p><p class="muted">'
+          + (state === 'exploded' ? 'Pick a numbered part to see what it does and what it talks to.' : 'Take it apart to see the pieces, or pick one from the list.')
+          + (unbuilt ? ' Dashed lines and parts are not built yet.' : '') + '</p>';
+        return;
+      }
+      var pt = parts[i];
+      var talk = (view.links || []).filter(function (l) { return l[0] === pt.id || l[1] === pt.id; }).map(function (l) {
+        var other = byId[l[0] === pt.id ? l[1] : l[0]].name, lab = esc(l[2]), plan = l[3] === 'planned' ? ' <span class="planned">planned</span>' : '';
+        if (l[3] === 'both') return '<li>trades ' + lab + ' with ' + esc(other) + plan + '</li>';
+        return l[0] === pt.id ? '<li>sends ' + lab + ' to ' + esc(other) + plan + '</li>' : '<li>gets ' + lab + ' from ' + esc(other) + plan + '</li>';
+      }).join('');
+      info.innerHTML = '<h4><span class="n" aria-hidden="true">' + pt.n + '</span>' + esc(pt.name) + statusHtml(pt) + '</h4><code>' + esc(pt.file) + '</code>'
+        + '<dl><dt>What it does</dt><dd>' + pt.what + '</dd><dt>Why it exists</dt><dd>' + pt.why + '</dd>'
+        + (talk ? '<dt>Talks to</dt><dd><ul>' + talk + '</ul></dd>' : '')
+        + '<dt>Built with</dt><dd class="tech">' + pt.tech.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</dd></dl>';
+    }
+    // the notes panel is as tall as its longest entry, so previews never move the page
+    function sizeNotes() {
+      var keepSel = sel, keepHover = hover, max = 0;
+      info.style.minHeight = '';
+      if (touch) return; // no hover on touch, so nothing can make the panel resize under the pointer
+      for (var i = -1; i < parts.length; i++) {
+        sel = i < 0 ? null : i; hover = null; notes();
+        max = Math.max(max, info.offsetHeight);
+      }
+      sel = keepSel; hover = keepHover; notes();
+      info.style.minHeight = max + 'px';
+    }
+    function paintSel() {
+      var a = sel != null ? sel : hover;
+      partEls.forEach(function (p, i) { p.classList.toggle('on', a === i); p.classList.toggle('dim', a != null && a !== i); });
+      shdEls.forEach(function (s, i) { s.classList.toggle('dim', a != null && a !== i); });
+      listBtns.forEach(function (b, i) { b.setAttribute('aria-pressed', String(sel === i)); });
+    }
+    function select(i, fromList) {
+      sel = (sel === i) ? null : i;
+      if (sel != null && state !== 'exploded') { setState('exploded'); }
+      else { place(false); track(reduce ? 60 : 700); }
+      paintSel(); notes(); draw();
+    }
+    function preview(i) {
+      if (hover === i) return; hover = i;
+      if (sel == null) { paintSel(); notes(); }
+      draw();
+    }
+
+    // ---------- explode / reassemble ----------
+    function setState(s) {
+      if (s === state) return;
+      state = s; root.setAttribute('data-state', s);
+      goBtn.setAttribute('aria-pressed', String(s === 'exploded'));
+      goBtn.textContent = s === 'exploded' ? 'Put it back together' : 'Take it apart';
+      if (s === 'assembled') { sel = null; hover = null; paintSel(); }
+      place(true); notes();
+      track(reduce ? 60 : 900 + parts.length * 60 + 200);
+    }
+    goBtn.addEventListener('click', function () { setState(state === 'exploded' ? 'assembled' : 'exploded'); });
+
+    listBtns.forEach(function (b, i) {
+      b.addEventListener('click', function () { select(i, true); });
+      if (!touch) {
+        b.addEventListener('mouseenter', function () { preview(i); });
+        b.addEventListener('mouseleave', function () { preview(null); });
+      }
+    });
+    tags.forEach(function (t, i) {
+      t.addEventListener('click', function (e) { e.stopPropagation(); select(i); });
+      if (!touch) { t.addEventListener('mouseenter', function () { preview(i); }); t.addEventListener('mouseleave', function () { preview(null); }); }
+    });
+
+    // ---------- pointer: point at parts, drag to turn ----------
+    var drag = null, suppress = false, onMove = null, onUp = null;
+    partEls.forEach(function (p, i) {
+      p.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !drag) preview(i); });
+      p.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !drag) preview(null); });
+    });
+    stage.addEventListener('click', function (e) {
+      if (suppress) { suppress = false; return; }
+      if (e.target.closest('.xv-hud')) return;
+      var part = e.target.closest('.xv-part');
+      if (part) { if (state !== 'exploded') { setState('exploded'); return; } select(+part.getAttribute('data-i')); return; }
+      if (state !== 'exploded') return;
+      if (sel != null) { sel = null; place(false); track(500); paintSel(); notes(); draw(); }
+    });
+    function viewChanged() {
+      resetBtn.hidden = Math.abs(yaw - base) < 0.5 && Math.abs(pitch - PITCH) < 0.5;
+      cam.style.transform = camTransform(); draw();
+    }
+    if (!touch) {
+      stage.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('.xv-hud, .xv-tag')) return;
+        drag = { x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch, moved: false };
+      });
+      window.addEventListener('pointermove', onMove = function (e) {
+        if (!drag) return;
+        var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+        if (!drag.moved) { drag.moved = true; stage.classList.add('drag'); }
+        yaw = Math.max(base - YAW_RANGE, Math.min(base + YAW_RANGE, drag.yaw + dx * 0.3));
+        pitch = Math.max(PITCH_MIN, Math.min(PITCH_MAX, drag.pitch - dy * 0.22));
+        viewChanged();
+      });
+      window.addEventListener('pointerup', onUp = function () {
+        if (!drag) return;
+        if (drag.moved) { suppress = true; setTimeout(function () { suppress = false; }, 0); stage.classList.remove('drag'); }
+        drag = null;
+      });
+    }
+    stage.addEventListener('keydown', function (e) {
+      if (e.target !== stage) return;
+      var k = e.key, used = true;
+      if (k === 'ArrowLeft') yaw = Math.max(base - YAW_RANGE, yaw - 6);
+      else if (k === 'ArrowRight') yaw = Math.min(base + YAW_RANGE, yaw + 6);
+      else if (k === 'ArrowUp') pitch = Math.min(PITCH_MAX, pitch + 4);
+      else if (k === 'ArrowDown') pitch = Math.max(PITCH_MIN, pitch - 4);
+      else if (k === 'Home') { yaw = base; pitch = PITCH; }
+      else if (k === 'Enter' || k === ' ') { setState(state === 'exploded' ? 'assembled' : 'exploded'); }
+      else if (k === 'Escape' && sel != null) { sel = null; place(false); paintSel(); notes(); }
+      else used = false;
+      if (used) { e.preventDefault(); viewChanged(); track(reduce ? 60 : 950); }
+    });
+    resetBtn.addEventListener('click', function () { yaw = base; pitch = PITCH; viewChanged(); track(reduce ? 60 : 950); stage.focus(); });
+
+    // ---------- size ----------
+    function relayout() {
+      var nw = host.clientWidth < 560;
+      if (nw !== narrow) { narrow = nw; root.classList.toggle('xv-nolabels', narrow || touch); }
+      computeFit(); cam.style.transform = camTransform(); draw();
+      if (host.clientWidth !== lastW) { lastW = host.clientWidth; sizeNotes(); }
+    }
+    var lastW = host.clientWidth;
+    var ro = window.ResizeObserver ? new ResizeObserver(function () { relayout(); }) : null;
+    if (ro) ro.observe(stage); else window.addEventListener('resize', relayout);
+
+    computeFit(); place(false); sizeNotes(); paintSel();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (host.isConnected) sizeNotes(); });
+    requestAnimationFrame(draw);
+
+    return {
+      explode: function (on) { setState(on === false ? 'assembled' : 'exploded'); },
+      destroy: function () {
+        if (ro) ro.disconnect(); else window.removeEventListener('resize', relayout);
+        if (onMove) window.removeEventListener('pointermove', onMove);
+        if (onUp) window.removeEventListener('pointerup', onUp);
+        cancelAnimationFrame(rafId); host.innerHTML = '';
+      },
+      root: root
+    };
+  }
+
+  window.FA = window.FA || {};
+  window.FA.Exploded = { mount: mount };
+})();

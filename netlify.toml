@@ -1,8 +1,5 @@
+# The live site is Field Alive: plain HTML, CSS and JS in site/, so there is nothing to build.
+# The React app in src/ is the previous version and is not deployed.
 [build]
-  command = "npm run build"
-  publish = "dist"
-
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+  publish = "site"
+  command = "echo 'site/ is static, nothing to build'"

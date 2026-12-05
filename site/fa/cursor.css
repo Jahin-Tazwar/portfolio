@@ -1,0 +1,50 @@
+/* Field Alive cursor (see fa/cursor.js). Only switched on with a mouse and without reduced motion. */
+html.fa-cur-on, html.fa-cur-on * { cursor: none !important; }
+html.fa-cur-on :is(input, textarea, select, [contenteditable], iframe) { cursor: auto !important; }
+
+/* each piece is its own fixed layer (not grouped), so the block cursor can multiply into the text under it */
+.fa-cur > div { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; transition: opacity 0.18s cubic-bezier(0.2, 0, 0, 1); }
+
+/* the bulb: exactly at the pointer */
+.fa-cur-dot { width: 0; height: 0; }
+.fa-cur-dot i {
+  position: absolute; left: 0; top: 0;
+  width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #fff6df 0 16%, #f0c178 52%, #b9822f 100%);
+  box-shadow: 0 0 0 1.25px rgba(30,27,22,0.82), 0 0 9px 2px rgba(240,193,120,0.5);
+  transition: opacity 0.18s cubic-bezier(0.2, 0, 0, 1), scale 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+/* the ring: size and position are set from script, colour and line from the state */
+.fa-cur-ring {
+  box-sizing: border-box; border: 1.5px solid rgba(30,27,22,0.4); background-color: transparent;
+  transition: opacity 0.18s cubic-bezier(0.2, 0, 0, 1), border-color 0.18s, background-color 0.18s;
+}
+.fa-cur.is-link .fa-cur-ring { border-color: rgba(162,51,39,0.62); background-color: rgba(162,51,39,0.06); }
+.fa-cur.is-frame .fa-cur-ring { border-color: rgba(162,51,39,0.34); }
+.fa-cur.is-turn .fa-cur-ring { border-style: dashed; border-color: rgba(30,27,22,0.5); }
+.fa-cur.is-text .fa-cur-ring { border-color: transparent; background-color: var(--ink, #1e1b16); }
+.fa-cur.is-read .fa-cur-ring { border-color: transparent; background-color: rgba(162,51,39,0.3); mix-blend-mode: multiply; }
+.fa-cur.is-read.idle .fa-cur-ring { animation: faCaret 1.06s steps(1, end) infinite; }
+@keyframes faCaret { 50% { opacity: 0.4; } }
+
+.fa-cur.is-link .fa-cur-dot i, .fa-cur.is-frame .fa-cur-dot i { scale: 0.6; }
+.fa-cur.is-text .fa-cur-dot, .fa-cur.is-read .fa-cur-dot { opacity: 0; }
+.fa-cur.down .fa-cur-dot i { scale: 0.7; }
+.fa-cur.is-hidden > div { opacity: 0; }
+
+/* the byte the block cursor is sitting on, in the same hex the name's bytes use */
+.fa-cur-tag {
+  display: flex; gap: 0.4em; align-items: baseline; opacity: 0; white-space: nowrap;
+  font-family: var(--mono, monospace); font-size: 11px; font-weight: 500; line-height: 1;
+  padding: 3px 5px 4px; border-radius: 4px; background: var(--ink, #1e1b16); color: var(--paper-hi, #fffaf0);
+}
+.fa-cur-tag b { font-weight: 500; }
+.fa-cur-tag span { color: #f0c178; }
+.fa-cur.is-read .fa-cur-tag { opacity: 1; }
+
+/* on the wood and dusk panels */
+.fa-cur.on-dark .fa-cur-ring { border-color: rgba(239,230,210,0.5); }
+.fa-cur.on-dark.is-link .fa-cur-ring { border-color: rgba(240,193,120,0.75); background-color: rgba(240,193,120,0.08); }
+.fa-cur.on-dark.is-frame .fa-cur-ring { border-color: rgba(240,193,120,0.45); }
+.fa-cur.on-dark.is-text .fa-cur-ring { border-color: transparent; background-color: #efe6d2; }
+.fa-cur.on-dark .fa-cur-dot i { box-shadow: 0 0 0 1.25px rgba(255,246,223,0.6), 0 0 10px 3px rgba(240,193,120,0.55); }
