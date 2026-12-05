@@ -184,6 +184,10 @@
   .nav .brand { font-family: var(--display); font-weight: 800; font-size: 1.02rem; margin-right: auto; display: flex; align-items: center; gap: 0.6rem; }
   .nav .brand i { width: 26px; height: 26px; border-radius: 7px; background: var(--wood); color: var(--dusk-1); display: grid; place-items: center; font-family: var(--mono); font-size: 0.8rem; font-style: normal; transition: transform 0.4s var(--spring); }
   .nav .brand:hover i { transform: rotate(-8deg) scale(1.08); }
+  /* the mark is the name being typed: J and the monitor's block cursor, which blinks twice when you come to it */
+  .nav .brand i svg { width: 26px; height: 26px; display: block; }
+  .nav .brand:hover i .cur { animation: brandBlink 0.46s steps(1, end) 2; }
+  @keyframes brandBlink { 50% { opacity: 0; } }
   .nav .links { display: flex; gap: 0.2rem; }
   .nav .links a { font-family: var(--body); font-size: 0.86rem; color: var(--ink-soft); text-decoration: none; padding: 0.4rem 0.7rem; border-radius: 100px; transition: background 0.18s, color 0.18s; }
   .nav .links a:hover { background: var(--bone); color: var(--ink); }
@@ -628,7 +632,7 @@
 
 <!-- NAV -->
 <nav class="nav" id="nav">
-  <span class="brand"><i>JT</i> Jahin Tazwar</span>
+  <span class="brand"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15 7v12.2a4.4 4.4 0 0 1-8.8 0" fill="none" stroke="#ece3cf" stroke-width="4.6"/><rect class="cur" x="19.6" y="13.2" width="8" height="12.4" rx="0.6" fill="#f0c178"/></svg></i> Jahin Tazwar</span>
   <span class="links" id="navLinks">
     <span class="glider" id="glider"></span>
     <a href="#about">About</a>
