@@ -33,6 +33,8 @@
         var dx = e.clientX - down.x, dy = e.clientY - down.y;
         if (it.mode !== 'held') {
           if (Math.hypot(dx, dy) < 7) return;
+          // on a touch screen a vertical start is the page scrolling, never a grab
+          if (e.pointerType === 'touch' && Math.abs(dy) > Math.abs(dx)) { down = null; return; }
           it.mode = 'held'; held = it; it.el.setPointerCapture(e.pointerId);
           it.el.classList.add('held'); layer.classList.add('tossing'); monitor.classList.add('want');
         }
@@ -44,6 +46,12 @@
         if (!down) return;
         if (it.mode === 'held') {
           eat = true;
+          if (e.type === 'pointercancel') {
+            // the browser took the gesture back: no throw, just go home
+            it.mode = 'return'; it.vx = it.vy = 0; it.rest = 0; held = null;
+            it.el.classList.remove('held'); layer.classList.remove('tossing'); monitor.classList.remove('want', 'over');
+            down = null; kick(); return;
+          }
           var h = down.hist, a = h[0], b = h[h.length - 1], dt = Math.max(16, b[2] - a[2]) / 1000;
           it.vx = Math.max(-2600, Math.min(2600, (b[0] - a[0]) / dt)); it.vy = Math.max(-2600, Math.min(2600, (b[1] - a[1]) / dt));
           it.mode = 'loose'; it.rest = 0; held = null;

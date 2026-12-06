@@ -253,6 +253,8 @@
       if (state !== 'exploded' || !pkSeen) { pkStop(); return; }
       var t = now - pkT0, cyc = flow.length * (SEG + GAP) + REST;
       if (t < 0) { pkRaf = requestAnimationFrame(pkFrame); return; }
+      // two full passes, then rest; coming back into view or taking it apart again starts it over
+      if (t >= cyc * 2) { pkStop(); return; }
       t = t % cyc;
       var k = Math.floor(t / (SEG + GAP)), u = (t - k * (SEG + GAP)) / SEG;
       flow.forEach(function (l, j) { l.path.classList.toggle('live', j === k && u <= 1); });

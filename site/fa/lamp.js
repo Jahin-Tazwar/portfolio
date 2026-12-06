@@ -77,12 +77,14 @@
     function aimAt(x, y) {
       var J = joints(), H = toScreen(J.H[0], J.H[1]);
       var a = deg(Math.atan2(y - H[1], x - H[0]));
-      if (a < -90) a += 360;
-      tg.th = Math.max(8, Math.min(212, a));
+      // the shade turns to wherever you point, including up at the wall above it, and always the short way round
+      tg.th = st.th + wrapA(a - st.th);
     }
 
     // ---------- render ----------
     var notePos = [];
+    // the room's light is a full-section layer: only touch it when a value really changes
+    function setv(el, k, v) { var c = el._lv || (el._lv = {}); if (c[k] !== v) { c[k] = v; el.style.setProperty(k, v); } }
     function measure() {
       // keep every note whole on the wall, however narrow the wall is
       var W = wrap.clientWidth;
@@ -103,10 +105,10 @@
       var bx = J.H[0] + 15 * Math.cos(rad(st.th)), by = J.H[1] + 15 * Math.sin(rad(st.th));
       var sc = toScreen(bx, by), rr = room.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
       var rx = sc[0] - rr.left, ry = sc[1] - rr.top;
-      room.style.setProperty('--bx', rx.toFixed(1) + 'px'); room.style.setProperty('--by', ry.toFixed(1) + 'px');
-      room.style.setProperty('--ba', (st.th + 90 - HALF).toFixed(2) + 'deg');
-      wrap.style.setProperty('--bx', (sc[0] - wr.left).toFixed(1) + 'px'); wrap.style.setProperty('--by', (sc[1] - wr.top).toFixed(1) + 'px');
-      wrap.style.setProperty('--ba', (st.th + 90 - HALF).toFixed(2) + 'deg');
+      setv(room, '--bx', rx.toFixed(1) + 'px'); setv(room, '--by', ry.toFixed(1) + 'px');
+      setv(room, '--ba', (st.th + 90 - HALF).toFixed(2) + 'deg');
+      setv(wrap, '--bx', (sc[0] - wr.left).toFixed(1) + 'px'); setv(wrap, '--by', (sc[1] - wr.top).toFixed(1) + 'px');
+      setv(wrap, '--ba', (st.th + 90 - HALF).toFixed(2) + 'deg');
       var hs = toScreen(J.H[0], J.H[1]);
       grab.style.transform = 'translate(' + (hs[0] - wr.left - 24).toFixed(1) + 'px,' + (hs[1] - wr.top - 24).toFixed(1) + 'px)';
       // the switch sits on the lamp's base
@@ -123,11 +125,18 @@
         else dwell[i] = Math.max(0, dwell[i] - dt);
       }
     }
+    function say(text) {
+      count.textContent = text;
+      count.classList.remove('tick'); void count.offsetWidth; count.classList.add('tick');
+    }
     function markFound(i) {
       found[i] = true; nFound++;
       trace[i].classList.add('found');
-      count.textContent = nFound === notes.length ? 'All ' + notes.length + ' notes found. That is the whole wall.' : nFound + ' of ' + notes.length + ' notes found';
-      wrap.classList.add('counting');
+      if (nFound < notes.length) { say(nFound + ' of ' + notes.length + ' notes found'); return; }
+      // the whole wall: every note comes up at once, and the bulb answers
+      say('All ' + notes.length + ' found. You read the whole wall.');
+      wrap.classList.add('complete');
+      if (!reduce) { room.classList.remove('lamp-warm'); void room.offsetWidth; room.classList.add('lamp-warm'); setTimeout(function () { room.classList.remove('lamp-warm'); }, 700); }
     }
 
     // ---------- springs ----------
@@ -150,6 +159,8 @@
     function setOn(v, flicker) {
       on = v; wrap.classList.toggle('on', on); room.classList.toggle('lamp-on', on);
       sw.setAttribute('aria-pressed', String(on));
+      // the first time it comes on, say what the wall is for
+      if (on && !nFound && !count.textContent) count.textContent = notes.length + ' notes on this wall. ' + (touch ? 'Tap the wall to aim the light.' : 'Point to aim the light.');
       if (on && flicker && !reduce) { room.classList.add('lamp-warm'); setTimeout(function () { room.classList.remove('lamp-warm'); }, 700); }
       measure(); kick();
     }
@@ -175,8 +186,8 @@
     // ---------- keyboard ----------
     grab.addEventListener('keydown', function (e) {
       var k = e.key, used = true;
-      if (k === 'ArrowLeft') tg.th = Math.min(212, tg.th + 8);
-      else if (k === 'ArrowRight') tg.th = Math.max(8, tg.th - 8);
+      if (k === 'ArrowLeft') tg.th += 8;
+      else if (k === 'ArrowRight') tg.th -= 8;
       else if (k === 'ArrowUp') tg.a1 = Math.max(-140, tg.a1 - 6);
       else if (k === 'ArrowDown') tg.a1 = Math.min(-30, tg.a1 + 6);
       else if (k === 'Enter' || k === ' ') setOn(!on, true);

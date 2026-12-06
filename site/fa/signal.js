@@ -60,8 +60,10 @@
       var W = doc.clientWidth, H = doc.scrollHeight;
       svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       svg.style.height = H + 'px';
-      var wrap = document.querySelector('#work .wrap') || document.body, wl = rectDoc(wrap).l;
-      var gx = wl >= 72 ? Math.round(wl - 36) : Math.max(7, Math.round(wl / 2));
+      // the wire runs in the margin, measured from where the content starts, not from the wrap's edge
+      var wrap = document.querySelector('#work .wrap') || document.body;
+      var cl = rectDoc(wrap).l + (parseFloat(getComputedStyle(wrap).paddingLeft) || 0);
+      var gx = cl >= 120 ? Math.round(cl - 77) : Math.max(7, Math.round(cl / 2));
       var m = rectDoc(start), hero = rectDoc(opts.hero || start.parentNode);
       var sx = m.l + m.w / 2, sy = m.b - 4, hy = hero.b - 30;
       var er = rectDoc(end), ey = er.t + Math.min(30, er.h / 2), ex = er.l - 2;
@@ -73,7 +75,9 @@
       for (var i = 1; i < pts.length; i++) { var L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push({ a: pts[i - 1], b: pts[i], s0: total, L: L }); total += L; }
       trace.style.strokeDasharray = total + ' ' + total;
       ports.forEach(function (p) {
-        var y = Math.max(hy, Math.min(ey, portY(p))), pr = rectDoc(p.el), x2 = pr.l - 6;
+        // data-port-x names a child whose left edge the branch should reach instead of the element's own
+        var xs = p.el.getAttribute('data-port-x'), xa = xs ? p.el.querySelector(xs) : null;
+        var y = Math.max(hy, Math.min(ey, portY(p))), pr = rectDoc(xa || p.el), x2 = pr.l - (xa ? 1 : 6);
         p.s = sAtY(y); p.y = y;
         p.stub.setAttribute('d', 'M' + gx + ' ' + y.toFixed(1) + 'H' + Math.max(gx + 4, x2).toFixed(1));
         var sl = Math.max(4, x2 - gx); p.stub.style.strokeDasharray = sl + ' ' + sl; p.stub.style.setProperty('--sl', sl);
@@ -122,6 +126,8 @@
         else if (p.on && cur < p.s - 40) { p.on = false; p.stub.classList.remove('on'); p.node.classList.remove('on'); }
       });
       byte.classList.toggle('home', cur >= total - 1);
+      // parked at the monitor it holds still; the monitor already has a blinking cursor of its own
+      byte.classList.toggle('start', cur < 1);
     }
     function frame() {
       raf = 0;
@@ -145,6 +151,10 @@
     window.addEventListener('resize', relayout);
     if (window.ResizeObserver) new ResizeObserver(relayout).observe(document.body);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+    // ports are measured where they stand; a section still sliding in from its reveal would put a branch a few pixels low
+    document.addEventListener('transitionend', function (e) {
+      if (e.propertyName === 'transform' && e.target.classList && e.target.classList.contains('reveal')) relayout();
+    });
     layout();
 
     if (reduce) {

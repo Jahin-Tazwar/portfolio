@@ -168,14 +168,14 @@
   border: 0; border-radius: 100px; padding: 0.45rem 0.9rem; cursor: pointer;
   transition: transform 0.2s var(--spring), background 0.18s;
 }
-.xv-go:hover { background: var(--oxblood-deep); transform: translateY(-1px); }
+@media (hover: hover) { .xv-go:hover { background: var(--oxblood-deep); transform: translateY(-1px); } }
 .xv-go:active { transform: translateY(1px) scale(0.98); }
 .xv-go[aria-pressed="true"] { background: var(--paper-hi); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
-.xv-go[aria-pressed="true"]:hover { background: var(--bone); }
+@media (hover: hover) { .xv-go[aria-pressed="true"]:hover { background: var(--bone); } }
 .xv-hint { font-family: var(--mono); font-size: 0.66rem; color: var(--ink-faint); }
 .xv-reset { margin-left: auto; font-family: var(--mono); font-size: 0.68rem; color: var(--ink-soft); background: var(--paper-hi); border: 1px solid var(--rule); border-radius: 6px; padding: 0.25rem 0.5rem; cursor: pointer; }
 .xv-reset[hidden] { display: none; }
-.xv-reset:hover { border-color: var(--brass); color: var(--ink); }
+@media (hover: hover) { .xv-reset:hover { border-color: var(--brass); color: var(--ink); } }
 
 .xv-title {
   position: absolute; z-index: 4; right: 20px; bottom: 18px; display: grid; grid-template-columns: auto auto; pointer-events: none;
@@ -199,7 +199,7 @@
   font: inherit; color: var(--ink); background: none; border: 0; border-radius: 6px; padding: 0.3rem 0.45rem; cursor: pointer;
   transition: background 0.15s;
 }
-.xv-list button:hover { background: rgba(194,136,46,0.12); }
+@media (hover: hover) { .xv-list button:hover { background: rgba(194,136,46,0.12); } }
 .xv-list button[aria-pressed="true"] { background: rgba(162,51,39,0.1); }
 .xv-list .n { font-family: var(--mono); font-size: 0.7rem; font-weight: 600; color: var(--ink-soft); text-align: center; border: 1px solid var(--ink-faint); border-radius: 50%; width: 20px; height: 20px; line-height: 18px; align-self: center; }
 .xv-list button[aria-pressed="true"] .n { background: var(--oxblood); border-color: var(--oxblood); color: #fff; }

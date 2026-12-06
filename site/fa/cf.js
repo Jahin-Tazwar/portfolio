@@ -22,8 +22,9 @@
   function timeout(p, ms) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, ms); })]); }
 
   // ---------- data ----------
-  function readCache() {
-    try { var c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && c.result && Date.now() - c.fetchedAt < FRESH) return c; } catch (e) {}
+  // any = true returns the browser's last live copy however old it is, for when nothing answers
+  function readCache(any) {
+    try { var c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && c.result && (any || Date.now() - c.fetchedAt < FRESH)) return c; } catch (e) {}
     return null;
   }
   function writeCache(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
@@ -39,7 +40,12 @@
       })
       .then(function (d) { writeCache(d); return { data: d, how: 'live' }; })
       .catch(function () {
-        return timeout(fetch(base + 'data/codeforces-snapshot.json').then(json), 6000).then(function (d) { return { data: d, how: 'snapshot' }; });
+        // nothing live answered: show the newest saved copy, this browser's own or the one shipped with the site,
+        // and say that it is a saved copy and from when
+        var mine = readCache(true);
+        return timeout(fetch(base + 'data/codeforces-snapshot.json').then(json), 6000)
+          .then(function (d) { return { data: mine && mine.fetchedAt > d.fetchedAt ? mine : d, how: 'saved' }; },
+                function (err) { if (mine) return { data: mine, how: 'saved' }; throw err; });
       });
   }
 
@@ -124,7 +130,9 @@
 
     function pick(i, quiet) {
       if (!subs.length) return;
-      idx = Math.max(0, Math.min(subs.length - 1, i));
+      i = Math.max(0, Math.min(subs.length - 1, i));
+      if (i === idx && !quiet) return;
+      idx = i;
       var s = subs[idx], x = xs[idx] + 1.2, gp = CF.group(s.v);
       cursor.setAttribute('x1', x); cursor.setAttribute('x2', x); cursor.style.opacity = 1;
       mark.setAttribute('cx', x); mark.style.opacity = 1; mark.setAttribute('class', 'mk ' + gp);
@@ -141,10 +149,23 @@
       for (var i = 0; i < xs.length; i++) { var dd = Math.abs(xs[i] - x); if (dd <= bd) { bd = dd; best = i; } }
       return best;
     }
-    body.addEventListener('pointermove', function (e) { if (drawn) pick(nearest(e.clientX)); });
-    body.addEventListener('pointerdown', function (e) { if (drawn) pick(nearest(e.clientX)); });
+    // scrubbing with a pointer would make a screen reader read every submission it passes, so the readout
+    // only speaks for keyboard steps
+    function byPointer(e) { if (!drawn) return; read.setAttribute('aria-live', 'off'); pick(nearest(e.clientX)); }
+    // a finger picks on release, or scrubs once it moves sideways; a vertical start is the page scrolling
+    var tdown = null;
+    body.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') tdown = { x: e.clientX, y: e.clientY, scrub: false }; else byPointer(e); });
+    body.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'touch') { byPointer(e); return; }
+      if (!tdown) return;
+      if (!tdown.scrub) { var dx = Math.abs(e.clientX - tdown.x), dy = Math.abs(e.clientY - tdown.y); if (dx + dy < 6) return; if (dy > dx) { tdown = null; return; } tdown.scrub = true; }
+      byPointer(e);
+    });
+    body.addEventListener('pointerup', function (e) { if (e.pointerType === 'touch' && tdown) { byPointer(e); tdown = null; } });
+    body.addEventListener('pointercancel', function () { tdown = null; });
     body.addEventListener('keydown', function (e) {
       if (!drawn) return;
+      read.setAttribute('aria-live', 'polite');
       var k = e.key;
       if (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'Home' || k === 'End') {
         e.preventDefault();
@@ -167,11 +188,14 @@
     function summary(how, data) {
       var c = info.complete, first = info.first ? MONTHS[new Date(info.first * 1000).getMonth()] + ' ' + new Date(info.first * 1000).getFullYear() : '';
       var langs = info.langs.map(function (l) { return l.name + ' ' + l.n; }).join(', ');
-      sum.innerHTML = (c ? 'All ' + info.total + ' of my submissions since ' + first + ': ' : 'My latest ' + info.total + ' submissions: ')
+      var asOf = how === 'saved' ? 'As of ' + day(data.fetchedAt / 1000) + ', ' : '';
+      sum.innerHTML = asOf + (c ? (asOf ? 'all ' : 'All ') + info.total + ' of my submissions since ' + first + ': ' : (asOf ? 'my latest ' : 'My latest ') + info.total + ' submissions: ')
         + '<b>' + info.solved + '</b> different problems solved, ' + info.accepted + ' accepted runs. Languages: ' + langs + '.'
         + (info.lastAccepted ? ' Most recent solve: <a class="ink ink-d" href="' + info.lastAccepted.url + '" target="_blank" rel="noopener">' + esc(info.lastAccepted.name) + '<span class="sr"> (opens in a new tab)</span></a>, ' + day(info.lastAccepted.t) + '.' : '');
-      if (how === 'snapshot') setState('Codeforces is not answering, so this is a saved copy from ' + day(data.fetchedAt / 1000) + '.', 'snap');
-      else setState('<i class="dot" aria-hidden="true"></i>live from codeforces.com, fetched ' + ago(Date.now() - data.fetchedAt), 'live');
+      if (how === 'saved') setState('Codeforces is not answering, so this is a saved copy from ' + day(data.fetchedAt / 1000) + '.', 'snap');
+      // the CDN may keep serving a copy while it refreshes; past two hours it is not called live
+      else if (Date.now() - data.fetchedAt < 2 * 3600 * 1000) setState('<i class="dot" aria-hidden="true"></i>live from codeforces.com, fetched ' + ago(Date.now() - data.fetchedAt), 'live');
+      else setState('from codeforces.com, fetched ' + ago(Date.now() - data.fetchedAt), 'snap');
     }
 
     function start() {

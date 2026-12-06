@@ -24,12 +24,17 @@
 .sig-byte { position: absolute; top: 0; left: 0; z-index: 3; width: 10px; height: 14px; margin: -7px 0 0 -5px; pointer-events: none; opacity: 0; will-change: transform; }
 .sig-byte::before { content: ""; position: absolute; inset: 0; background: var(--dusk-1); border: 1.5px solid var(--wood); border-radius: 2px; }
 .sig-byte.born { opacity: 1; animation: sigBorn var(--dur-med) var(--ease-enter); }
-.sig-byte.born:not(.moving)::before { animation: sigBlink 1.06s steps(1) infinite; }
+/* when it stops it blinks four times, like a cursor waiting, and then holds still so it never nags */
+.sig-byte.born:not(.moving):not(.start)::before { animation: sigBlink 1.06s steps(1) 4; }
 .sig-byte.born.home { opacity: 0; transition: opacity var(--dur-med) var(--ease-exit); }
 @keyframes sigBorn { from { opacity: 0; scale: 0.2; } }
 @keyframes sigBlink { 50% { opacity: 0; } }
 @media (max-width: 720px) { .sig-byte { width: 8px; height: 11px; margin: -5.5px 0 0 -4px; } }
 @media (prefers-reduced-motion: reduce) { .sig-byte { display: none; } }
+
+/* the build log's spine is the same wire: the signal branches into it at the first entry */
+.jpath .run2 { stroke: var(--copper); }
+.jstep.in .jdot { border-color: var(--copper); box-shadow: 0 0 0 6px rgba(176,96,42,0.13); }
 
 /* ---------------- works rail: the flagship three, then the rest ---------------- */
 .rail-split { display: block; font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); padding: 0.7rem 0.2rem 0.1rem; }
@@ -42,7 +47,7 @@
 .answer .tk-n { color: #8a8068; margin-left: 4px; }
 .answer .akind { font-family: var(--mono); font-size: 0.74rem; color: var(--dusk-1); margin: -0.2rem 0 0.6rem; }
 .answer .swap.lexing { animation: none; }
-.tk-fly { position: fixed; z-index: 60; margin: 0; pointer-events: none; white-space: nowrap; transform-origin: center; will-change: transform, opacity; }
+.tk-fly { position: absolute; z-index: 60; margin: 0; pointer-events: none; white-space: nowrap; transform-origin: center; will-change: transform, opacity; }
 
 /* ---------------- the lamp (fa/lamp.js) ---------------- */
 #about { isolation: isolate; }
@@ -59,7 +64,12 @@
 .lamp-wall span { position: absolute; transform: translate(-50%, -50%); width: max-content; max-width: 19ch; text-align: center; font-family: var(--mono); font-size: 0.76rem; line-height: 1.35; text-wrap: balance; }
 .lamp-wall b { color: var(--oxblood); font-weight: 700; }
 .lamp-trace span { color: var(--ink); opacity: 0; transition: opacity var(--dur-slow) var(--ease-enter); }
-.lamp-trace span.found { opacity: 0.24; }
+.lamp-trace span.found { opacity: 0.26; animation: noteDevelop 1.6s var(--ease-enter); }
+/* a found note develops like a print: it comes up strong, then settles into faint pencil that stays */
+@keyframes noteDevelop { 0% { opacity: 0; } 22% { opacity: 0.95; } 100% { opacity: 0.26; } }
+/* the last one found: the whole wall comes up together once */
+.lamp3.complete .lamp-trace span.found { opacity: 0.34; animation: wallDevelop 2.2s var(--ease-enter); }
+@keyframes wallDevelop { 0% { opacity: 0.26; } 30% { opacity: 0.95; } 100% { opacity: 0.34; } }
 .lamp-lit { position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s var(--ease-exit); }
 .lamp-lit span { color: #3a2a1a; }
 .lamp3.on .lamp-lit { opacity: 1; transition: opacity var(--dur-med) var(--ease-enter); }
@@ -98,9 +108,12 @@
 .lamp-switch { position: absolute; left: 0; top: 0; z-index: 4; width: 28px; height: 28px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
 .lamp-switch::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #4a3a28; box-shadow: inset 0 0 0 1.5px var(--wood); transition: background var(--dur-fast) var(--ease-enter); }
 .lamp-switch[aria-pressed="true"]::after { background: var(--dusk-1); }
-.lamp-switch:hover::after { background: var(--brass); }
+@media (hover: hover) { .lamp-switch:hover::after { background: var(--brass); } }
+@media (pointer: coarse) { .lamp-switch::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; } }
 .lamp-switch:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 1px; border-radius: 50%; }
-.lamp-count { position: absolute; right: 0; top: calc(100% + 0.4rem); z-index: 4; margin: 0; font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); }
+.lamp-count { position: absolute; right: 0; top: calc(100% + 0.4rem); z-index: 4; margin: 0; font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); text-align: right; }
+.lamp-count.tick { animation: countTick 1.1s var(--ease-enter); }
+@keyframes countTick { 0% { color: var(--oxblood); } 100% { color: var(--ink-faint); } }
 @media (max-width: 920px) {
   .lampwrap.lamp3 { height: 360px; }
   .lamp-wall span { font-size: 0.7rem; max-width: 17ch; }
@@ -108,6 +121,8 @@
 
 /* ---------------- the desk objects can be thrown (fa/toss.js) ---------------- */
 .hero .obj { touch-action: none; }
+/* on a touch screen a swipe that starts upward or downward still scrolls the page; a sideways start picks the object up */
+@media (pointer: coarse) { .hero .obj { touch-action: pan-y; } }
 .hero .obj.held { z-index: 30; cursor: grabbing; }
 .hero .obj.held .pad { transform: translateY(-6px) scale(1.08) rotate(-4deg); box-shadow: 0 24px 36px rgba(30,27,22,0.28); transition-duration: var(--dur-fast); }
 .hero .layer.tossing .obj:not(.held) .tip { opacity: 0; }
@@ -139,7 +154,9 @@
 .scope .fail.wrong { stroke: #e0715f; }
 .scope .fail.time { stroke: var(--dusk-2); }
 .scope .fail.other { stroke: #8a8068; }
-.scope .now { fill: var(--dusk-1); transform-box: fill-box; transform-origin: center; animation: scopeBeat 2.4s var(--ease-enter) infinite; }
+.scope .now { fill: var(--dusk-1); transform-box: fill-box; transform-origin: center; }
+/* the latest submission beats three times once the trace has been recorded, then rests */
+.scope.swept .now { animation: scopeBeat 2.4s var(--ease-enter) 1.5s 3; }
 @keyframes scopeBeat { 0%, 60%, 100% { scale: 1; opacity: 1; } 20% { scale: 1.7; opacity: 0.6; } }
 .scope .cur { stroke: rgba(255,255,255,0.4); stroke-width: 1; stroke-dasharray: 2 3; pointer-events: none; }
 .scope .mk { fill: var(--wood); stroke: var(--dusk-1); stroke-width: 2; pointer-events: none; }
