@@ -577,7 +577,7 @@
   /* ===== nav: sliding glider + scroll progress ===== */
   .nav .links { position: relative; }
   .nav .links .glider { position: absolute; top: 50%; left: 0; height: 30px; width: var(--gw, 0); transform: translateY(-50%) translateX(var(--gx, 0)); background: rgba(162,51,39,0.1); border-radius: 9px; opacity: 0; transition: transform 0.36s var(--spring), width 0.36s var(--spring), opacity 0.3s; z-index: 0; pointer-events: none; }
-  .nav .links .glider { display: none; }
+  .nav .links.ready .glider { opacity: 1; }
   .nav .links a { position: relative; z-index: 1; transition: color 0.2s; }
   .nav .links a.active { color: var(--oxblood); }
   /* the active link fills underneath as you read through its section */
