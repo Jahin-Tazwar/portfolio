@@ -18,7 +18,7 @@
 
   var projects = [
     /* ------------------------------------------------------------------ NFA */
-    { id: 'nfa', name: 'NFA', kind: 'My own programming language', badge: 'runs live', st: 'C',
+    { id: 'nfa', name: 'NFA', kind: 'My own programming language', badge: 'C to WebAssembly', st: 'C',
       chips: ['C', 'WASM', 'lexer', 'parser', 'tree-walking evaluator'],
       blurb: 'A small dynamically typed language I designed and wrote in C. Source goes through a lexer and a recursive-descent parser into a syntax tree, and a recursive evaluator runs that tree. The same C compiles to WebAssembly, so it runs in a browser.',
       live: 'https://nfa-lang.netlify.app', liveEmbed: true,

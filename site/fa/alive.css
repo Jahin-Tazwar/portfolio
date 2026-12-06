@@ -180,3 +180,6 @@
   .sig-stub, .sig-node, .lamp-lit, .lamp-trace span, #about::after { transition: none !important; }
   .scope .now, .scope-state .blk { animation: none !important; }
 }
+
+/* the notebook's lines are ruled: never leave one word alone on a rule */
+.mg-text p, .mg-list li { text-wrap: pretty; }

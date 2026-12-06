@@ -205,8 +205,9 @@
   .hero-cta { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 1.4rem 0 1.8rem; }
 
   .stats { display: flex; gap: 1.8rem; flex-wrap: wrap; border-top: 1px solid var(--rule); padding-top: 1.2rem; }
-  .stat .n { font-family: var(--display); font-weight: 800; font-size: 1.9rem; line-height: 1; color: var(--oxblood); }
-  .stat .l { font-size: 0.78rem; color: var(--ink-faint); margin-top: 0.25rem; max-width: 14ch; }
+  .stat .n { font-family: var(--display); font-weight: 800; font-size: 1.9rem; line-height: 1; color: var(--ink); }
+  .stat .l { font-size: 0.78rem; color: var(--ink-faint); margin-top: 0.4rem; white-space: nowrap; }
+  @media (max-width: 560px) { .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } .stat .l { white-space: normal; } }
 
   /* hero stage (the world) */
   .stage { position: relative; z-index: 1; height: min(84svh, 680px); align-self: center; }
@@ -293,9 +294,9 @@
   .feature .acts { display: flex; gap: 0.6rem; margin-top: 1rem; flex-wrap: wrap; align-items: center; }
   .feature .acts a, .feature .acts button { font-family: var(--body); font-weight: 600; font-size: 0.82rem; padding: 0.5rem 0.9rem; border-radius: 100px; cursor: pointer; text-decoration: none; border: 1px solid transparent; display: inline-flex; gap: 0.4rem; align-items: center; transition: transform 0.2s var(--spring), background 0.18s; }
   .feature .acts a:active, .feature .acts button:active { transform: translateY(1px) scale(0.98); }
-  .feature .acts .run { background: var(--live); color: #fff; border: none; }
+  .feature .acts .run { background: var(--oxblood); color: #fff; border: none; }
   .feature .acts .pending { font-family: var(--mono); font-size: 0.72rem; color: #a79e86; border: 1px dashed rgba(255,255,255,0.22); border-radius: 100px; padding: 0.42rem 0.8rem; }
-  @media (hover: hover) { .feature .acts .run:hover { background: var(--live-glow); transform: translateY(-2px); } }
+  @media (hover: hover) { .feature .acts .run:hover { background: var(--oxblood-deep); transform: translateY(-2px); } }
   .feature .acts .code { background: transparent; color: #efe6d2; border-color: rgba(255,255,255,0.2); }
   @media (hover: hover) { .feature .acts .code:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); } }
   .pv-fade { animation: pvin 0.45s ease; }
@@ -372,7 +373,7 @@
   .rail .item .ds { display: block; font-size: 0.78rem; line-height: 1.4; margin-top: 0.15rem; color: var(--ink-faint); }
   .rail .item br { display: none; }
   .rail .item[aria-pressed="true"] .nm { color: var(--oxblood); }
-  .rail .item .st { font-family: var(--mono); font-size: 0.6rem; color: var(--live); border: 1px solid var(--live); padding: 0.14rem 0.4rem; border-radius: 100px; }
+  .rail .item .st { font-family: var(--mono); font-size: 0.68rem; color: var(--ink-faint); }
 
   /* ---------------- skills constellation ---------------- */
   .constell { position: relative; margin-top: 1.6rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
@@ -436,11 +437,9 @@
   .curio { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 2rem; margin-top: 2rem; align-items: start; }
   .qlist { display: flex; flex-direction: column; gap: 0.2rem; }
   .q { text-align: left; font: inherit; background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 1rem 0.2rem; cursor: pointer; display: flex; align-items: baseline; gap: 0.8rem; color: var(--ink-soft); transition: color 0.2s, padding 0.3s var(--spring); }
-  .q .qn { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); }
   .q .qt { font-family: var(--display); font-weight: 700; font-size: clamp(1.1rem,2vw,1.4rem); line-height: 1.1; color: var(--ink-soft); transition: color 0.2s; }
   .q.on { padding-left: 0.8rem; } @media (hover: hover) { .q:hover { padding-left: 0.8rem; } }
   .q.on .qt { color: var(--oxblood); } @media (hover: hover) { .q:hover .qt { color: var(--oxblood); } }
-  .q.on .qn { color: var(--oxblood); }
   .answer { position: sticky; top: 6rem; background: linear-gradient(160deg, var(--wood-hi), var(--wood)); border-radius: 16px; padding: 1.5rem; color: #efe6d2; min-height: 240px; box-shadow: 0 24px 60px -20px rgba(30,27,22,0.5); }
   .answer .ak { font-family: var(--mono); font-size: 0.68rem; color: var(--dusk-1); }
   .answer h4 { font-family: var(--display); font-weight: 800; font-size: 1.6rem; color: #fff; margin: 0.4rem 0 0.5rem; }
@@ -578,7 +577,7 @@
   /* ===== nav: sliding glider + scroll progress ===== */
   .nav .links { position: relative; }
   .nav .links .glider { position: absolute; top: 50%; left: 0; height: 30px; width: var(--gw, 0); transform: translateY(-50%) translateX(var(--gx, 0)); background: rgba(162,51,39,0.1); border-radius: 9px; opacity: 0; transition: transform 0.36s var(--spring), width 0.36s var(--spring), opacity 0.3s; z-index: 0; pointer-events: none; }
-  .nav .links.ready .glider { opacity: 1; }
+  .nav .links .glider { display: none; }
   .nav .links a { position: relative; z-index: 1; transition: color 0.2s; }
   .nav .links a.active { color: var(--oxblood); }
   /* the active link fills underneath as you read through its section */
@@ -623,10 +622,10 @@
   footer a { color: #cbbfa8; }
   @media (max-width: 700px) { footer .wrap { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=22">
-<link rel="stylesheet" href="fa/margins.css?v=22">
-<link rel="stylesheet" href="fa/cursor.css?v=22">
-<link rel="stylesheet" href="fa/alive.css?v=22">
+<link rel="stylesheet" href="fa/exploded.css?v=23">
+<link rel="stylesheet" href="fa/margins.css?v=23">
+<link rel="stylesheet" href="fa/cursor.css?v=23">
+<link rel="stylesheet" href="fa/alive.css?v=23">
 </head>
 <body>
 
@@ -721,7 +720,7 @@
 <section class="block" id="work">
   <div class="wrap">
     <div class="reveal">
-      <h2 class="h-xl">Six builds on one bench.</h2>
+      <h2 class="h-xl">Six builds on one bench</h2>
       <p class="sub">Pick one, then take it apart. Each drawing is made from the project's own source: the real files, and what each one hands to the next. NFA, Gambit and NFA-DB also have something to try right here.</p>
     </div>
     <div class="rack reveal d1" data-port="work">
@@ -735,7 +734,7 @@
 <section class="block" id="build">
   <div class="wrap">
     <div class="reveal">
-      <h2 class="h-xl">I chase a question until it runs.</h2>
+      <h2 class="h-xl">I chase a question until it runs</h2>
       <p class="sub">Every build on my GitHub started as something I could not see inside. Pick a question to meet the build that answered it.</p>
     </div>
     <div class="curio reveal d1" data-port="build">
@@ -749,7 +748,7 @@
 <section class="block" id="skills">
   <div class="wrap">
     <div class="reveal">
-      <h2 class="h-xl">No bars. Just what each build actually used.</h2>
+      <h2 class="h-xl">The tools each build was made with</h2>
       <p class="sub">Pick a build and the wires reach to the tools it was made with. Pick a tool to see where it shows up. Pick it again to let go.</p>
     </div>
     <div class="constell reveal d1" id="constell" data-port="skills">
@@ -771,7 +770,7 @@
 <section class="block" id="about">
   <div class="wrap about-grid">
     <div class="reveal" data-port="about">
-      <h2 class="h-xl">The habit behind the builds.</h2>
+      <h2 class="h-xl">The habit behind the builds</h2>
       <p class="sub">I taught myself to program in 2020, out of plain curiosity, and I am now a first-year CSE student at CUET in Chittagong. When something is a black box, I open it and build a small honest version to understand it. I keep picking the project that will teach me the most over the one that would finish fastest.</p>
       <div class="stats" style="margin-top:1.8rem">
         <div class="stat"><div class="n">2020</div><div class="l">taught myself to program</div></div>
@@ -787,7 +786,7 @@
 <section class="block" id="cp">
   <div class="wrap">
     <div class="reveal">
-      <h2 class="h-xl">Contests keep the algorithms honest.</h2>
+      <h2 class="h-xl">Contests keep the algorithms honest</h2>
       <p class="sub">Regular practice on Codeforces and CodeChef, and training with the Phitron Problem Solving Club.</p>
     </div>
     <div class="scope reveal d1" id="cfScope" data-port="cp" data-port-y=".lane0">
@@ -807,7 +806,7 @@
 <section class="block" id="journey">
   <div class="wrap">
     <div class="reveal">
-      <h2 class="h-xl">A build log, in order.</h2>
+      <h2 class="h-xl">A build log, in order</h2>
     </div>
     <div class="journey reveal d1" data-port="journey" data-port-x=".jdot" data-port-y=".jdot">
       <div class="jpath" id="jpath">
@@ -825,7 +824,7 @@
     </div>
 
     <div class="reveal" style="margin-top:3rem">
-      <h3 class="h-xl" style="font-size:1.6rem">Things a build taught me.</h3>
+      <h3 class="h-xl" style="font-size:1.6rem">Things a build taught me</h3>
     </div>
     <div class="notes reveal d1" id="notes">
       <div class="note"><div class="k">from NFA</div><h4><button type="button" aria-expanded="false" aria-controls="nb1">Find the layer first<span class="more">read the story</span></button></h4><div class="body" id="nb1">When a program printed the wrong thing, the bug lived in one of five places: the lexer, the parser, the syntax tree, the evaluator or the symbol table. Keeping those apart, and being able to print the tree, meant I could find the layer before hunting for the line.</div></div>
@@ -839,7 +838,7 @@
 <section class="block" id="life">
   <div class="wrap">
     <div class="reveal">
-      <h2 class="h-xl">The person holding the pen.</h2>
+      <h2 class="h-xl">The person holding the pen</h2>
       <p class="sub">Real, and they show up in how I think.</p>
     </div>
     <div class="reveal d1" id="margins" data-port="life"></div>
@@ -850,7 +849,7 @@
 <section class="block" id="say">
   <div class="wrap">
     <div class="reveal" data-port="say">
-      <h2 class="h-xl">Say hello, or go read the source.</h2>
+      <h2 class="h-xl">Say hello, or go read the source</h2>
       <p class="sub">Email reaches me fastest. I am open to part-time work and happy to talk through any of these builds. Or type your name below to say hi.</p>
     </div>
     <div class="cp-row reveal d1" style="margin-top:1.6rem">
@@ -880,17 +879,17 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/projects.js?v=22"></script>
-<script src="fa/exploded.js?v=22"></script>
-<script src="fa/alphabeta.js?v=22"></script>
-<script src="fa/margins.js?v=22"></script>
-<script src="fa/entrance.js?v=22"></script>
-<script src="fa/cursor.js?v=22"></script>
-<script src="fa/cf-core.js?v=22"></script>
-<script src="fa/cf.js?v=22"></script>
-<script src="fa/signal.js?v=22"></script>
-<script src="fa/lamp.js?v=22"></script>
-<script src="fa/toss.js?v=22"></script>
+<script src="fa/projects.js?v=23"></script>
+<script src="fa/exploded.js?v=23"></script>
+<script src="fa/alphabeta.js?v=23"></script>
+<script src="fa/margins.js?v=23"></script>
+<script src="fa/entrance.js?v=23"></script>
+<script src="fa/cursor.js?v=23"></script>
+<script src="fa/cf-core.js?v=23"></script>
+<script src="fa/cf.js?v=23"></script>
+<script src="fa/signal.js?v=23"></script>
+<script src="fa/lamp.js?v=23"></script>
+<script src="fa/toss.js?v=23"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1338,7 +1337,7 @@
     current = p;
     var tabs = hasTry(p);
     feature.innerHTML =
-      '<span class="badge"><b></b>' + p.badge + '</span>'
+      '<span class="badge">' + p.badge + '</span>'
       + '<h3 tabindex="-1">' + p.name + '</h3><div class="kind">' + p.kind + '</div>'
       + '<p>' + p.blurb + '</p>'
       + (NOW[p.id] ? '<p class="fnow"><b' + (NOW[p.id].wip ? ' class="wip"' : '') + ' aria-hidden="true"></b><span><strong>' + NOW[p.id].h + '</strong> ' + NOW[p.id].t + '</span></p>' : '')
@@ -1528,7 +1527,7 @@
   }
   qlist.innerHTML = questions.map(function (q, i) {
     var words = lexQ(q.q).map(function (t, j, a) { return '<span class="w">' + t.w + '</span>' + (a[j + 1] && a[j + 1].k !== 'p' ? ' ' : ''); }).join('');
-    return '<button type="button" class="q' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (i === 0) + '" aria-controls="answer"><span class="qn" aria-hidden="true">0' + (i + 1) + '</span><span class="qt">' + words + '</span></button>';
+    return '<button type="button" class="q' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (i === 0) + '" aria-controls="answer"><span class="qt">' + words + '</span></button>';
   }).join('');
   var shown = -1, lexAnims = [];
   function showAns(i, fly) {
