@@ -57,6 +57,8 @@
     }
 
     function layout() {
+      // the wire's own layer is as tall as the page; fold it away before measuring, or the page could never get shorter
+      svg.style.height = '0px';
       var W = doc.clientWidth, H = doc.scrollHeight;
       svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       svg.style.height = H + 'px';
