@@ -237,6 +237,45 @@
     }
     var until = 0, rafId = 0;
     function frame() { draw(); rafId = performance.now() < until ? requestAnimationFrame(frame) : 0; }
+
+    // ---------- packets: while the drawing is apart and on screen, data walks its real links in order ----------
+    var flow = links.filter(function (l) { return l.opt !== 'planned'; });
+    var pk = el('rect', 'pk'); pk.setAttribute('width', 9); pk.setAttribute('height', 9); pk.setAttribute('rx', 1.5);
+    var pkRaf = 0, pkT0 = 0, pkSeen = false, pkLast = -1, SEG = 760, GAP = 240, REST = 1100;
+    function pkStop() { if (pkRaf) cancelAnimationFrame(pkRaf); pkRaf = 0; svg.classList.remove('pk-on'); flow.forEach(function (l) { l.path.classList.remove('live'); }); }
+    function pkStart(delay) {
+      if (reduce || !flow.length || !pkSeen || state !== 'exploded') return;
+      pkT0 = performance.now() + (delay || 0); pkLast = -1;
+      if (!pkRaf) pkRaf = requestAnimationFrame(pkFrame);
+    }
+    function pkFrame(now) {
+      pkRaf = 0;
+      if (state !== 'exploded' || !pkSeen) { pkStop(); return; }
+      var t = now - pkT0, cyc = flow.length * (SEG + GAP) + REST;
+      if (t < 0) { pkRaf = requestAnimationFrame(pkFrame); return; }
+      t = t % cyc;
+      var k = Math.floor(t / (SEG + GAP)), u = (t - k * (SEG + GAP)) / SEG;
+      flow.forEach(function (l, j) { l.path.classList.toggle('live', j === k && u <= 1); });
+      if (k >= flow.length || u > 1) { svg.classList.remove('pk-on'); }
+      else {
+        var l = flow[k], L = l.path.getTotalLength(), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        var q = l.path.getPointAtLength(e * L);
+        pk.setAttribute('x', (q.x - 4.5).toFixed(1)); pk.setAttribute('y', (q.y - 4.5).toFixed(1));
+        svg.classList.add('pk-on');
+        var key = Math.floor((now - pkT0) / cyc) * 100 + k;
+        if (u > 0.94 && key !== pkLast) {
+          pkLast = key;
+          var rx = partEls[parts.indexOf(l.b)];
+          if (rx) { rx.classList.remove('rx'); void rx.offsetWidth; rx.classList.add('rx'); }
+        }
+      }
+      pkRaf = requestAnimationFrame(pkFrame);
+    }
+    var pkIO = window.IntersectionObserver ? new IntersectionObserver(function (es) {
+      pkSeen = es[0].isIntersecting;
+      if (pkSeen) pkStart(300); else pkStop();
+    }, { threshold: 0.35 }) : null;
+    if (pkIO) pkIO.observe(stage);
     function track(ms) { until = Math.max(until, performance.now() + ms); if (!rafId) rafId = requestAnimationFrame(frame); }
 
     // ---------- selection and notes ----------
@@ -298,6 +337,7 @@
       if (s === 'assembled') { sel = null; hover = null; paintSel(); }
       place(true); notes();
       track(reduce ? 60 : 900 + parts.length * 60 + 200);
+      if (s === 'exploded') pkStart(900 + parts.length * 60); else pkStop();
     }
     goBtn.addEventListener('click', function () { setState(state === 'exploded' ? 'assembled' : 'exploded'); });
 
@@ -387,7 +427,7 @@
         if (ro) ro.disconnect(); else window.removeEventListener('resize', relayout);
         if (onMove) window.removeEventListener('pointermove', onMove);
         if (onUp) window.removeEventListener('pointerup', onUp);
-        cancelAnimationFrame(rafId); host.innerHTML = '';
+        cancelAnimationFrame(rafId); pkStop(); if (pkIO) pkIO.disconnect(); host.innerHTML = '';
       },
       root: root
     };

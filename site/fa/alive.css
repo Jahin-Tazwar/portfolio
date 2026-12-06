@@ -1,0 +1,165 @@
+/* Field Alive: the animation pass.
+   One motion language for everything below: things that arrive use --ease-enter, things that leave use
+   --ease-exit and are quicker, and anything that loops is slow. Copper is the signal's colour and is used
+   for nothing else. Under reduced motion every piece here is shown in its finished state. */
+:root {
+  --dur-fast: 175ms; --dur-med: 410ms; --dur-slow: 975ms;
+  --ease-enter: cubic-bezier(0.24, 1, 0.4, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 0.6, 0.6);
+  --copper: #b0602a;
+}
+
+/* ---------------- the signal path (fa/signal.js) ---------------- */
+.sig { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; overflow: visible; }
+.sig path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sig-ahead { stroke: var(--copper); stroke-opacity: 0.28; stroke-width: 1; stroke-dasharray: 1 5; }
+.sig-trace { stroke: var(--copper); stroke-width: 1.6; }
+.sig-stub { stroke: var(--copper); stroke-width: 1.4; stroke-linecap: butt !important; stroke-dashoffset: var(--sl, 0); transition: stroke-dashoffset var(--dur-med) var(--ease-enter); }
+.sig-stub.on { stroke-dashoffset: 0; }
+.sig-node { fill: var(--bone); stroke: var(--copper); stroke-opacity: 0.45; stroke-width: 1.2; transition: fill var(--dur-fast) var(--ease-enter), stroke-opacity var(--dur-fast); }
+.sig-node.on { fill: var(--copper); stroke-opacity: 1; }
+.sig.still .sig-stub { transition: none; }
+
+/* the byte is a block cursor: it rides the wire, and blinks whenever it stops */
+.sig-byte { position: absolute; top: 0; left: 0; z-index: 3; width: 10px; height: 14px; margin: -7px 0 0 -5px; pointer-events: none; opacity: 0; will-change: transform; }
+.sig-byte::before { content: ""; position: absolute; inset: 0; background: var(--dusk-1); border: 1.5px solid var(--wood); border-radius: 2px; }
+.sig-byte.born { opacity: 1; animation: sigBorn var(--dur-med) var(--ease-enter); }
+.sig-byte.born:not(.moving)::before { animation: sigBlink 1.06s steps(1) infinite; }
+.sig-byte.born.home { opacity: 0; transition: opacity var(--dur-med) var(--ease-exit); }
+@keyframes sigBorn { from { opacity: 0; scale: 0.2; } }
+@keyframes sigBlink { 50% { opacity: 0; } }
+@media (max-width: 720px) { .sig-byte { width: 8px; height: 11px; margin: -5.5px 0 0 -4px; } }
+@media (prefers-reduced-motion: reduce) { .sig-byte { display: none; } }
+
+/* ---------------- works rail: the flagship three, then the rest ---------------- */
+.rail-split { display: block; font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); padding: 0.7rem 0.2rem 0.1rem; }
+
+/* ---------------- curiosity: the question is lexed into the card ---------------- */
+.answer .lexed { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; margin: 0 0 1rem; font-family: var(--mono); font-size: 0.72rem; line-height: 1.5; color: #d7ccb6; }
+.answer .tk { padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #efe6d2; }
+.answer .tk.kw { color: var(--dusk-1); border-color: rgba(240,193,120,0.34); }
+.answer .tk.p { color: var(--dusk-2); }
+.answer .tk-n { color: #8a8068; margin-left: 4px; }
+.answer .akind { font-family: var(--mono); font-size: 0.74rem; color: var(--dusk-1); margin: -0.2rem 0 0.6rem; }
+.answer .swap.lexing { animation: none; }
+.tk-fly { position: fixed; z-index: 60; margin: 0; pointer-events: none; white-space: nowrap; transform-origin: center; will-change: transform, opacity; }
+
+/* ---------------- the lamp (fa/lamp.js) ---------------- */
+#about { isolation: isolate; }
+.lampwrap.lamp3 { display: block; position: relative; height: 430px; width: 100%; }
+.lamp3 .lamp-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 2; pointer-events: none; }
+.lamp3 .l-pool { fill: rgba(30,27,22,0.12); }
+.lamp3 .l-bulb { fill: #5c4c38; transition: fill var(--dur-fast) var(--ease-enter); }
+.lamp3 .l-rim { stroke: #4a3a28; transition: stroke var(--dur-fast) var(--ease-enter); }
+.lamp3.on .l-bulb { fill: #ffe6b0; }
+.lamp3.on .l-rim { stroke: var(--dusk-1); }
+
+/* the wall: what the light shows (lit), and what stays after it has been found (trace) */
+.lamp-wall { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.lamp-wall span { position: absolute; transform: translate(-50%, -50%); width: max-content; max-width: 19ch; text-align: center; font-family: var(--mono); font-size: 0.76rem; line-height: 1.35; text-wrap: balance; }
+.lamp-wall b { color: var(--oxblood); font-weight: 700; }
+.lamp-trace span { color: var(--ink); opacity: 0; transition: opacity var(--dur-slow) var(--ease-enter); }
+.lamp-trace span.found { opacity: 0.24; }
+.lamp-lit { position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s var(--ease-exit); }
+.lamp-lit span { color: #3a2a1a; }
+.lamp3.on .lamp-lit { opacity: 1; transition: opacity var(--dur-med) var(--ease-enter); }
+.lamp-lit {
+  /* the cone, with soft edges, cut by a falloff that fades with distance from the bulb */
+  -webkit-mask-image:
+    conic-gradient(from var(--ba, 180deg) at var(--bx, 50%) var(--by, 0px), transparent 0deg, #000 8deg, #000 42deg, transparent 50deg, transparent 360deg),
+    radial-gradient(circle 460px at var(--bx, 50%) var(--by, 0px), #000 30%, rgba(0,0,0,0.4) 70%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    conic-gradient(from var(--ba, 180deg) at var(--bx, 50%) var(--by, 0px), transparent 0deg, #000 8deg, #000 42deg, transparent 50deg, transparent 360deg),
+    radial-gradient(circle 460px at var(--bx, 50%) var(--by, 0px), #000 30%, rgba(0,0,0,0.4) 70%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* the same cone, as warm light falling across the whole room */
+#about::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0;
+  background: conic-gradient(from var(--ba, 180deg) at var(--bx, 70%) var(--by, 40%), rgba(240,193,120,0) 0deg, rgba(240,193,120,0.42) 9deg, rgba(240,193,120,0.42) 41deg, rgba(240,193,120,0) 50deg, rgba(240,193,120,0) 360deg);
+  -webkit-mask-image: radial-gradient(circle 620px at var(--bx, 70%) var(--by, 40%), #000 0%, rgba(0,0,0,0.35) 55%, transparent 100%);
+  mask-image: radial-gradient(circle 620px at var(--bx, 70%) var(--by, 40%), #000 0%, rgba(0,0,0,0.35) 55%, transparent 100%);
+  mix-blend-mode: multiply;
+  transition: opacity 0.3s var(--ease-exit);
+}
+#about.lamp-on::after { opacity: 1; transition: opacity var(--dur-med) var(--ease-enter); }
+/* an old bulb takes a moment to make up its mind */
+#about.lamp-warm::after { animation: lampWarm 0.7s linear; }
+.lamp3.on .l-bulb { animation: none; }
+#about.lamp-warm .lamp3 .l-bulb { animation: lampWarmBulb 0.7s linear; }
+@keyframes lampWarm { 0% { opacity: 0; } 12% { opacity: 0.8; } 20% { opacity: 0.15; } 34% { opacity: 0.9; } 42% { opacity: 0.5; } 100% { opacity: 1; } }
+@keyframes lampWarmBulb { 0%, 18%, 38% { fill: #5c4c38; } 12%, 30%, 100% { fill: #ffe6b0; } }
+
+.lamp-grab { position: absolute; left: 0; top: 0; z-index: 4; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: grab; touch-action: none; }
+.lamp3.grabbing .lamp-grab { cursor: grabbing; }
+.lamp-grab:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 2px; }
+.lamp-switch { position: absolute; left: 0; top: 0; z-index: 4; width: 28px; height: 28px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.lamp-switch::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #4a3a28; box-shadow: inset 0 0 0 1.5px var(--wood); transition: background var(--dur-fast) var(--ease-enter); }
+.lamp-switch[aria-pressed="true"]::after { background: var(--dusk-1); }
+.lamp-switch:hover::after { background: var(--brass); }
+.lamp-switch:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 1px; border-radius: 50%; }
+.lamp-count { position: absolute; right: 0; top: calc(100% + 0.4rem); z-index: 4; margin: 0; font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); }
+@media (max-width: 920px) {
+  .lampwrap.lamp3 { height: 360px; }
+  .lamp-wall span { font-size: 0.7rem; max-width: 17ch; }
+}
+
+/* ---------------- the desk objects can be thrown (fa/toss.js) ---------------- */
+.hero .obj { touch-action: none; }
+.hero .obj.held { z-index: 30; cursor: grabbing; }
+.hero .obj.held .pad { transform: translateY(-6px) scale(1.08) rotate(-4deg); box-shadow: 0 24px 36px rgba(30,27,22,0.28); transition-duration: var(--dur-fast); }
+.hero .layer.tossing .obj:not(.held) .tip { opacity: 0; }
+.monitor.want .prog-hint { opacity: 1; font-size: 0; }
+.monitor.want .prog-hint::after { content: "drop it in"; font-size: 0.56rem; }
+.monitor.over .screen { box-shadow: 0 0 0 2px var(--wood-hi), 0 0 0 5px var(--dusk-1), 0 22px 44px rgba(0,0,0,0.45); }
+.monitor.fed .screen { animation: monFed var(--dur-med) var(--ease-enter); }
+@keyframes monFed { 30% { scale: 0.985; } }
+
+/* ---------------- Codeforces, drawn as a logic analyzer (fa/cf.js) ---------------- */
+.scope { margin-top: 2rem; }
+.scope-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.4rem 1.2rem; padding-bottom: 0.7rem; border-bottom: 1px solid rgba(255,255,255,0.1); font-family: var(--mono); font-size: 0.84rem; color: #e8dcc0; }
+.scope-top a { color: #fff; }
+.scope-state { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--mono); font-size: 0.74rem; color: #a79e86; }
+.scope-state .blk { display: inline-block; width: 7px; height: 12px; background: var(--dusk-1); animation: sigBlink 1.06s steps(1) infinite; }
+.scope-state .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #6fb08d; }
+.scope-body { position: relative; margin-top: 0.9rem; min-height: 120px; border-radius: 10px; background: rgba(0,0,0,0.2); cursor: crosshair; touch-action: pan-y; outline: none; }
+.scope-body:focus-visible { box-shadow: 0 0 0 2px var(--wood), 0 0 0 4px var(--dusk-1); }
+.scope-body svg { display: block; width: 100%; height: auto; overflow: visible; }
+.scope.no-data .scope-body { display: none; }
+.scope .tick { stroke: rgba(255,255,255,0.07); }
+.scope .mo { fill: #8a8068; font-family: var(--mono); font-size: 10px; }
+.scope .lab { fill: #cbbfa8; font-family: var(--mono); font-size: 11px; }
+.scope .num { fill: #8a8068; font-family: var(--mono); font-size: 11px; }
+.scope .lane0 { fill: none; stroke: var(--dusk-1); stroke-width: 1.5; stroke-linejoin: round; }
+.scope .lane { fill: none; stroke: rgba(240,193,120,0.42); stroke-width: 1.2; stroke-linejoin: round; transition: stroke var(--dur-fast); }
+.scope .lane.hit { stroke: #fff; stroke-width: 1.6; }
+.scope .fail { stroke-width: 2.4; }
+.scope .fail.wrong { stroke: #e0715f; }
+.scope .fail.time { stroke: var(--dusk-2); }
+.scope .fail.other { stroke: #8a8068; }
+.scope .now { fill: var(--dusk-1); transform-box: fill-box; transform-origin: center; animation: scopeBeat 2.4s var(--ease-enter) infinite; }
+@keyframes scopeBeat { 0%, 60%, 100% { scale: 1; opacity: 1; } 20% { scale: 1.7; opacity: 0.6; } }
+.scope .cur { stroke: rgba(255,255,255,0.4); stroke-width: 1; stroke-dasharray: 2 3; pointer-events: none; }
+.scope .mk { fill: var(--wood); stroke: var(--dusk-1); stroke-width: 2; pointer-events: none; }
+.scope .mk.wrong { stroke: #e0715f; }
+.scope .mk.time { stroke: var(--dusk-2); }
+.scope .mk.other { stroke: #8a8068; }
+.scope .scan { stroke: var(--dusk-1); stroke-width: 1.5; }
+.scope-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; min-height: 1.6rem; margin: 0.8rem 0 0; font-family: var(--mono); font-size: 0.78rem; color: #cbbfa8; }
+.scope-read a { font-family: var(--body); font-weight: 600; font-size: 0.92rem; color: #fff; }
+.scope-read .v.ok { color: #8fd3ae; }
+.scope-read .v.wrong { color: #ec8a79; }
+.scope-read .v.time { color: var(--dusk-2); }
+.scope-read .tags { color: #8a8068; }
+.scope-sum { margin: 0.5rem 0 0; max-width: 72ch; font-size: 0.92rem; line-height: 1.55; color: #cbbfa8; }
+.scope-sum b { color: var(--dusk-1); font-weight: 600; }
+.cp-chef { margin: 1.6rem 0 0; font-family: var(--mono); font-size: 0.8rem; color: #a79e86; }
+.cp-chef a { color: #e8dcc0; }
+
+/* ---------------- reduced motion: the finished state, at once ---------------- */
+@media (prefers-reduced-motion: reduce) {
+  .sig-stub, .sig-node, .lamp-lit, .lamp-trace span, #about::after { transition: none !important; }
+  .scope .now, .scope-state .blk { animation: none !important; }
+}

@@ -75,6 +75,7 @@
     { id: 'gambit', name: "NFA's Gambit", kind: 'A chess engine that searches', badge: 'C++17', st: 'C++',
       chips: ['C++17', 'raylib', 'minimax', 'alpha-beta', 'piece-square tables'],
       blurb: 'A chess engine and GUI in C++17, every line hand-written. Full legal move generation with castling, en passant and promotion, then a minimax search with alpha-beta pruning that plays Black four plies deep.',
+      live: 'https://nfa-gambit.netlify.app',
       code: [{ label: 'engine and GUI', url: GH + 'NFA-Gambit' }],
       exp: 'gambit',
       view: {
@@ -108,7 +109,7 @@
             tech: ['piece-square tables', 'game phase'] },
           { id: 'gui', name: 'GUI', file: 'src/gui', kind: 'ui', box: [104, 8, 76], a: [-132, 20, 0], e: [-236, 150, 20],
             front: '<div class="xa xa-win"><i></i><div class="xa-board sm"></div></div>',
-            what: 'Draws the board with raylib, highlights legal destinations, handles click-to-move and the promotion picker. When it is Black\'s turn, it asks the engine for a move.',
+            what: 'Draws the board with raylib, highlights legal destinations, handles click-to-move and the promotion picker. When it is Black\'s turn, it runs the search on its own thread, so the window keeps drawing while the engine thinks.',
             why: 'Kept apart on purpose: the engine knows nothing about raylib and the GUI knows no chess rules.',
             tech: ['raylib', 'CMake'] }
         ],
@@ -214,7 +215,7 @@
       } },
 
     /* ------------------------------------------------------------------ AI Math Notes */
-    { id: 'math', name: 'AI Math Notes', kind: 'Handwritten math, understood', badge: 'applied AI', st: 'app',
+    { id: 'math', offBench: true, name: 'AI Math Notes', kind: 'Handwritten math, understood', badge: 'applied AI', st: 'app',
       chips: ['React', 'canvas', 'Express', 'Gemini', 'MathJax'],
       blurb: 'Draw a problem on a canvas and it solves it: expressions, systems of equations, quadratics, even drawn geometry. Variables you assign stay known, so it works like a notebook instead of a one-shot calculator.',
       live: 'https://ai-math-notes.netlify.app',
@@ -311,7 +312,7 @@
       } },
 
     /* ------------------------------------------------------------------ Mandate */
-    { id: 'mandate', name: 'Mandate Finance Agent', kind: 'A hackathon entry, fintech', badge: 'WeBank', st: 'agent',
+    { id: 'mandate', name: 'MoneyWise', kind: 'A finance agent on a leash, for a hackathon', badge: 'WeBank', st: 'agent',
       chips: ['TypeScript', 'Express', 'React', 'policy engine', 'hash chain'],
       blurb: 'MoneyWise, built for the 2026 WeBank FinTechathon: an AI money assistant that can pay bills, save for goals and cancel subscriptions, but only inside rules the customer signs. The AI only proposes. Plain code decides. Only the customer\'s PIN approves.',
       live: 'https://moneywise-ffhs.onrender.com',
@@ -362,6 +363,14 @@
           ['rules', 'policy', 'signed rules'], ['policy', 'exec', 'allow, or PIN-approved'], ['exec', 'audit', 'decisions and actions', 'curve']
         ]
       } }
+
+    /* ------------------------------------------------------------------ CUET Lab (no drawing yet) */
+    , { id: 'cuetlab', offBench: true, name: 'CUET Virtual Lab', kind: 'Physics labs, before the lab', badge: 'web', st: 'web',
+      chips: ['React 19', 'TypeScript', 'Vite', 'KaTeX'],
+      blurb: 'Nine physics lab experiments for CUET students, in the browser, driven by real mathematical simulations instead of canned animations, so you can practise before touching the equipment.',
+      live: 'https://cuet-lab.netlify.app',
+      code: [{ label: 'source', url: GH + 'Lab-CUET' }],
+      exp: 'none' }
   ];
 
   // polar placement: [angleDeg, assembledRadius, explodedRadius] + z: [assembledZ, explodedZ]
@@ -378,5 +387,6 @@
   });
 
   window.FA = window.FA || {};
-  window.FA.projects = projects;
+  // offBench builds keep their data here but are not shown on the page
+  window.FA.projects = projects.filter(function (p) { return !p.offBench; });
 })();

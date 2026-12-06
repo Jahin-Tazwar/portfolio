@@ -22,7 +22,7 @@
 <meta property="og:image" content="https://jahintazwar.netlify.app/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Jahin Tazwar builds a programming language, a chess engine and a database from scratch." />
+<meta property="og:image:alt" content="Jahin Tazwar: I build compilers, engines and databases from the first byte up. Beside it, a terminal running a short NFA program." />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Jahin Tazwar, systems developer" />
 <meta name="twitter:description" content="Self-taught systems developer and first-year CSE student at CUET, building a programming language, a chess engine and a database from the first byte up." />
@@ -137,8 +137,6 @@
     .mote, .cursor { animation: none !important; }
     .cursorlight { display: none !important; }
     .settle .lt { opacity: 1 !important; transform: none !important; }
-    #lampHead { transition: none !important; }
-    .secret { -webkit-mask: none !important; mask: none !important; opacity: 0 !important; }
   }
 
   /* ---------------- interaction language: INK (links as set type) ---------------- */
@@ -370,8 +368,9 @@
   .rail .item.active { border-color: var(--oxblood); background: #fff; box-shadow: 0 10px 24px rgba(30,27,22,0.1); }
   .rail .item .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--wood); color: var(--dusk-1); display: grid; place-items: center; transition: transform 0.3s var(--spring); }
   .rail .item:hover .ic, .rail .item.active .ic { transform: rotate(-6deg) scale(1.06); }
-  .rail .item .nm { font-family: var(--display); font-weight: 700; font-size: 1rem; }
-  .rail .item .ds { font-size: 0.78rem; color: var(--ink-faint); }
+  .rail .item .nm { display: block; font-family: var(--display); font-weight: 700; font-size: 1rem; line-height: 1.25; }
+  .rail .item .ds { display: block; font-size: 0.78rem; line-height: 1.4; margin-top: 0.15rem; color: var(--ink-faint); }
+  .rail .item br { display: none; }
   .rail .item[aria-pressed="true"] .nm { color: var(--oxblood); }
   .rail .item .st { font-family: var(--mono); font-size: 0.6rem; color: var(--live); border: 1px solid var(--live); padding: 0.14rem 0.4rem; border-radius: 100px; }
 
@@ -399,15 +398,6 @@
   #cp .h-xl { color: #fff; }
   #cp .sub { color: #cbbfa8; }
   .cp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem; align-items: start; }
-  .cp-nums { display: flex; gap: 2.2rem; flex-wrap: wrap; }
-  .cp-nums .n { font-family: var(--display); font-weight: 800; font-size: 3rem; line-height: 1; color: var(--dusk-1); }
-  .cp-nums .l { font-size: 0.8rem; color: #cbbfa8; margin-top: 0.3rem; }
-  .cp-plat { display: flex; flex-direction: column; gap: 0.6rem; }
-  .cp-plat button { text-align: left; font: inherit; font-family: var(--mono); font-size: 0.82rem; color: #e8dcc0; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); padding: 0.7rem 0.9rem; border-radius: 10px; cursor: pointer; transition: transform 0.24s var(--spring), background 0.2s, border-color 0.2s; display: grid; grid-template-columns: auto 1fr; gap: 0.7rem; align-items: baseline; }
-  .cp-plat button:hover, .cp-plat button.on { transform: translateX(4px); background: rgba(240,193,120,0.1); border-color: var(--dusk-1); }
-  .cp-plat .pk { color: var(--dusk-1); }
-  .cp-plat .pd { color: #a79e86; font-size: 0.74rem; display: block; margin-top: 0.2rem; max-height: 0; overflow: hidden; transition: max-height 0.3s var(--out), margin 0.3s; }
-  .cp-plat button.on .pd { max-height: 60px; margin-top: 0.4rem; }
 
   /* ---------------- journey (scroll-draw path) ---------------- */
   .journey { position: relative; margin-top: 2.4rem; display: grid; grid-template-columns: 54px 1fr; }
@@ -490,13 +480,12 @@
     .stage { height: 56svh; order: 2; margin-top: 1rem; }
     .hero-inner { order: 1; margin: 0; padding-top: 2.6rem; }
     .rack { grid-template-columns: 1fr; }
-    .rail { flex-direction: row; overflow-x: auto; padding-bottom: 0.5rem; }
+    .rail { flex-direction: row; overflow-x: auto; padding-bottom: 0.5rem; order: -1; }
     .rail .item { min-width: 220px; }
     .constell, .notes, .cp-row, .curio { grid-template-columns: 1fr; }
     .answer { position: static; }
   }
   @media (max-width: 560px) {
-    .cp-nums { gap: 1.4rem; }
   }
 
   /* mobile drawer */
@@ -525,12 +514,6 @@
   .about-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 2.4rem; align-items: center; }
   .about-grid .h-xl { max-width: 20ch; }
   .lampwrap { position: relative; display: grid; place-items: center; }
-  .lamp2 { width: min(300px, 80%); height: auto; overflow: visible; }
-  .lamp2 .beam { opacity: 0; transition: opacity 0.55s var(--out); }
-  .lampwrap.awake .lamp2 .beam { opacity: 1; }
-  .lamp2 .bulb { transition: filter 0.4s var(--out); }
-  .lampwrap.awake .lamp2 .bulb { filter: drop-shadow(0 0 13px rgba(240,193,120,0.95)); }
-  #lampHead { transition: transform 0.12s linear; }
 
   /* ===== pin a note ===== */
   .noteform { display: flex; flex-direction: column; gap: 0.7rem; }
@@ -553,7 +536,6 @@
   @media (max-width: 920px) {
     .about-grid { grid-template-columns: 1fr; }
     .lampwrap { order: -1; }
-    .lamp2 { width: min(220px, 60%); }
   }
 
   /* ===== name-led hero ===== */
@@ -610,53 +592,75 @@
   .nav .prog i { display: block; height: 100%; width: 100%; transform: scaleX(var(--p, 0)); transform-origin: left; background: var(--oxblood); border-radius: 2px; }
   @media (max-width: 920px) { .nav .prog { display: block; } }
 
-  /* ===== lamp easter egg: notes that only show under the light ===== */
-  .secret { position: absolute; inset: -6%; z-index: 4; pointer-events: none;
-    -webkit-mask: radial-gradient(circle 140px at var(--lx, -300px) var(--ly, -300px), #000 0%, rgba(0,0,0,0.5) 50%, transparent 72%);
-    mask: radial-gradient(circle 140px at var(--lx, -300px) var(--ly, -300px), #000 0%, rgba(0,0,0,0.5) 50%, transparent 72%); }
-  .secret span { position: absolute; font-family: var(--mono); font-size: 0.74rem; color: var(--dusk-2); transform: translate(-50%,-50%); white-space: nowrap; }
-  .secret span b { color: var(--oxblood); font-weight: 700; }
 
   /* ===== tool + build glyphs in the skills constellation ===== */
   .tl .ic16, .wk .ic16 { display: inline-flex; width: 15px; height: 15px; margin-right: 0.4rem; vertical-align: -2px; }
   .tl .ic16 svg, .wk .ic16 svg { width: 100%; height: 100%; }
   .wk { display: inline-flex; align-items: center; }
+
+  /* ===== spark pass (2026-12) ===== */
+  /* the lamp's notes sit on a box 6% larger than the lamp; keep them from widening the page on phones */
+  #about { overflow-x: clip; }
+  .hero .lede { text-wrap: balance; }
+  #say .sub { color: #cbbfa8; }
+  .skip { position: fixed; z-index: 100; left: 1rem; top: -4rem; background: var(--ink); color: var(--paper-hi); padding: 0.6rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 600; }
+  .skip:focus { top: 1rem; }
+  @media (prefers-reduced-motion: no-preference) { .skip { transition: top 0.2s var(--out); } }
+  .hero .plain { font-size: 1.02rem; line-height: 1.6; color: var(--ink-soft); max-width: 46ch; margin: 0 0 1.4rem; text-wrap: pretty; }
+  .hero .plain .ink { color: var(--ink); background-size: 100% 1px; background-image: linear-gradient(rgba(162,51,39,0.45), rgba(162,51,39,0.45)); }
+  .hero .plain .ink:hover, .hero .plain .ink:focus-visible { background-size: 100% 2px; background-image: linear-gradient(var(--oxblood), var(--oxblood)); color: var(--oxblood); }
+  .btn-meta { font-family: var(--mono); font-size: 0.72rem; font-weight: 500; color: var(--ink-soft); border: 1px solid var(--rule); border-radius: 4px; padding: 0.05rem 0.3rem; }
+  .hero-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.3rem; margin: 1.1rem 0 0; font-size: 0.9rem; }
+  .hero-links .ink { color: var(--ink-soft); }
+  .hero-links .ink:hover { color: var(--ink); }
+  .burger svg { display: block; margin: auto; }
+  /* the feature's honest status line */
+  .feature .fnow { display: flex; gap: 0.6rem; align-items: baseline; margin: -0.2rem 0 0.9rem; font-size: 0.86rem; line-height: 1.5; color: #cbbfa8; max-width: 62ch; }
+  .feature .fnow b { width: 8px; height: 8px; border-radius: 50%; flex: none; transform: translateY(-1px); background: #4fae7c; box-shadow: 0 0 0 3px rgba(79,174,124,0.18); }
+  .feature .fnow b.wip { background: var(--dusk-1); box-shadow: 0 0 0 3px rgba(240,193,120,0.2); }
+  .feature .fnow strong { color: #f3ead6; font-weight: 600; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: baseline; }
+  footer a { color: #cbbfa8; }
+  @media (max-width: 700px) { footer .wrap { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=17">
-<link rel="stylesheet" href="fa/margins.css?v=17">
-<link rel="stylesheet" href="fa/cursor.css?v=17">
+<link rel="stylesheet" href="fa/exploded.css?v=21">
+<link rel="stylesheet" href="fa/margins.css?v=21">
+<link rel="stylesheet" href="fa/cursor.css?v=21">
+<link rel="stylesheet" href="fa/alive.css?v=21">
 </head>
 <body>
 
 <div class="cursorlight" id="cursorLight" aria-hidden="true"></div>
+
+<a class="skip" href="#work">Skip to the work</a>
 
 <!-- NAV -->
 <nav class="nav" id="nav">
   <span class="brand"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15 7v12.2a4.4 4.4 0 0 1-8.8 0" fill="none" stroke="#ece3cf" stroke-width="4.6"/><rect class="cur" x="19.6" y="13.2" width="8" height="12.4" rx="0.6" fill="#f0c178"/></svg></i> Jahin Tazwar</span>
   <span class="links" id="navLinks">
     <span class="glider" id="glider"></span>
-    <a href="#about">About</a>
     <a href="#work">Work</a>
-    <a href="#skills">Skills</a>
     <a href="#build">Curiosity</a>
-    <a href="#cp">Contest</a>
+    <a href="#skills">Skills</a>
+    <a href="#about">About</a>
     <a href="#journey">Journey</a>
     <a href="#life">Off the clock</a>
   </span>
   <a href="#say" class="cta">Get in touch</a>
-  <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drawer">☰</button>
+  <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
   <div class="prog"><i id="navProg"></i></div>
 </nav>
 <div class="scrim" id="scrim" aria-hidden="true"></div>
 <aside class="drawer" id="drawer" aria-label="Menu">
-  <a href="#about">About</a>
   <a href="#work">Work</a>
-  <a href="#skills">Skills</a>
   <a href="#build">Curiosity</a>
+  <a href="#skills">Skills</a>
+  <a href="#about">About</a>
   <a href="#cp">Contest</a>
   <a href="#journey">Journey</a>
   <a href="#life">Off the clock</a>
   <a href="#say">Get in touch</a>
+  <a href="Jahin-Tazwar-Resume.pdf">Résumé, PDF</a>
 </aside>
 
 <!-- HERO -->
@@ -664,12 +668,18 @@
   <div class="hero-bg"></div>
   <div class="hero-inner">
     <h1 class="name" id="heroName">Jahin Tazwar</h1>
-    <p class="role">Self-taught systems developer.</p>
+    <p class="role">Self-taught systems developer, first-year CSE at CUET.</p>
     <p class="lede">I build compilers, engines and databases from the first byte up.</p>
+    <p class="plain">When something is a black box, I open it and build a smaller, honest version of it: <a class="ink" href="#work" data-build="nfa">a language that runs in your browser</a>, <a class="ink" href="#work" data-build="gambit">a chess engine that plays back</a>, <a class="ink" href="#work" data-build="nfadb">a database that refuses a broken file</a>.</p>
     <div class="hero-cta">
-      <a href="#work" class="btn btn-pri" data-mag>See the work</a>
-      <a href="#say" class="btn btn-sec" data-mag>Get in touch</a>
+      <a href="#work" class="btn btn-pri" data-mag>Open the workbench</a>
+      <a href="Jahin-Tazwar-Resume.pdf" class="btn btn-sec" data-mag>Résumé <span class="btn-meta">PDF</span></a>
     </div>
+    <p class="hero-links">
+      <a class="ink" href="https://github.com/Jahin-Tazwar" target="_blank" rel="noopener">GitHub<span class="sr"> (opens in a new tab)</span></a>
+      <a class="ink" href="https://www.linkedin.com/in/jahin-tazwar/" target="_blank" rel="noopener">LinkedIn<span class="sr"> (opens in a new tab)</span></a>
+      <a class="ink" href="mailto:tazwarjahin@gmail.com">tazwarjahin@gmail.com</a>
+    </p>
   </div>
 
   <!-- the world -->
@@ -697,64 +707,40 @@
       <div class="layer orbit" data-depth="14" id="orbit">
         <button type="button" class="obj" data-near data-go="tool:C" style="top:8%; left:10%" aria-label="C, my first language. Show the builds that use it"><span class="pad">C</span><span class="tip" aria-hidden="true">C, my first language</span></button>
         <button type="button" class="obj" data-near data-go="tool:C++" style="top:30%; left:2%" aria-label="C++, where the engines live. Show the builds that use it"><span class="pad">C++</span><span class="tip" aria-hidden="true">C++, where the engines live</span></button>
-        <button type="button" class="obj" data-near data-go="work:gambit" style="top:60%; left:8%" aria-label="Gambit, the chess engine. Open it in Work"><span class="pad" style="color:var(--oxblood);font-size:1.2rem">&#9822;</span><span class="tip" aria-hidden="true">Gambit, the chess engine</span></button>
+        <button type="button" class="obj" data-near data-go="work:gambit" style="top:60%; left:8%" aria-label="Gambit, the chess engine. Open it in Work"><span class="pad" style="color:var(--oxblood);font-size:1.2rem" aria-hidden="true">&#9822;</span><span class="tip" aria-hidden="true">Gambit, the chess engine</span></button>
         <button type="button" class="obj" data-near data-go="work:nfa" style="top:12%; left:70%" aria-label="NFA, my language. Open it in Work"><span class="pad"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4C7 4 7.5 10 5 12c2.5 2 2 8 4.5 8"/><path d="M14.5 4c2.5 0 2 6 4.5 8-2.5 2-2 8-4.5 8"/><path d="M11 9.5l3 2.5-3 2.5z" fill="currentColor" stroke="none"/></svg></span><span class="tip" aria-hidden="true">NFA, my language</span></button>
         <button type="button" class="obj" data-near data-go="work:nfadb" style="top:46%; left:84%" aria-label="NFA-DB, bytes on disk. Open it in Work"><span class="pad"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.6 3.1 3 7 3s7-1.4 7-3V6"/><path d="M5 12c0 1.6 3.1 3 7 3s7-1.4 7-3"/></svg></span><span class="tip" aria-hidden="true">NFA-DB, bytes on disk</span></button>
         <a class="obj" data-near href="https://github.com/Jahin-Tazwar" target="_blank" rel="noopener" style="top:74%; left:72%" aria-label="Git, every day. My GitHub profile, opens in a new tab"><span class="pad" style="font-size:0.72rem">git</span><span class="tip" aria-hidden="true">Git, every day</span></a>
-        <button type="button" class="obj" data-near data-go="life:madrid" style="top:86%; left:40%" aria-label="Real Madrid. Go to Off the clock"><span class="pad" style="font-size:1.1rem" aria-hidden="true">⚽</span><span class="tip" aria-hidden="true">Real Madrid, off the clock</span></button>
+        <button type="button" class="obj" data-near data-go="life:madrid" style="top:86%; left:40%" aria-label="Real Madrid. Go to Off the clock"><span class="pad" aria-hidden="true"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l4.2 3-1.6 4.9H9.4L7.8 10.6z"/><path d="M12 3v4.6M16.2 10.6l4.4-1.4M14.6 15.5l2.7 3.8M9.4 15.5l-2.7 3.8M7.8 10.6L3.4 9.2"/></svg></span><span class="tip" aria-hidden="true">Real Madrid, off the clock</span></button>
       </div>
     </div>
   </div>
 </header>
 
-<!-- ABOUT -->
-<section class="block" id="about">
-  <div class="wrap about-grid">
-    <div class="reveal">
-      <h2 class="h-xl">A language, a chess engine, a database, all built from the ground up.</h2>
-      <p class="sub">I am a self-taught systems developer and a first-year CSE student in Chittagong. When something is a black box, I open it and build a small honest version to understand it. That habit is the whole portfolio.</p>
-      <div class="stats" style="margin-top:1.8rem">
-        <div class="stat"><div class="n" data-count="1401">0</div><div class="l">CodeChef rating</div></div>
-        <div class="stat"><div class="n" data-count="7">0</div><div class="l">builds from scratch</div></div>
-        <div class="stat"><div class="n">C/C++</div><div class="l">since school, by choice</div></div>
-      </div>
-    </div>
-    <div class="reveal d1 lampwrap" id="lampWrap">
-      <div class="secret" id="secret" aria-hidden="true">
-        <span style="top:10%; left:16%">from scratch</span>
-        <span style="top:30%; left:76%">C since school</span>
-        <span style="top:62%; left:10%">open the black box</span>
-        <span style="top:80%; left:70%">first principles</span>
-        <span style="top:92%; left:34%">psst... try typing <b>nfa</b></span>
-      </div>
-      <svg class="lamp2" id="lamp2" viewBox="0 0 300 320">
-        <defs><linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd68a" stop-opacity="0.5"/><stop offset="1" stop-color="#ffd68a" stop-opacity="0"/></linearGradient></defs>
-        <ellipse cx="86" cy="302" rx="62" ry="12" fill="var(--wood)"/>
-        <rect x="77" y="252" width="18" height="50" rx="6" fill="var(--wood-hi)"/>
-        <line x1="86" y1="256" x2="150" y2="152" stroke="var(--wood-hi)" stroke-width="11" stroke-linecap="round"/>
-        <line x1="150" y1="152" x2="150" y2="98" stroke="var(--wood-hi)" stroke-width="11" stroke-linecap="round"/>
-        <circle cx="86" cy="256" r="8" fill="var(--wood)"/>
-        <circle cx="150" cy="152" r="8" fill="var(--wood)"/>
-        <g id="lampHead">
-          <path class="beam" d="M150 100 L90 258 L210 258 Z" fill="url(#beamGrad)"/>
-          <path d="M123 92 Q150 72 177 92 L170 120 Q150 110 130 120 Z" fill="var(--wood-hi)"/>
-          <circle class="bulb" cx="150" cy="112" r="9" fill="var(--dusk-1)"/>
-        </g>
-      </svg>
-    </div>
-  </div>
-</section>
-
 <!-- WORK -->
 <section class="block" id="work">
   <div class="wrap">
     <div class="reveal">
-      <h2 class="h-xl">Seven builds you can open up.</h2>
+      <h2 class="h-xl">Six builds on one bench.</h2>
       <p class="sub">Pick one, then take it apart. Each drawing is made from the project's own source: the real files, and what each one hands to the next. NFA, Gambit and NFA-DB also have something to try right here.</p>
     </div>
-    <div class="rack reveal d1">
+    <div class="rack reveal d1" data-port="work">
       <div class="feature lit" id="feature" aria-live="off"><!-- filled by JS --></div>
       <div class="rail" id="rail" role="group" aria-label="Projects"><!-- filled by JS --></div>
+    </div>
+  </div>
+</section>
+
+<!-- CURIOSITY (was repos) -->
+<section class="block" id="build">
+  <div class="wrap">
+    <div class="reveal">
+      <h2 class="h-xl">I chase a question until it runs.</h2>
+      <p class="sub">Every build on my GitHub started as something I could not see inside. Pick a question to meet the build that answered it.</p>
+    </div>
+    <div class="curio reveal d1" data-port="build">
+      <div class="qlist" id="qlist"></div>
+      <div class="answer" id="answer"></div>
     </div>
   </div>
 </section>
@@ -766,7 +752,7 @@
       <h2 class="h-xl">No bars. Just what each build actually used.</h2>
       <p class="sub">Pick a build and the wires reach to the tools it was made with. Pick a tool to see where it shows up. Pick it again to let go.</p>
     </div>
-    <div class="constell reveal d1" id="constell">
+    <div class="constell reveal d1" id="constell" data-port="skills">
       <svg class="wires" id="wires" aria-hidden="true"></svg>
       <div>
         <div class="col-h">the builds</div>
@@ -781,17 +767,19 @@
   </div>
 </section>
 
-<!-- CURIOSITY (was repos) -->
-<section class="block" id="build">
-  <div class="wrap">
-    <div class="reveal">
-      <h2 class="h-xl">I chase a question until it runs.</h2>
-      <p class="sub">Every build on my GitHub started as something I could not see inside. Pick a question to meet the build that answered it.</p>
+<!-- ABOUT -->
+<section class="block" id="about">
+  <div class="wrap about-grid">
+    <div class="reveal" data-port="about">
+      <h2 class="h-xl">The habit behind the builds.</h2>
+      <p class="sub">I taught myself to program in 2020, out of plain curiosity, and I am now a first-year CSE student at CUET in Chittagong. When something is a black box, I open it and build a small honest version to understand it. I keep picking the project that will teach me the most over the one that would finish fastest.</p>
+      <div class="stats" style="margin-top:1.8rem">
+        <div class="stat"><div class="n">2020</div><div class="l">taught myself to program</div></div>
+        <div class="stat"><div class="n">3</div><div class="l">builds you can run on this page</div></div>
+        <div class="stat"><div class="n">C/C++</div><div class="l">since school, by choice</div></div>
+      </div>
     </div>
-    <div class="curio reveal d1">
-      <div class="qlist" id="qlist"></div>
-      <div class="answer" id="answer"></div>
-    </div>
+    <div class="reveal d1 lampwrap" id="lampWrap"></div>
   </div>
 </section>
 
@@ -802,15 +790,16 @@
       <h2 class="h-xl">Contests keep the algorithms honest.</h2>
       <p class="sub">Regular practice on Codeforces and CodeChef, and training with the Phitron Problem Solving Club.</p>
     </div>
-    <div class="cp-row">
-      <div class="reveal d1">
-        <div class="cp-nums">
-          <div><div class="n" data-count="1401">0</div><div class="l">CodeChef rating</div></div>
-          <div><div class="n">active</div><div class="l">on Codeforces</div></div>
-        </div>
+    <div class="scope reveal d1" id="cfScope" data-port="cp" data-port-y=".lane0">
+      <div class="scope-top">
+        <a class="ink ink-d" href="https://codeforces.com/profile/tazwarjahin" target="_blank" rel="noopener">Codeforces: tazwarjahin<span class="sr"> (opens in a new tab)</span></a>
+        <span class="scope-state" aria-live="polite"></span>
       </div>
-      <div class="cp-plat reveal d2" id="cpPlat"></div>
+      <div class="scope-body" tabindex="0" role="group" aria-label="My Codeforces submissions over time. Left and right arrow keys step through them, Home and End jump to the first and the latest."></div>
+      <p class="scope-read" aria-live="polite"></p>
+      <p class="scope-sum"></p>
     </div>
+    <p class="cp-chef reveal d1"><a class="ink ink-d" href="https://www.codechef.com/users/jahintazwar" target="_blank" rel="noopener">CodeChef Rating: 1415<span class="sr"> (opens in a new tab)</span></a></p>
   </div>
 </section>
 
@@ -820,7 +809,7 @@
     <div class="reveal">
       <h2 class="h-xl">A build log, in order.</h2>
     </div>
-    <div class="journey reveal d1">
+    <div class="journey reveal d1" data-port="journey">
       <div class="jpath" id="jpath">
         <svg preserveAspectRatio="none" viewBox="0 0 24 100">
           <line class="trk" x1="12" y1="2" x2="12" y2="98"></line>
@@ -853,16 +842,16 @@
       <h2 class="h-xl">The person holding the pen.</h2>
       <p class="sub">Real, and they show up in how I think.</p>
     </div>
-    <div class="reveal d1" id="margins"></div>
+    <div class="reveal d1" id="margins" data-port="life"></div>
   </div>
 </section>
 
 <!-- SAY -->
 <section class="block" id="say">
   <div class="wrap">
-    <div class="reveal">
+    <div class="reveal" data-port="say">
       <h2 class="h-xl">Say hello, or go read the source.</h2>
-      <p class="sub">I would rather show you a thing I built than a line on a resume. Type your name to say hi.</p>
+      <p class="sub">Email reaches me fastest. I am open to part-time work and happy to talk through any of these builds. Or type your name below to say hi.</p>
     </div>
     <div class="cp-row reveal d1" style="margin-top:1.6rem">
       <div class="repl" id="repl">
@@ -874,28 +863,16 @@
         <button type="button" class="copy-mail" id="copyMail" data-mail="tazwarjahin@gmail.com"><span class="k">email</span> <span class="v">tazwarjahin@gmail.com</span><span class="sr"> (copy to clipboard)</span></button>
         <span class="mail-fail" id="mailFail" aria-live="polite"></span>
         <a class="ink ink-d" href="https://github.com/Jahin-Tazwar" target="_blank" rel="noopener"><span class="k">github</span> github.com/Jahin-Tazwar<span class="sr"> (opens in a new tab)</span></a>
-        <a class="ink ink-d" href="https://linkedin.com/in/jahin-tazwar" target="_blank" rel="noopener"><span class="k">linkedin</span> in/jahin-tazwar<span class="sr"> (opens in a new tab)</span></a>
+        <a class="ink ink-d" href="https://www.linkedin.com/in/jahin-tazwar/" target="_blank" rel="noopener"><span class="k">linkedin</span> in/jahin-tazwar<span class="sr"> (opens in a new tab)</span></a>
+        <a class="ink ink-d" href="Jahin-Tazwar-Resume.pdf"><span class="k">résumé</span> Jahin-Tazwar-Resume.pdf</a>
         <span style="display:inline-flex;gap:0.7rem"><span class="k" style="color:#8a8068">based</span> Chittagong, Bangladesh</span>
       </div>
     </div>
 
-    <div class="reveal" style="margin-top:3.2rem">
-      <h3 class="h-xl" style="font-size:1.6rem;color:#fff">Pin a note to my workbench.</h3>
-      <p class="sub" style="color:#cbbfa8">It stays pinned here in your browser. The button opens your mail app if you want it to actually reach me.</p>
-    </div>
-    <div class="noteform reveal d1" style="margin-top:1rem;max-width:540px">
-      <textarea id="noteText" placeholder="a question, a hello, a bug you found..." maxlength="240" aria-label="Your note"></textarea>
-      <div class="nrow">
-        <button class="btn btn-pri" id="notePin" data-mag type="button">Pin it</button>
-        <a class="btn btn-sec on-dark" id="noteSend" href="#">Send it for real</a>
-        <span class="hint2">saved only in your browser</span>
-      </div>
-    </div>
-    <div class="corkboard" id="corkboard"></div>
   </div>
 </section>
 
-<footer><div class="wrap"><span>Jahin Tazwar, Field Alive</span><span>Bricolage Grotesque &amp; IBM Plex, prototype</span></div></footer>
+<footer><div class="wrap"><span>Jahin Tazwar, 2026</span><span>Written by hand in HTML, CSS and plain JavaScript. <a class="ink ink-d" href="https://github.com/Jahin-Tazwar/portfolio" target="_blank" rel="noopener">Source<span class="sr"> of this site, on GitHub (opens in a new tab)</span></a></span><a class="ink ink-d" href="#top">Back to the top</a></div></footer>
 
 <div class="build-egg" id="buildEgg" role="dialog" aria-modal="true" aria-label="Hidden build log" tabindex="-1">
   <div class="log" id="buildLog"></div>
@@ -903,12 +880,17 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/projects.js?v=17"></script>
-<script src="fa/exploded.js?v=17"></script>
-<script src="fa/alphabeta.js?v=17"></script>
-<script src="fa/margins.js?v=17"></script>
-<script src="fa/entrance.js?v=17"></script>
-<script src="fa/cursor.js?v=17"></script>
+<script src="fa/projects.js?v=21"></script>
+<script src="fa/exploded.js?v=21"></script>
+<script src="fa/alphabeta.js?v=21"></script>
+<script src="fa/margins.js?v=21"></script>
+<script src="fa/entrance.js?v=21"></script>
+<script src="fa/cursor.js?v=21"></script>
+<script src="fa/cf-core.js?v=21"></script>
+<script src="fa/cf.js?v=21"></script>
+<script src="fa/signal.js?v=21"></script>
+<script src="fa/lamp.js?v=21"></script>
+<script src="fa/toss.js?v=21"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -916,7 +898,7 @@
 
   // ---------- Lenis momentum scroll ----------
   var lenis = null;
-  if (!reduce && window.Lenis) {
+  if (!reduce && !touch && window.Lenis) {
     lenis = new Lenis({ duration: 1.1, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, smoothWheel: true });
     function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
     requestAnimationFrame(raf);
@@ -928,9 +910,20 @@
       var id = a.getAttribute('href'); if (id.length < 2) return;
       var el = document.querySelector(id); if (!el) return;
       e.preventDefault();
-      if (lenis) lenis.scrollTo(el, { offset: -70 }); else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      scrollToEl(el);
+      if (history.replaceState) history.replaceState(null, '', id);
     });
   });
+  // after landing, check where the target ended up and re-aim once if the page moved under it
+  function scrollToEl(el) {
+    function off() { return el.getBoundingClientRect().top - 70; }
+    if (lenis) {
+      lenis.scrollTo(el, { offset: -70, onComplete: function () { if (Math.abs(off()) > 4) lenis.scrollTo(el, { offset: -70, duration: 0.45 }); } });
+    } else {
+      window.scrollTo({ top: off() + window.scrollY, behavior: reduce ? 'auto' : 'smooth' });
+      setTimeout(function () { if (Math.abs(off()) > 4) window.scrollTo({ top: off() + window.scrollY, behavior: 'auto' }); }, reduce ? 120 : 900);
+    }
+  }
 
   // ---------- reveal on scroll ----------
   var io = new IntersectionObserver(function (es) {
@@ -1165,7 +1158,7 @@
         { t:'row (<span class="c-num">7</span>, <span class="c-str">"Alice"</span>, <span class="c-num">30</span>)\n', d:620 },
         { t:'<span class="c-out">07 00 00 00 05 00 00 00 41 6c 69\n63 65 1e 00 00 00</span>\n', d:2600 } ]
     ];
-    var pidx = 0, ptimer = null, heroOn = true, mon = document.getElementById('monitor'), flight = null;
+    var pidx = 0, ptimer = null, heroOn = true, mon = document.getElementById('monitor'), flight = null, extra = null;
     // a frame with "out" is program output, printed one span per character so each can be measured
     function frameHtml(f) {
       if (!f.out) return f.t;
@@ -1194,8 +1187,8 @@
     function playProg(fly) {
       clearTimeout(ptimer); ptimer = null;
       if (flight) flight.finish();
-      var frames = P[pidx];
-      if (reduce) { term.innerHTML = frames.map(frameHtml).join(''); return; }
+      var frames = extra || P[pidx];
+      if (reduce) { term.innerHTML = frames.map(frameHtml).join(''); extra = null; return; }
       var i = 0, buf = '', fonts = null;
       if (fly) {
         // the file is already written when the page opens; only the run is watched
@@ -1204,7 +1197,7 @@
       }
       (function stepf() {
         if (!heroOn) { ptimer = null; if (fly && !flight) settle(); return; }
-        if (i >= frames.length) { pidx = (pidx + 1) % P.length; ptimer = setTimeout(playProg, 400); return; }
+        if (i >= frames.length) { if (extra) extra = null; else pidx = (pidx + 1) % P.length; ptimer = setTimeout(playProg, 400); return; }
         var f = frames[i];
         if (fly && f.out && fonts) { var wait = fonts; fonts = null; wait.then(stepf); return; }
         buf += frameHtml(f); term.innerHTML = buf + '<span class="cursor"></span>';
@@ -1217,6 +1210,23 @@
     if (intro.on) setTimeout(function () { if (!flight && root.classList.contains('fa-intro')) settle(); }, 4000);
     // clicking the monitor runs the next program; coming back round to whoami.nfa sends the name again
     if (mon) mon.addEventListener('click', function () { pidx = (pidx + 1) % P.length; playProg(pidx === 0 && !reduce && !!(window.FA && FA.Entrance)); });
+    // an object dropped onto the monitor runs its own program; objects without one leave a true comment
+    var FEED = {
+      'tool:C': [ { t:'<span class="c-dim">// C: the language NFA is written in</span>\n', d:450 },
+                  { t:'<span class="c-dim">// lexer.c  parser.c  ast.c  eval.c  symbol_table.c</span>\n', d:2600 } ],
+      'tool:C++': [ { t:'<span class="c-dim">// C++17: NFA\'s Gambit, the chess engine</span>\n', d:450 },
+                    { t:'<span class="c-dim">// C++23: NFA-DB, the database</span>\n', d:2600 } ],
+      'git': [ { t:'<span class="c-dim">// git: every build on this page has a repository</span>\n', d:450 },
+               { t:'<span class="c-dim">// github.com/Jahin-Tazwar</span>\n', d:2600 } ],
+      'life:madrid': [ { t:'<span class="c-dim">// not a program. Real Madrid, off the clock.</span>\n', d:2600 } ]
+    };
+    var FEEDP = { 'work:nfa': 2, 'work:gambit': 3, 'work:nfadb': 4 };
+    window.FA = window.FA || {};
+    FA.Monitor = { feed: function (key) {
+      if (flight) flight.finish();
+      if (FEEDP[key] != null) { extra = null; pidx = FEEDP[key]; } else if (FEED[key]) extra = FEED[key]; else return;
+      heroOn = true; playProg();
+    } };
     // nothing types away in a hero nobody is looking at
     if (!reduce && window.IntersectionObserver) new IntersectionObserver(function (es) {
       var on = es[0].isIntersecting;
@@ -1316,6 +1326,11 @@
     else if (p.exp === 'gambit' && FA.AlphaBeta) { host.innerHTML = '<div class="opr"></div>'; live.ab = FA.AlphaBeta.mount(host.firstChild, { reduce: reduce }); }
     else if (p.exp === 'nfadb') { host.innerHTML = expDB(); wireDB(); }
   }
+  var NOW = {
+    nfa: { h: 'Runs live in the browser.', t: 'The real interpreter, compiled to WebAssembly, in the playground.' },
+    gambit: { h: 'Plays back, first version.', t: 'A fixed four-ply search. Not yet: quiescence search, a transposition table or iterative deepening.' },
+    nfadb: { h: 'In progress.', t: 'The storage layer works and is tested. Putting rows into pages is the step I am on.', wip: true }
+  };
   function renderFeature(p, opts) {
     opts = opts || {};
     if (live.xv) { live.xv.destroy(); live.xv = null; }
@@ -1326,6 +1341,7 @@
       '<span class="badge"><b></b>' + p.badge + '</span>'
       + '<h3 tabindex="-1">' + p.name + '</h3><div class="kind">' + p.kind + '</div>'
       + '<p>' + p.blurb + '</p>'
+      + (NOW[p.id] ? '<p class="fnow"><b' + (NOW[p.id].wip ? ' class="wip"' : '') + ' aria-hidden="true"></b><span><strong>' + NOW[p.id].h + '</strong> ' + NOW[p.id].t + '</span></p>' : '')
       + '<div class="chips">' + p.chips.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>'
       + (tabs ? '<div class="fx-tabs" role="tablist" aria-label="' + escapeHtml(p.name) + '">'
         + '<button type="button" role="tab" id="fxTabView" aria-controls="fxView" aria-selected="true">Exploded view</button>'
@@ -1338,7 +1354,7 @@
       live.xv = FA.Exploded.mount(view, p, { reduce: reduce, touch: touch });
       if (opts.explode) setTimeout(function () { if (current === p && live.xv) live.xv.explode(true); }, reduce ? 0 : (opts.delay || 360));
     } else {
-      view.innerHTML = '<div class="fx-none"><b>No drawing for this one yet.</b>I draw these from each project\'s own source. This repository is not linked here yet, so there is nothing to draw from honestly.</div>';
+      view.innerHTML = '<div class="fx-none"><b>No drawing for this one yet.</b>I draw these from each project\'s own source, and I have not drawn this one. The live app and its source are linked below.</div>';
     }
     if (tabs) {
       var tv = document.getElementById('fxTabView'), tt = document.getElementById('fxTabTry'), pt = document.getElementById('fxTry');
@@ -1365,10 +1381,13 @@
     repo: '<svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="2.3"/><circle cx="16.5" cy="6" r="2"/><circle cx="13" cy="15" r="2"/><path d="M8.7 8.4l3 5M9 6.6l5.5-.4"/><circle cx="17" cy="17" r="3"/><path d="M19.2 19.2L22 22"/></svg>',
     math: '<svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18c3 1 4.5-10 8.5-10 2 0 2 3 .3 3"/><path d="M13 20l7-7 2 2-7 7-3 1z"/></svg>',
     cbam: '<svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6"/><path d="M9 10l2 2 4-4"/><path d="M8 15l-1.5 5 5.5-2 5.5 2L18 15"/></svg>',
+    cuetlab: '<svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L4.6 18.4A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.4-2.6L14 9.5V3"/><path d="M7.2 15h9.6"/></svg>',
     mandate: '<svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="9" width="6" height="6" rx="1.5"/><rect x="15.5" y="3.5" width="6" height="6" rx="1.5"/><rect x="15.5" y="14.5" width="6" height="6" rx="1.5"/><path d="M8.5 11.5h3.5a2 2 0 0 0 2-2V7M8.5 12.5h3.5a2 2 0 0 1 2 2v2.5"/></svg>'
   };
-  rail.innerHTML = projects.map(function (p) {
-    return '<button type="button" class="item" data-id="' + p.id + '" aria-pressed="false">'
+  // the three builds I go deepest on come first; the rest are supporting work
+  rail.innerHTML = projects.map(function (p, i) {
+    return (i === 3 ? '<span class="rail-split" aria-hidden="true">Also built</span>' : '')
+      + '<button type="button" class="item' + (i < 3 ? ' flag' : '') + '" data-id="' + p.id + '" aria-pressed="false">'
       + '<span class="ic" aria-hidden="true">' + (ICONS[p.id] || '') + '</span>'
       + '<span><span class="nm">' + p.name + '</span><br><span class="ds">' + p.kind + '</span></span>'
       + '<span class="st" aria-hidden="true">' + p.st + '</span></button>';
@@ -1380,7 +1399,8 @@
     if (current === p) { if (opts && opts.explode && live.xv) live.xv.explode(true); return; }
     renderFeature(p, opts); markRail(id);
   }
-  railItems.forEach(function (it) { it.addEventListener('click', function () { select(it.getAttribute('data-id'), { explode: true }); }); });
+  var railTouched = false;
+  railItems.forEach(function (it) { it.addEventListener('click', function () { railTouched = true; select(it.getAttribute('data-id'), { explode: true }); }); });
   if (projects.length) { renderFeature(projects[0]); markRail(projects[0].id); }
 
   // ---------- skills constellation ----------
@@ -1389,9 +1409,8 @@
     { id:'gambit', name:"Gambit", tools:['C++','CMake','Git','DSA','OOP'] },
     { id:'nfadb', name:'NFA-DB', tools:['C++','CMake','Git','OOP'] },
     { id:'repo', name:'Repo Explainer', tools:['JavaScript','TypeScript','Node','React','Git'] },
-    { id:'math', name:'AI Math Notes', tools:['JavaScript','TypeScript','React','Node','Gemini'] },
     { id:'cbam', name:'CBAM Certify', tools:['Python','TypeScript','React','Supabase','Postgres','Gemini','Git'] },
-    { id:'mandate', name:'Mandate Agent', tools:['TypeScript','React','Node','Git'] }
+    { id:'mandate', name:'MoneyWise', tools:['TypeScript','React','Node','Git'] }
   ];
   // a line of real context, only where there is one to tell
   var TOOLCTX = { 'Linux': 'Parts of it were written on an AWS EC2 server, the rest in WSL.' };
@@ -1500,37 +1519,65 @@
     { q:'Can I understand a strange codebase faster?', name:'Repo Explainer', k:'a CLI and a web app', body:'Give it a GitHub URL and it explains the repository. The real work is the plumbing: walking the tree and deciding which files the model gets to read before it ever speaks.', link:'https://github.com/Jahin-Tazwar/Repo-Decoder-BE', linkLabel:'Read the code' }
   ];
   var qlist = document.getElementById('qlist'), answer = document.getElementById('answer');
+  // a question is lexed like source: question words are keywords, the rest are names, the mark is punctuation
+  var QKW = { how:1, does:1, can:1, a:1, i:1, what:1 };
+  function lexQ(text) {
+    return text.replace(/\?/g, ' ?').split(/\s+/).filter(Boolean).map(function (w) {
+      return { w: w, k: w === '?' ? 'p' : QKW[w.toLowerCase()] ? 'kw' : 'id' };
+    });
+  }
   qlist.innerHTML = questions.map(function (q, i) {
-    return '<button type="button" class="q' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (i === 0) + '" aria-controls="answer"><span class="qn" aria-hidden="true">0' + (i + 1) + '</span><span class="qt">' + q.q + '</span></button>';
+    var words = lexQ(q.q).map(function (t, j, a) { return '<span class="w">' + t.w + '</span>' + (a[j + 1] && a[j + 1].k !== 'p' ? ' ' : ''); }).join('');
+    return '<button type="button" class="q' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (i === 0) + '" aria-controls="answer"><span class="qn" aria-hidden="true">0' + (i + 1) + '</span><span class="qt">' + words + '</span></button>';
   }).join('');
-  function showAns(i) {
-    var q = questions[i];
-    answer.innerHTML = '<div class="swap"><div class="ak">the build that answered it</div><h4>' + q.name + '</h4>'
-      + '<div style="font-family:var(--mono);font-size:.7rem;color:#a79e86;margin-bottom:.6rem">' + q.k + '</div>'
+  var shown = -1, lexAnims = [];
+  function showAns(i, fly) {
+    var q = questions[i], toks = lexQ(q.q);
+    if (shown === i && !fly) return;
+    shown = i;
+    lexAnims.forEach(function (a) { a.cancel(); }); lexAnims = [];
+    document.querySelectorAll('.tk-fly').forEach(function (n) { n.remove(); });
+    answer.innerHTML = '<div class="swap"><p class="lexed" aria-hidden="true">'
+      + toks.map(function (t) { return '<span class="tk ' + t.k + '">' + t.w.toLowerCase() + '</span>'; }).join('')
+      + '<span class="tk-n">' + toks.length + ' tokens</span></p><h4>' + q.name + '</h4>'
+      + '<div class="akind">' + q.k + '</div>'
       + '<p>' + q.body + '</p><a class="btn btn-pri alink" href="' + q.link + '" target="_blank" rel="noopener">' + q.linkLabel + '<span class="sr">, ' + q.name + ' (opens in a new tab)</span></a></div>';
     qlist.querySelectorAll('.q').forEach(function (b) { var on = +b.getAttribute('data-i') === i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    if (!fly || reduce || !Element.prototype.animate) return;
+    // each word of the question flies into the card and lands as a token; then the answer is read out
+    var src = [].slice.call(qlist.querySelectorAll('.q[data-i="' + i + '"] .w')), dst = [].slice.call(answer.querySelectorAll('.tk'));
+    var rest = [].slice.call(answer.querySelectorAll('.tk-n, h4, .akind, .swap > p:not(.lexed), .alink'));
+    answer.querySelector('.swap').classList.add('lexing');
+    dst.forEach(function (d, j) {
+      var a = src[j]; if (!a) return;
+      var ar = a.getBoundingClientRect(), dr = d.getBoundingClientRect(), cs = getComputedStyle(a);
+      var c = document.createElement('span'); c.className = 'tk-fly'; c.textContent = a.textContent;
+      c.style.cssText = 'left:' + ar.left + 'px;top:' + ar.top + 'px;font:' + cs.fontWeight + ' ' + cs.fontSize + '/' + ar.height + 'px ' + cs.fontFamily + ';color:' + cs.color;
+      document.body.appendChild(c);
+      var dx = dr.left + dr.width / 2 - (ar.left + ar.width / 2), dy = dr.top + dr.height / 2 - (ar.top + ar.height / 2), sc = dr.height / ar.height;
+      var lift = -Math.min(60, Math.abs(dx) * 0.08) - 14;
+      var fl = c.animate([
+        { transform: 'translate(0,0) scale(1)', opacity: 1 },
+        { transform: 'translate(' + dx * 0.55 + 'px,' + (dy * 0.55 + lift) + 'px) scale(' + (1 + (sc - 1) * 0.6) + ')', opacity: 1, offset: 0.6 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')', opacity: 0 }
+      ], { duration: 560, delay: j * 34, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'both' });
+      fl.onfinish = function () { c.remove(); };
+      lexAnims.push(fl);
+      lexAnims.push(d.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: j * 34 + 420, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'backwards' }));
+    });
+    var t0 = dst.length * 34 + 520;
+    rest.forEach(function (n, k) {
+      lexAnims.push(n.animate([{ opacity: 0, transform: 'translateY(8px)', filter: 'blur(3px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 380, delay: t0 + k * 70, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'backwards' }));
+    });
   }
+  var asked = false;
   qlist.querySelectorAll('.q').forEach(function (b) {
-    b.addEventListener('click', function () { showAns(+b.getAttribute('data-i')); });
-    if (!touch) b.addEventListener('mouseenter', function () { showAns(+b.getAttribute('data-i')); });
+    b.addEventListener('click', function () { asked = true; showAns(+b.getAttribute('data-i'), true); });
+    if (!touch) b.addEventListener('mouseenter', function () { showAns(+b.getAttribute('data-i'), false); });
   });
   showAns(0);
-
-  // ---------- contest platforms ----------
-  var plats = [
-    { k:'CodeChef', d:'Rated 1401. Regular long and short contests.' },
-    { k:'Codeforces', d:'Active. Rounds for the harder, faster problems.' },
-    { k:'Phitron PSC', d:'Problem Solving Club. Structured practice with a cohort.' }
-  ];
-  var cpPlat = document.getElementById('cpPlat');
-  cpPlat.innerHTML = plats.map(function (p, i) {
-    return '<button type="button" class="' + (i === 0 ? 'on' : '') + '" data-i="' + i + '" aria-pressed="' + (i === 0) + '"><span class="pk">' + p.k + '</span><span>where I practice<span class="pd">' + p.d + '</span></span></button>';
-  }).join('');
-  function cpOn(b) { cpPlat.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); }
-  cpPlat.querySelectorAll('button').forEach(function (b) {
-    b.addEventListener('click', function () { cpOn(b); });
-    if (!touch) b.addEventListener('mouseenter', function () { cpOn(b); });
-  });
+  // the signal reaching this section asks the first question out loud
+  document.addEventListener('signal:port', function (e) { if (e.detail.id === 'build' && !asked && !e.detail.instant) { shown = -1; showAns(0, true); } });
 
   // ---------- journey scroll-draw ----------
   var jpath = document.getElementById('jpath'), run2 = document.getElementById('run2'), jsteps = document.querySelectorAll('.jstep');
@@ -1562,6 +1609,7 @@
   if (replIn && replOut) {
     replIn.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
+      replOut.setAttribute('data-touched', '1');
       var name = replIn.value.trim().replace(/[<>&"]/g, '').slice(0, 24) || 'friend';
       replOut.innerHTML =
         '<span class="c-dim">&gt; ' + name + '</span>\n'
@@ -1590,7 +1638,7 @@
   var egg = document.getElementById('buildEgg'), buildLog = document.getElementById('buildLog'), eggBuf = '';
   var eggLines = [
     '<span class="dim">$ cat jahin.portfolio | ./lang</span>', 'lexing ... ok', 'parsing ... ok',
-    'evaluating curiosity ... ok', '7 builds found',
+    'evaluating curiosity ... ok', ((window.FA && FA.projects) || []).length + ' builds found',
     '<span class="ok">you found the hidden one.</span>'
   ];
   var eggFrom = null;
@@ -1610,68 +1658,54 @@
   });
   if (egg) egg.addEventListener('click', closeEgg);
 
-  // ---------- the lamp watches the cursor, and its light reveals hidden notes ----------
-  (function () {
-    var lamp = document.getElementById('lamp2'), head = document.getElementById('lampHead'), wrap = document.getElementById('lampWrap'),
-        about = document.getElementById('about'), secret = document.getElementById('secret');
-    if (!lamp || !head || reduce) return;
-    var PX = 150, PY = 98, VBW = 300, VBH = 320;
-    var tgt = 0, cur = 0, raf = null;
-    window.addEventListener('pointermove', function (e) {
-      var r = lamp.getBoundingClientRect();
-      var px = r.left + r.width * (PX / VBW), py = r.top + r.height * (PY / VBH);
-      var ang = Math.atan2(e.clientY - py, e.clientX - px) * 180 / Math.PI; // 90 = straight down
-      var rel = ang - 90;
-      if (rel > 180) rel -= 360; if (rel < -180) rel += 360;
-      tgt = Math.max(-82, Math.min(82, rel));
-      if (!raf) raf = requestAnimationFrame(aim);
-      if (about) {
-        var a = about.getBoundingClientRect();
-        var near = e.clientY > a.top - 140 && e.clientY < a.bottom + 140 && e.clientX > a.left - 140;
-        wrap.classList.toggle('awake', near);
-      }
-      if (secret) {
-        var w = wrap.getBoundingClientRect();
-        secret.style.setProperty('--lx', (e.clientX - w.left) + 'px');
-        secret.style.setProperty('--ly', (e.clientY - w.top) + 'px');
-      }
-    }, { passive: true });
-    function aim() {
-      cur += (tgt - cur) * 0.16;
-      head.setAttribute('transform', 'rotate(' + cur.toFixed(2) + ' ' + PX + ' ' + PY + ')');
-      raf = Math.abs(tgt - cur) > 0.1 ? requestAnimationFrame(aim) : null;
-    }
-  })();
+  // ---------- the desk lamp: a jointed arm, a real cone of light, and notes on the wall (see fa/lamp.js) ----------
+  var lamp = null, lampWrap = document.getElementById('lampWrap');
+  if (window.FA && FA.Lamp && lampWrap) lamp = FA.Lamp.mount({
+    wrap: lampWrap, room: document.getElementById('about'), reduce: reduce, touch: touch,
+    notes: [
+      { x: 18, y: 5, t: 'a database is a file with trust issues.' },
+      { x: 56, y: 4, t: 'works on my machine. I built the machine.' },
+      { x: 87, y: 14, t: 'a lexer is just reading slowly, on purpose.' },
+      { x: 28, y: 22, t: 'the bug was in the line I was sure about.' },
+      { x: 64, y: 28, t: 'I read the source because the docs were optimistic.' },
+      { x: 12, y: 40, t: '0x4A is where my name starts.' },
+      { x: 88, y: 43, t: 'Gambit thinks four moves ahead. I am working on two.' },
+      { x: 86, y: 61, t: 'every black box has a seam somewhere.' },
+      { x: 86, y: 78, t: 'segfault: the computer being honest with me.' },
+      { x: 68, y: 93, t: 'psst... try typing <b>nfa</b>' }
+    ]
+  });
 
-  // ---------- pin a note to the workbench ----------
-  (function () {
-    var ta = document.getElementById('noteText'), pinBtn = document.getElementById('notePin'), sendBtn = document.getElementById('noteSend'), board = document.getElementById('corkboard');
-    if (!board) return;
-    var KEY = 'fa_notes';
-    function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
-    function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a.slice(-12))); } catch (e) {} }
-    function addPin(txt) {
-      var d = document.createElement('div');
-      d.className = 'pin';
-      d.style.transform = 'rotate(' + (Math.random() * 7 - 3.5).toFixed(1) + 'deg)';
-      d.textContent = txt;
-      board.appendChild(d);
+  // ---------- Codeforces, drawn as a logic analyzer (see fa/cf.js); no rating is fetched or shown ----------
+  var cfScope = (window.FA && FA.Codeforces) ? FA.Codeforces.mount(document.getElementById('cfScope'), { reduce: reduce, base: '' }) : null;
+
+  // ---------- the signal: one byte leaves the monitor and rides a copper wire down the page (see fa/signal.js) ----------
+  document.addEventListener('signal:port', function (e) {
+    var id = e.detail.id, instant = e.detail.instant;
+    if (id === 'about' && lamp) lamp.on();
+    // the build on the bench comes apart when the signal reaches it, unless you already picked one
+    else if (id === 'work' && !instant && !railTouched && live.xv) live.xv.explode(true);
+    // the wires from NFA to its tools carry the signal for a moment
+    else if (id === 'skills' && !instant && !pinned) { showConstell({ type: 'w', id: 'nfa' }); setTimeout(function () { if (!pinned) showConstell(null); }, 1900); }
+    else if (id === 'cp' && cfScope) cfScope.power();
+    else if (id === 'say' && !instant && replOut && !replOut.getAttribute('data-touched')) {
+      replOut.innerHTML = '<span class="c-dim">// a byte came down the wire from the monitor at the top</span>\n<span class="c-dim">// tell me who is visiting</span>';
     }
-    load().forEach(addPin);
-    if (pinBtn) pinBtn.addEventListener('click', function () {
-      var t = (ta.value || '').trim();
-      if (!t) { ta.focus(); return; }
-      t = t.slice(0, 240);
-      addPin(t);
-      var a = load(); a.push(t); save(a);
-      ta.value = '';
+  });
+  var signal = null;
+  if (window.FA && FA.Signal) signal = FA.Signal.mount({
+    reduce: reduce, start: document.getElementById('monitor'), end: document.getElementById('repl'), hero: document.getElementById('top'),
+    delay: intro.on ? 2600 : 500
+  });
+
+  // ---------- the desk objects can be picked up, thrown, and fed to the monitor (see fa/toss.js) ----------
+  if (!reduce && window.FA && FA.Toss && orbit) {
+    FA.Toss.mount({
+      layer: orbit.querySelector('.layer') || orbit, objs: objs, monitor: document.getElementById('monitor'),
+      desk: document.querySelector('.hero .desk'),
+      onFeed: function (key) { if (FA.Monitor) FA.Monitor.feed(key); }
     });
-    if (sendBtn) sendBtn.addEventListener('click', function () {
-      var t = (ta.value || '').trim();
-      var body = encodeURIComponent(t || 'Hi Jahin,');
-      sendBtn.setAttribute('href', 'mailto:tazwarjahin@gmail.com?subject=' + encodeURIComponent('A note from your site') + '&body=' + body);
-    });
-  })();
+  }
 
   // ---------- nav: sliding glider, scroll progress, scrollspy ----------
   (function () {
@@ -1741,9 +1775,17 @@
   // ---------- the desk objects go somewhere ----------
   function goTo(id) {
     var el = document.getElementById(id); if (!el) return;
-    if (lenis) lenis.scrollTo(el, { offset: -70 }); else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    scrollToEl(el);
   }
   var ARRIVE = reduce ? 30 : 1050;
+  document.querySelectorAll('[data-build]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var id = a.getAttribute('data-build');
+      goTo('work'); select(id, { explode: true, delay: ARRIVE });
+      setTimeout(function () { var h = feature.querySelector('h3'); if (h) h.focus({ preventScroll: true }); }, ARRIVE);
+    }, true);
+  });
   document.querySelectorAll('#orbit [data-go]').forEach(function (b) {
     b.addEventListener('click', function () {
       var g = b.getAttribute('data-go').split(':'), kind = g[0], what = g.slice(1).join(':');
