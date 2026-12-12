@@ -6,7 +6,7 @@
    Data: /api/codeforces (a cached Netlify Function), then the public API directly, then a saved
    snapshot. One request per visit at most, and none at all while the browser's copy is fresh. */
 (function () {
-  var HANDLE = 'tazwarjahin', KEY = 'cf:' + HANDLE + ':v1', FRESH = 30 * 60 * 1000;
+  var HANDLE = 'tazwarjahin', KEY = 'cf:' + HANDLE + ':v2', FRESH = 30 * 60 * 1000;
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var NS = 'http://www.w3.org/2000/svg';
   var VERDICT = { ok: 'accepted', wrong: 'wrong answer', time: 'over the limit', other: 'not accepted', pending: 'being judged' };
@@ -198,6 +198,82 @@
       else setState('from codeforces.com, fetched ' + ago(Date.now() - data.fetchedAt), 'snap');
     }
 
+    // ---------- the numbers: still, read once, nothing counts up ----------
+    function stats(how) {
+      var box = host.querySelector('.cf-stats'); if (!box) return;
+      var c = info.contests;
+      var cells = [
+        [info.solved, 'problems solved'],
+        [info.firstTry + '<small> of ' + info.solved + '</small>', 'accepted on the first run'],
+        [info.activeDays, info.activeDays === 1 ? 'day with a submission' : 'days with a submission'],
+        [c.length, c.length === 1 ? 'contest entered live' : 'contests entered live']
+      ];
+      box.innerHTML = cells.map(function (x) { return '<div class="cs"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
+      if (c.length) {
+        var lines = c.slice(0, 3).map(function (k) {
+          return '<a class="ink ink-d" href="https://codeforces.com/contest/' + k.cid + '" target="_blank" rel="noopener">contest ' + k.cid + '<span class="sr"> on Codeforces (opens in a new tab)</span></a>, '
+            + day(k.t) + (k.solved.length ? ': solved ' + k.solved.join(' and ') + ' while it ran' : '');
+        });
+        box.insertAdjacentHTML('beforeend', '<p class="cs-live">' + lines.join('. ') + '.</p>');
+      }
+    }
+
+    // ---------- the runs it took: each hard-fought problem replayed like a test runner ----------
+    var trailList = [], trailAnims = [], trailOpen = false;
+    function runWords(r, total) {
+      if (r.g === 'ok') return 'accepted, all ' + r.passed + ' tests';
+      if (r.g === 'pending') return 'still being judged';
+      if (r.g === 'other' && r.passed === 0) return 'did not run';
+      var what = r.g === 'wrong' ? 'wrong answer' : r.g === 'time' ? 'over the limit' : 'stopped';
+      return what + ' on test ' + (r.passed + 1);
+    }
+    function trailHtml(t, i) {
+      var okMax = 0, max = 0;
+      t.runs.forEach(function (r) { max = Math.max(max, r.passed); if (r.g === 'ok') okMax = Math.max(okMax, r.passed); });
+      var total = okMax || max + 1; t.total = total;
+      var said = t.runs.map(function (r, j) { return 'run ' + (j + 1) + ', ' + runWords(r, total); }).join('; ');
+      return '<li class="tr-row' + (t.solved ? ' solved' : '') + '"><button type="button" class="tr-go" data-i="' + i + '" aria-label="Replay the runs for ' + esc(t.name) + ': ' + said + '">'
+        + '<span class="tr-h"><span class="tr-id">' + esc(t.cid + t.idx) + '</span> ' + esc(t.name) + '</span>'
+        + '<span class="tr-runs" aria-hidden="true">' + t.runs.map(function (r) {
+            var fail = r.g !== 'ok' && r.g !== 'pending' && !(r.g === 'other' && r.passed === 0);
+            return '<span class="tr-run ' + r.g + '"><i class="tr-tape"><i class="tr-fill" style="--w:' + (r.passed / total).toFixed(4) + '"></i>'
+              + (fail ? '<i class="tr-fail" style="--x:' + (r.passed / total).toFixed(4) + ';--fw:' + (1 / total).toFixed(4) + '"></i>' : '')
+              + '</i><em>' + runWords(r, total) + '</em></span>';
+          }).join('') + '</span></button></li>';
+    }
+    function trails() {
+      var box = host.querySelector('.trail'); if (!box) return;
+      trailList = CF.trails(subs);
+      if (!trailList.length) { box.hidden = true; return; }
+      var shown = trailOpen ? trailList : trailList.slice(0, 5);
+      box.innerHTML = '<h3 class="tr-title">The runs it took</h3>'
+        + '<p class="tr-sub">Every problem that took more than one run, newest first. Each bar is one run: how many tests it passed, and the one it stopped on. Pick one to replay it.</p>'
+        + '<ol class="tr-list">' + shown.map(trailHtml).join('') + '</ol>'
+        + (trailList.length > 5 ? '<button type="button" class="tr-more" aria-expanded="' + trailOpen + '">' + (trailOpen ? 'Show the latest five' : 'Show all ' + trailList.length) + '</button>' : '');
+      box.querySelectorAll('.tr-go').forEach(function (b) { b.addEventListener('click', function () { replay(b.closest('.tr-row')); }); });
+      var more = box.querySelector('.tr-more');
+      if (more) more.addEventListener('click', function () { trailOpen = !trailOpen; trails(); var f = box.querySelector('.tr-more'); if (f) f.focus(); });
+    }
+    // a run fills one test at a time at a steady clock; a failing run then marks the test it stopped on
+    function replay(row) {
+      if (!row || reduce || !Element.prototype.animate) return;
+      trailAnims.forEach(function (a) { a.cancel(); }); trailAnims = [];
+      host.querySelectorAll('.tr-row.playing').forEach(function (r) { r.classList.remove('playing'); });
+      row.classList.add('playing');
+      var at = 0, runs = [].slice.call(row.querySelectorAll('.tr-run'));
+      runs.forEach(function (run) {
+        var fill = run.querySelector('.tr-fill'), fail = run.querySelector('.tr-fail'), label = run.querySelector('em');
+        var w = parseFloat(fill.style.getPropertyValue('--w')) || 0, n = Math.max(1, Math.round(w * 40));
+        var dur = Math.max(160, Math.min(900, n * 34));
+        trailAnims.push(fill.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(' + w + ')' }], { duration: dur, delay: at, easing: 'steps(' + n + ', end)', fill: 'backwards' }));
+        trailAnims.push(label.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: at + dur, fill: 'backwards' }));
+        if (fail) trailAnims.push(fail.animate([{ opacity: 0, transform: 'scaleY(0.4)' }, { opacity: 1, transform: 'scaleY(1.35)', offset: 0.35 }, { opacity: 1, transform: 'scaleY(1)' }], { duration: 420, delay: at + dur, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'backwards' }));
+        at += dur + (fail ? 360 : 200);
+      });
+      var last = trailAnims[trailAnims.length - 1];
+      if (last) last.onfinish = function () { row.classList.remove('playing'); };
+    }
+
     function start() {
       if (started) return; started = true;
       load(opts.base || '').then(function (r) {
@@ -206,7 +282,10 @@
         if (!subs.length) { setState('No submissions yet.', 'snap'); body.innerHTML = ''; host.classList.add('no-data'); return; }
         summary(r.how, r.data);
         host.classList.add('has-data');
+        stats(r.how);
+        trails();
         draw();
+        if (powered) firstReplay();
       }).catch(function () {
         setState('No signal from Codeforces right now. The profile link still works.', 'snap');
         host.classList.add('no-data');
@@ -217,7 +296,17 @@
     var rw = 0, lastW = body.clientWidth;
     window.addEventListener('resize', function () { clearTimeout(rw); rw = setTimeout(function () { if (body.clientWidth !== lastW) { lastW = body.clientWidth; draw(); } }, 150); });
 
-    return { power: function () { powered = true; start(); if (drawn) sweep(); } };
+    // the signal arriving also replays the newest hard-fought problem once, after the trace has recorded
+    var replayed = false;
+    function firstReplay() {
+      if (replayed || reduce) return;
+      var row = host.querySelector('.tr-row');
+      if (!row) return;
+      replayed = true;
+      if (window.FA && FA.M) FA.M.seen(row, function () { setTimeout(function () { replay(row); }, 600); }, { threshold: 0.6 });
+      else replay(row);
+    }
+    return { power: function () { powered = true; start(); if (drawn) { sweep(); firstReplay(); } } };
   }
 
   window.FA = window.FA || {};

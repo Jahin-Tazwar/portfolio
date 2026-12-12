@@ -10,6 +10,8 @@ function trim(s) {
   return {
     id: s.id, contestId: s.contestId, creationTimeSeconds: s.creationTimeSeconds,
     verdict: s.verdict, programmingLanguage: s.programmingLanguage,
+    passedTestCount: s.passedTestCount || 0,
+    author: { participantType: (s.author && s.author.participantType) || '' },
     problem: { contestId: p.contestId, index: p.index, name: p.name, tags: p.tags || [] }
   };
 }

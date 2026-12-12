@@ -206,7 +206,7 @@
 
   .stats { display: flex; gap: 1.8rem; flex-wrap: wrap; border-top: 1px solid var(--rule); padding-top: 1.2rem; }
   .stat .n { font-family: var(--display); font-weight: 800; font-size: 1.9rem; line-height: 1; color: var(--ink); }
-  .stat .l { font-size: 0.78rem; color: var(--ink-faint); margin-top: 0.4rem; white-space: nowrap; }
+  .stat .l { font-size: 0.78rem; color: var(--ink-soft); margin-top: 0.4rem; white-space: nowrap; }
   @media (max-width: 560px) { .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } .stat .l { white-space: normal; } }
 
   /* hero stage (the world) */
@@ -221,8 +221,14 @@
 
   /* window with dusk + parallax */
   .window { position: absolute; top: 6%; right: 6%; width: 46%; height: 42%; border-radius: 10px; overflow: hidden; border: 6px solid var(--wood-hi); box-shadow: inset 0 0 0 2px rgba(0,0,0,0.2), 0 18px 40px rgba(30,27,22,0.25); }
-  .window .sky { position: absolute; inset: 0; background: linear-gradient(180deg, var(--dusk-3) 0%, var(--dusk-2) 48%, var(--dusk-1) 100%); transition: background 0.8s var(--out); }
-  .window .sun { position: absolute; left: 50%; bottom: -8%; width: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #ffe6b0 0%, var(--dusk-1) 55%, transparent 72%); transform: translateX(-50%); }
+  .window .sky { position: absolute; inset: 0; background: linear-gradient(180deg, var(--sk1, var(--dusk-3)) 0%, var(--sk2, var(--dusk-2)) 48%, var(--sk3, var(--dusk-1)) 100%); transition: background 0.8s var(--out); }
+  .window .sun { position: absolute; left: var(--sun-x, 50%); bottom: var(--sun-b, -8%); width: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--sun-c, #ffe6b0) 0%, var(--sk3, var(--dusk-1)) 55%, transparent 72%); transform: translateX(-50%); }
+  /* at night the window shows the visitor's own night: a moon and a few stars */
+  .window.night .sun { width: 22%; background: radial-gradient(circle, #f4ecd6 0%, #e8dfc6 46%, rgba(232,223,198,0.25) 52%, transparent 70%); }
+  .window .stars { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s var(--out);
+    background-image: radial-gradient(1.2px 1.2px at 18% 22%, #fff, transparent), radial-gradient(1px 1px at 34% 12%, #fff, transparent), radial-gradient(1.4px 1.4px at 62% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 78% 16%, #fff, transparent), radial-gradient(1.2px 1.2px at 88% 40%, #fff, transparent), radial-gradient(1px 1px at 12% 48%, #fff, transparent), radial-gradient(1px 1px at 46% 44%, #fff, transparent); }
+  .window.night .stars { opacity: 0.85; }
   .window .frame { position: absolute; inset: 0; }
   .window .frame::before, .window .frame::after { content:""; position:absolute; background: var(--wood-hi); }
   .window .frame::before { left: 50%; top: 0; bottom: 0; width: 5px; transform: translateX(-50%); }
@@ -247,7 +253,7 @@
   @keyframes blink { 50% { opacity: 0; } }
   .monitor .stand { width: 16%; height: 10px; background: var(--wood-hi); margin: 0 auto; }
   .monitor .stand2 { width: 30%; height: 6px; background: var(--wood); margin: 0 auto; border-radius: 3px; }
-  .prog-hint { position: absolute; bottom: 7px; right: 11px; font-family: var(--mono); font-size: 0.56rem; color: #6a5f48; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+  .prog-hint { position: absolute; bottom: 7px; right: 11px; font-family: var(--mono); font-size: 0.66rem; color: #9a8f75; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
   .monitor:focus-visible .prog-hint { opacity: 1; } @media (hover: hover) { .monitor:hover .prog-hint { opacity: 1; } }
 
   /* floating objects */
@@ -257,7 +263,7 @@
   .obj:focus-visible .pad { outline: 2px solid var(--oxblood); outline-offset: 3px; }
   .obj .pad { width: 54px; height: 54px; border-radius: 14px; background: var(--paper-hi); border: 1px solid var(--rule); box-shadow: 0 10px 20px rgba(30,27,22,0.16); display: grid; place-items: center; font-family: var(--mono); font-weight: 600; font-size: 0.82rem; color: var(--ink); transition: transform 0.22s var(--spring), box-shadow 0.3s var(--out); }
   .obj svg { width: 26px; height: 26px; }
-  .obj .tip { position: absolute; top: -1.9rem; left: 50%; transform: translateX(-50%) translateY(4px); background: var(--ink); color: var(--paper-hi); font-family: var(--mono); font-size: 0.64rem; padding: 0.25rem 0.5rem; border-radius: 5px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.16s, transform 0.16s; }
+  .obj .tip { position: absolute; top: -1.9rem; left: 50%; transform: translateX(-50%) translateY(4px); background: var(--ink); color: var(--paper-hi); font-family: var(--mono); font-size: 0.75rem; padding: 0.25rem 0.5rem; border-radius: 5px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.16s, transform 0.16s; }
   .obj:focus-visible .pad, .obj.near .pad { transform: translateY(-5px) scale(1.06); box-shadow: 0 16px 28px rgba(30,27,22,0.22), 0 0 26px rgba(240,193,120,0.5); } @media (hover: hover) { .obj:hover .pad { transform: translateY(-5px) scale(1.06); box-shadow: 0 16px 28px rgba(30,27,22,0.22), 0 0 26px rgba(240,193,120,0.5); } }
   .obj:focus-visible .tip { opacity: 1; transform: translateX(-50%) translateY(0); } @media (hover: hover) { .obj:hover .tip { opacity: 1; transform: translateX(-50%) translateY(0); } }
   .obj:active .pad { transform: translateY(1px) scale(0.97); transition-duration: 0.06s; }
@@ -278,14 +284,14 @@
   #work { background: linear-gradient(180deg, var(--bone), var(--paper) 40%, var(--bone)); }
   .rack { display: grid; grid-template-columns: minmax(0, 2.15fr) minmax(240px, 1fr); gap: 1.2rem; margin-top: 2rem; align-items: start; }
   .feature { background: linear-gradient(160deg, var(--wood-hi), var(--wood)); border-radius: 16px; padding: 1.6rem; color: #efe6d2; position: relative; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(30,27,22,0.26); }
-  .feature .badge { align-self: flex-start; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.04em; color: var(--dusk-1); border: 1px solid rgba(240,193,120,0.4); padding: 0.26rem 0.6rem; border-radius: 100px; display: inline-flex; gap: 0.4rem; align-items: center; }
+  .feature .badge { align-self: flex-start; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; color: var(--dusk-1); border: 1px solid rgba(240,193,120,0.4); padding: 0.26rem 0.6rem; border-radius: 100px; display: inline-flex; gap: 0.4rem; align-items: center; }
   .feature .badge b { width: 6px; height: 6px; border-radius: 50%; background: var(--live-glow); }
   .feature > h3 { font-size: 2rem; color: #fff; margin: 0.9rem 0 0.3rem; }
   .feature > h3:focus { outline: none; }
-  .feature .kind { font-family: var(--mono); font-size: 0.74rem; color: var(--dusk-1); }
+  .feature .kind { font-family: var(--mono); font-size: 0.8rem; color: var(--dusk-1); }
   .feature > p { color: #d7ccb6; font-size: 0.98rem; max-width: 62ch; margin-top: 0.7rem; }
   .feature .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.8rem 0 1rem; }
-  .feature .chips span { font-family: var(--mono); font-size: 0.68rem; color: #e8dcc0; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); padding: 0.24rem 0.55rem; border-radius: 6px; }
+  .feature .chips span { font-family: var(--mono); font-size: 0.72rem; color: #e8dcc0; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); padding: 0.24rem 0.55rem; border-radius: 6px; }
   .feature .stagebox { margin-top: auto; background: #110e09; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; min-height: 176px; position: relative; overflow: hidden; }
   .feature .pv-bar { display: flex; align-items: center; gap: 6px; padding: 0.5rem 0.7rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
   .feature .pv-bar i { width: 8px; height: 8px; border-radius: 50%; }
@@ -295,7 +301,7 @@
   .feature .acts a, .feature .acts button { font-family: var(--body); font-weight: 600; font-size: 0.82rem; padding: 0.5rem 0.9rem; border-radius: 100px; cursor: pointer; text-decoration: none; border: 1px solid transparent; display: inline-flex; gap: 0.4rem; align-items: center; transition: transform 0.2s var(--spring), background 0.18s; }
   .feature .acts a:active, .feature .acts button:active { transform: translateY(1px) scale(0.98); }
   .feature .acts .run { background: var(--oxblood); color: #fff; border: none; }
-  .feature .acts .pending { font-family: var(--mono); font-size: 0.72rem; color: #a79e86; border: 1px dashed rgba(255,255,255,0.22); border-radius: 100px; padding: 0.42rem 0.8rem; }
+  .feature .acts .pending { font-family: var(--mono); font-size: 0.78rem; color: #a79e86; border: 1px dashed rgba(255,255,255,0.22); border-radius: 100px; padding: 0.42rem 0.8rem; }
   @media (hover: hover) { .feature .acts .run:hover { background: var(--oxblood-deep); transform: translateY(-2px); } }
   .feature .acts .code { background: transparent; color: #efe6d2; border-color: rgba(255,255,255,0.2); }
   @media (hover: hover) { .feature .acts .code:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); } }
@@ -303,7 +309,7 @@
   @keyframes pvin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   /* per-project operable bits */
-  .opr { font-family: var(--mono); color: #cbbfa8; font-size: 0.78rem; }
+  .opr { font-family: var(--mono); color: #cbbfa8; font-size: 0.84rem; }
   .opr .row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
   .opr input, .opr .fake-in { background: #0c0a06; border: 1px solid rgba(255,255,255,0.12); border-radius: 7px; color: #ffe6b0; font: inherit; padding: 0.35rem 0.5rem; }
   .opr input { flex: 1; min-width: 120px; outline: none; }
@@ -317,9 +323,9 @@
   .opr .toks .t-fn { color: #9fd5ff; font-style: italic; } .opr .toks .t-str { color: #ffd38a; } .opr .toks .t-err { color: #ff9b8f; border-color: rgba(255,120,100,0.5); }
   .opr .toks .t-com { color: #7a715d; font-style: italic; background: none; border-style: dashed; }
   .opr .bytes b.len { background: #e8c9a0; color: #1a130a; border-color: #e8c9a0; }
-  .opr .lead { margin: 0 0 0.6rem; color: #a79e86; font-size: 0.74rem; line-height: 1.55; font-family: var(--body); }
-  .opr .lead code { font-family: var(--mono); color: #ffd38a; font-size: 0.72rem; }
-  .opr .lab { color: #8a8068; font-size: 0.7rem; }
+  .opr .lead { margin: 0 0 0.6rem; color: #cbbfa8; font-size: 0.88rem; line-height: 1.55; font-family: var(--body); }
+  .opr .lead code { font-family: var(--mono); color: #ffd38a; font-size: 0.8rem; }
+  .opr .lab { color: #a99f88; font-size: 0.78rem; }
 
   /* works: exploded view / try it */
   .fx-tabs { display: inline-flex; align-self: flex-start; gap: 2px; padding: 3px; margin: 0.1rem 0 0.8rem; border-radius: 100px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
@@ -333,35 +339,7 @@
   .fx-none b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; display: block; margin-bottom: 0.3rem; }
 
   /* the real alpha-beta search */
-  .ab-tree { width: 100%; height: auto; display: block; }
-  .ab-tree .ab-e { stroke: #5a4c33; stroke-width: 1.4; transition: stroke 0.25s; }
-  .ab-tree .ab-e.walk { stroke: var(--dusk-1); }
-  .ab-tree .ab-e.back { stroke: #9a8558; }
-  .ab-tree .ab-e.cut { stroke: var(--oxblood); stroke-dasharray: 4 4; }
-  .ab-tree .ab-e.best { stroke: var(--live-glow); stroke-width: 3; }
-  .ab-tree .ab-n polygon, .ab-tree .ab-n rect { fill: #1b1710; stroke: #7a6a4a; stroke-width: 1.4; transition: fill 0.25s, stroke 0.25s, opacity 0.25s; }
-  .ab-tree .ab-n text { fill: #e8dcc0; font-family: var(--mono); font-size: 11.5px; font-weight: 600; text-anchor: middle; }
-  .ab-tree .ab-n.seen polygon, .ab-tree .ab-n.seen rect { stroke: var(--dusk-1); }
-  .ab-tree .ab-n.cur polygon, .ab-tree .ab-n.cur rect { stroke: #fff; stroke-width: 2.2; fill: #3a2f1f; }
-  .ab-tree .ab-n.read rect { fill: #24402f; stroke: var(--live-glow); }
-  .ab-tree .ab-n.pruned { opacity: 0.4; }
-  .ab-tree .ab-n.pruned polygon, .ab-tree .ab-n.pruned rect { stroke: var(--oxblood); stroke-dasharray: 3 3; fill: #1b1710; }
-  .ab-tree .ab-n.best polygon { fill: var(--dusk-1); stroke: #fff; }
-  .ab-tree .ab-n.best text { fill: #1a130a; }
-  .ab-tree .ab-key { fill: #6a5f48; font-family: var(--mono); font-size: 10px; }
-  .ab-tree .ab-ab { opacity: 0; transition: opacity 0.2s; }
-  .ab-tree .ab-ab.on { opacity: 1; }
-  .ab-tree .ab-ab rect { fill: #2a2116; stroke: rgba(240,193,120,0.45); }
-  .ab-tree .ab-ab text { fill: var(--dusk-1); font-family: var(--mono); font-size: 10.5px; text-anchor: middle; }
-  .ab-lead { margin: 0 0 0.4rem; color: #a79e86; font-size: 0.78rem; line-height: 1.55; font-family: var(--body); }
-  .ab-lead code { font-family: var(--mono); color: #ffd38a; font-size: 0.74rem; }
-  .ab-lead.ab-real { color: #cbbfa8; }
-  .ab-say { min-height: 2.9em; margin: 0.3rem 0 0.5rem; color: #e8dcc0; font-family: var(--body); font-size: 0.84rem; line-height: 1.45; }
-  .ab-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-  .opr .mini-btn.ab-alt { background: transparent; color: #e8dcc0; border: 1px solid rgba(255,255,255,0.22); }
   .opr .mini-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
-  .ab-count { font-size: 0.72rem; color: #a79e86; margin-left: auto; }
-  .ab-count b { color: var(--dusk-1); font-weight: 600; }
 
   .rail { display: flex; flex-direction: column; gap: 0.5rem; }
   .rail .item { text-align: left; background: var(--paper-hi); border: 1px solid var(--rule); border-radius: 12px; padding: 0.8rem 0.9rem; cursor: pointer; display: grid; grid-template-columns: 40px 1fr auto; gap: 0.7rem; align-items: center; transition: border-color 0.18s, transform 0.26s var(--spring), background 0.18s, box-shadow 0.26s var(--out); font: inherit; color: inherit; }
@@ -370,7 +348,7 @@
   .rail .item .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--wood); color: var(--dusk-1); display: grid; place-items: center; transition: transform 0.3s var(--spring); }
   .rail .item.active .ic { transform: rotate(-6deg) scale(1.06); } @media (hover: hover) { .rail .item:hover .ic { transform: rotate(-6deg) scale(1.06); } }
   .rail .item .nm { display: block; font-family: var(--display); font-weight: 700; font-size: 1rem; line-height: 1.25; }
-  .rail .item .ds { display: block; font-size: 0.78rem; line-height: 1.4; margin-top: 0.15rem; color: var(--ink-faint); }
+  .rail .item .ds { display: block; font-size: 0.78rem; line-height: 1.4; margin-top: 0.15rem; color: var(--ink-soft); }
   .rail .item br { display: none; }
   .rail .item[aria-pressed="true"] .nm { color: var(--oxblood); }
   .rail .item .st { font-family: var(--mono); font-size: 0.68rem; color: var(--ink-faint); }
@@ -378,11 +356,21 @@
   /* ---------------- skills constellation ---------------- */
   .constell { position: relative; margin-top: 1.6rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
   .constell svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
-  .constell svg.wires line { stroke: var(--oxblood); stroke-width: 1.4; opacity: 0; transition: opacity 0.3s var(--out); }
-  .constell svg.wires line.on { opacity: 0.6; }
-  .col-h { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); margin-bottom: 0.7rem; }
+  .constell svg.wires path { fill: none; stroke: var(--copper, #b0602a); stroke-width: 1.5; stroke-linecap: round; opacity: 0.75; }
+  .constell svg.wires path.prev { opacity: 0.32; stroke-dasharray: 2 4; }
+  /* the loom: every connection at once, faint and still; it steps back the moment anything is picked or previewed */
+  .constell svg.loom path { stroke-width: 1; opacity: 0.22; }
+  .constell svg.loom { transition: opacity 0.2s ease-out; }
+  .constell.active svg.loom { opacity: 0; }
+  .skill-note .sk-start { font: 600 0.95rem var(--body); color: var(--oxblood); background: none; border: 0; padding: 0.2rem 0; min-height: 32px; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(162,51,39,0.45); text-underline-offset: 3px; }
+  @media (hover: hover) { .skill-note .sk-start:hover { text-decoration-color: var(--oxblood); } }
+  .skill-note .sk-start:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 2px; border-radius: 3px; }
+  .constell svg.wires .pls { fill: var(--dusk-1); stroke: var(--wood); stroke-width: 1.2; }
+  .col-h { font-family: var(--display); font-weight: 700; font-size: 1.15rem; color: var(--ink); margin: 0 0 0.75rem; display: flex; align-items: baseline; gap: 0.5rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--rule); }
+  .col-h .col-n { font: 500 0.85rem var(--mono); color: var(--ink-soft); }
   .chips2, .tools2 { display: flex; flex-wrap: wrap; gap: 0.5rem; position: relative; z-index: 2; }
-  .wk, .tl { font-family: var(--mono); font-size: 0.78rem; cursor: pointer; background: var(--paper-hi); border: 1px solid var(--rule); color: var(--ink-soft); padding: 0.4rem 0.7rem; border-radius: 8px; transition: all 0.22s var(--spring); }
+  .wk, .tl { display: inline-flex; align-items: center; min-height: 40px; font-family: var(--mono); font-size: 0.86rem; cursor: pointer; background: var(--paper-hi); border: 1px solid var(--rule); color: var(--ink); padding: 0.4rem 0.75rem; border-radius: 8px; transition: background-color 0.22s var(--spring), color 0.22s, border-color 0.22s, transform 0.22s var(--spring), opacity 0.22s, box-shadow 0.22s; }
+  .constell { margin-top: 1.2rem; }
   .wk { font-family: var(--display); font-weight: 700; font-size: 0.92rem; color: var(--ink); }
   .wk.hot { background: var(--oxblood); color: #fff; border-color: var(--oxblood); transform: translateY(-2px); } @media (hover: hover) { .wk:hover { background: var(--oxblood); color: #fff; border-color: var(--oxblood); transform: translateY(-2px); } }
   .tl .d { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--rule); margin-right: 0.4rem; }
@@ -390,9 +378,15 @@
   .wk[aria-pressed="true"], .tl[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--paper-hi), 0 0 0 4px var(--oxblood); }
   .tl.lit2 { background: var(--oxblood); color: #fff; border-color: var(--oxblood); transform: translateY(-2px); }
   .tl.lit2 .d { background: #fff; }
-  .wk.dim, .tl.dim { opacity: 0.3; }
-  .skill-note { margin-top: 1.3rem; font-family: var(--mono); font-size: 0.82rem; color: var(--ink-soft); min-height: 1.4rem; }
-  .skill-note b { color: var(--oxblood); }
+  /* picked, wire still travelling: outlined and waiting; the fill lands with the pulse */
+  .tl.lit2.wait, .wk.hot.wait { background: var(--paper-hi); color: var(--ink); border-color: var(--copper); }
+  .tl.lit2.wait .d { background: var(--copper); }
+  .wk.dim, .tl.dim { opacity: 0.42; }
+  /* the readout sits above both columns, in the eye line while picking, and says what the lit wires mean right now */
+  .skill-note { margin: 1.4rem 0 0; padding: 0.7rem 1rem; max-width: 62ch; min-height: calc(1.5em + 1.4rem); font-family: var(--body); font-size: 1rem; line-height: 1.5; color: var(--ink); background: var(--paper-hi); border: 1px solid var(--rule); border-radius: 8px; }
+  .skill-note b { color: var(--oxblood); font-weight: 600; }
+  /* on a phone the readout can run to three lines; keep that room so the chips under a finger do not jump */
+  @media (max-width: 640px) { .skill-note { min-height: calc(1.5em * 3 + 1.4rem); } }
 
   /* ---------------- CP (honest record) ---------------- */
   #cp { background: var(--wood); color: #efe6d2; }
@@ -424,7 +418,7 @@
   .note h4 .more { display: block; font-family: var(--mono); font-size: 0.72rem; font-weight: 400; color: var(--oxblood); margin-top: 0.35rem; letter-spacing: 0; }
   .note .body { position: relative; z-index: 1; }
   @media (hover: hover) { .note:hover { transform: translateY(-4px); box-shadow: 0 16px 30px rgba(30,27,22,0.12); } }
-  .note .k { font-family: var(--mono); font-size: 0.72rem; color: var(--brass); }
+  .note .k { font-family: var(--mono); font-size: 0.75rem; color: var(--brass); }
   .note h4 { font-family: var(--display); font-weight: 700; font-size: 1.15rem; margin: 0.4rem 0; }
   .note .body { font-size: 0.9rem; color: var(--ink-soft); max-height: 0; overflow: hidden; transition: max-height 0.34s var(--out), margin 0.34s; }
   .note.open .body { max-height: 240px; margin-top: 0.4rem; }
@@ -441,7 +435,7 @@
   .q.on { padding-left: 0.8rem; } @media (hover: hover) { .q:hover { padding-left: 0.8rem; } }
   .q.on .qt { color: var(--oxblood); } @media (hover: hover) { .q:hover .qt { color: var(--oxblood); } }
   .answer { position: sticky; top: 6rem; background: linear-gradient(160deg, var(--wood-hi), var(--wood)); border-radius: 16px; padding: 1.5rem; color: #efe6d2; min-height: 240px; box-shadow: 0 24px 60px -20px rgba(30,27,22,0.5); }
-  .answer .ak { font-family: var(--mono); font-size: 0.68rem; color: var(--dusk-1); }
+  .answer .ak { font-family: var(--mono); font-size: 0.75rem; color: var(--dusk-1); }
   .answer h4 { font-family: var(--display); font-weight: 800; font-size: 1.6rem; color: #fff; margin: 0.4rem 0 0.5rem; }
   .answer p { color: #d7ccb6; font-size: 0.95rem; }
   .answer .alink { margin-top: 0.8rem; display: inline-flex; }
@@ -451,13 +445,17 @@
   #say { background: var(--wood); color: #efe6d2; }
   #say .h-xl { color: #fff; }
   .repl { background: #15120c; border: 6px solid #0d0b07; border-radius: 12px; padding: 0.8rem 0.9rem; font-family: var(--mono); color: #e8dcc0; box-shadow: 0 0 0 2px var(--wood-hi), 0 20px 44px rgba(0,0,0,0.3); }
-  .repl .cap { font-size: 0.75rem; color: #8a7d62; margin-bottom: 0.5rem; }
+  .repl .cap { font-size: 0.8rem; color: #a99f88; margin-bottom: 0.5rem; }
   .repl .out { min-height: 4.2rem; white-space: pre-wrap; font-size: 0.82rem; line-height: 1.6; }
-  .repl .out .c-out { color: #8fe3b0; } .repl .out .c-dim { color: #7a715d; } .repl .out .c-str { color: #ffd38a; }
+  .repl .out .c-out { color: #8fe3b0; } .repl .out .c-dim { color: #a99f88; } .repl .out .c-str { color: #ffd38a; }
   .repl .line { display: flex; gap: 0.5rem; align-items: center; border-top: 1px solid rgba(255,255,255,0.08); margin-top: 0.5rem; padding-top: 0.55rem; }
   .repl .ps { color: var(--live-glow); }
   .repl input { flex: 1; background: transparent; border: 0; color: #fff; font: inherit; outline: none; }
-  .repl input::placeholder { color: #6a5f48; }
+  .repl input::placeholder { color: #8a7f68; }
+  .repl input { font-size: max(16px, 0.95rem); }
+  .repl .repl-cmd { font: inherit; color: var(--dusk-1); background: rgba(240,193,120,0.1); border: 1px dashed rgba(240,193,120,0.5); border-radius: 5px; padding: 0.1rem 0.45rem; margin: 0 0.1rem; cursor: pointer; min-height: 28px; }
+  @media (hover: hover) { .repl .repl-cmd:hover { background: rgba(240,193,120,0.2); } }
+  .repl .repl-cmd:focus-visible { outline: 2px solid var(--dusk-1); outline-offset: 2px; }
   .say-links { display: flex; flex-direction: column; gap: 0.5rem; font-family: var(--mono); font-size: 0.95rem; margin-top: 1.4rem; }
   .say-links a { color: var(--dusk-1); text-decoration: none; display: inline-flex; gap: 0.7rem; align-items: baseline; }
   .say-links .k { color: #8a8068; min-width: 5.5rem; }
@@ -495,12 +493,44 @@
   .scrim { position: fixed; inset: 0; z-index: 65; background: rgba(30,27,22,0.4); opacity: 0; pointer-events: none; transition: opacity 0.25s; }
   .scrim.show { opacity: 1; pointer-events: auto; }
 
-  /* easter egg build overlay */
-  .build-egg { position: fixed; inset: 0; z-index: 95; background: rgba(18,15,10,0.94); color: #e8dcc0; font-family: var(--mono); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
-  .build-egg.on { opacity: 1; pointer-events: auto; }
-  .build-egg .log { width: min(540px, 86vw); font-size: 0.84rem; line-height: 2; white-space: pre-wrap; }
-  .build-egg .log .ok { color: var(--live-glow); } .build-egg .log .dim { color: #7a715d; }
-  .build-egg .hint { position: absolute; bottom: 2rem; left: 0; right: 0; text-align: center; font-size: 0.75rem; color: #8a7d62; }
+  /* easter egg: the real NFA interpreter (C compiled to WebAssembly) rises from the bottom of the page */
+  .build-egg { position: fixed; inset: 0; z-index: 95; display: flex; align-items: flex-end; justify-content: center; padding: 1rem; background: rgba(18,15,10,0.5); opacity: 0; transition: opacity 0.22s ease-out; }
+  .build-egg[hidden] { display: none; }
+  .build-egg.on { opacity: 1; }
+  .egg-win { display: flex; flex-direction: column; width: min(680px, 100%); max-height: min(560px, calc(100dvh - 2rem)); background: #14110c; color: #e8dcc0; border-radius: 12px; box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 0 0 7px #2a1f14, 0 30px 80px rgba(0,0,0,0.6); transform: translateY(28px); transition: transform 0.34s cubic-bezier(0.24,1,0.4,1); outline: none; }
+  .build-egg.on .egg-win { transform: none; }
+  .egg-bar { display: flex; align-items: center; gap: 0.8rem; padding: 0.5rem 0.6rem 0.5rem 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.08); font: 0.8rem var(--mono); color: #a99f88; }
+  .egg-bar #eggTitle { flex: 1; min-width: 0; }
+  .egg-dots { display: inline-flex; gap: 6px; } .egg-dots i { width: 10px; height: 10px; border-radius: 50%; background: #d9604c; } .egg-dots i:nth-child(2) { background: #e0b44c; } .egg-dots i:nth-child(3) { background: #58a87f; }
+  .egg-x { min-width: 44px; min-height: 36px; padding: 0 0.6rem; border-radius: 7px; border: 1px solid rgba(255,255,255,0.22); background: transparent; color: #e8dcc0; font: 0.75rem var(--mono); cursor: pointer; }
+  .egg-log { flex: 1; min-height: 9rem; overflow-y: auto; overscroll-behavior: contain; padding: 0.9rem 1.1rem 0.5rem; font: 0.9rem/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .egg-log .dim { color: #8a7f68; } .egg-log .ok { color: #8fd3ae; } .egg-log .err { color: #f0a08f; } .egg-log .ps { color: var(--dusk-1); }
+  .egg-log .c-key { color: #e1a0ff; } .egg-log .c-fn { color: #9fd5ff; } .egg-log .c-str { color: #ffd38a; } .egg-log .c-num { color: #8fe3b0; } .egg-log .out { color: #8fe3b0; }
+  .egg-log .e-in { margin-top: 0.55rem; } .egg-log .e-in:first-child { margin-top: 0; }
+  .egg-log .ms { color: #6f6553; font-size: 0.78rem; }
+  .egg-in { display: flex; align-items: center; gap: 0.6rem; margin: 0 0.7rem; padding: 0.35rem 0.4rem 0.35rem 0.6rem; border-radius: 9px; background: #0c0a06; box-shadow: inset 0 0 0 1px rgba(240,193,120,0.22); }
+  .egg-in:focus-within { box-shadow: inset 0 0 0 1px rgba(240,193,120,0.7); }
+  .egg-in label { font: 0.9rem var(--mono); color: var(--dusk-1); white-space: nowrap; }
+  .egg-in input { flex: 1; min-width: 0; min-height: 40px; border: 0; outline: none; background: transparent; color: #f3ead6; font: 16px var(--mono); caret-color: var(--dusk-1); }
+  .egg-in input::placeholder { color: #6f6553; }
+  .egg-run { min-height: 40px; padding: 0 1rem; border-radius: 7px; border: 0; background: var(--dusk-1); color: #1a130a; font: 600 0.9rem var(--body); cursor: pointer; }
+  .egg-run:disabled { opacity: 0.45; cursor: default; }
+  .egg-try { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.6rem 0.7rem 0; font: 0.8rem var(--body); color: #a99f88; }
+  .egg-try button { min-height: 36px; padding: 0 0.7rem; border-radius: 7px; border: 1px solid rgba(255,255,255,0.18); background: transparent; color: #e8dcc0; font: 0.8rem var(--mono); cursor: pointer; }
+  .egg-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; padding: 0.7rem 0.9rem 0.85rem; margin-top: 0.6rem; border-top: 1px solid rgba(255,255,255,0.08); font: 0.85rem var(--body); }
+  .egg-foot a { display: inline-flex; align-items: center; min-height: 40px; color: #e8dcc0; text-underline-offset: 3px; text-decoration-color: rgba(232,220,192,0.4); }
+  .egg-mon { min-height: 40px; padding: 0 0.9rem; border-radius: 8px; border: 0; background: rgba(240,193,120,0.12); box-shadow: inset 0 0 0 1px rgba(240,193,120,0.45); color: var(--dusk-1); font: 600 0.85rem var(--body); cursor: pointer; margin-right: auto; }
+  .egg-mon:disabled { opacity: 0.4; cursor: default; }
+  @media (hover: hover) { .egg-try button:hover, .egg-x:hover { background: rgba(255,255,255,0.06); } .egg-mon:not(:disabled):hover { background: rgba(240,193,120,0.2); } }
+  .egg-win button:focus-visible, .egg-foot a:focus-visible { outline: 2px solid var(--dusk-1); outline-offset: 2px; }
+  .egg-run:not(:disabled):active, .egg-mon:not(:disabled):active, .egg-try button:active { transform: scale(0.97); }
+  .egg-win button { -webkit-tap-highlight-color: transparent; }
+  @media (max-width: 560px) {
+    .build-egg { padding: 0; }
+    .egg-win { width: 100%; max-height: 86dvh; border-radius: 14px 14px 0 0; box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 -20px 60px rgba(0,0,0,0.55); }
+    .egg-log { font-size: 0.82rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .build-egg, .egg-win { transition: none; } .egg-win { transform: none; } }
 
   /* ===== hero lede + letter ripple ===== */
   .hero .lede { font-family: var(--display); font-weight: 600; font-size: clamp(1.1rem, 2vw, 1.5rem); color: var(--slate); margin: 0.9rem 0 1.5rem; max-width: 22ch; }
@@ -522,7 +552,7 @@
   .repl:focus-within { outline: 2px solid var(--oxblood); outline-offset: 3px; }
   .opr input:focus-visible { border-color: var(--dusk-1); box-shadow: 0 0 0 1px var(--dusk-1); }
   .noteform .nrow { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
-  .noteform .hint2 { font-family: var(--mono); font-size: 0.75rem; color: #a79e86; }
+  .noteform .hint2 { font-family: var(--mono); font-size: 0.8rem; color: #a79e86; }
   .corkboard { margin-top: 1.3rem; display: flex; flex-wrap: wrap; gap: 0.9rem; }
   .pin { position: relative; width: 155px; background: #fdf3c4; color: #2a2016; font-size: 0.82rem; line-height: 1.42; padding: 1.3rem 0.85rem 0.85rem; border-radius: 2px; box-shadow: 0 12px 22px -10px rgba(30,27,22,0.55); transform-origin: top center; animation: pindrop 0.5s var(--spring); word-break: break-word; }
   .pin::before { content:""; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #e86a5c, #9f271c); box-shadow: 0 3px 5px rgba(0,0,0,0.35); }
@@ -622,10 +652,10 @@
   footer a { color: #cbbfa8; }
   @media (max-width: 700px) { footer .wrap { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=23">
-<link rel="stylesheet" href="fa/margins.css?v=23">
-<link rel="stylesheet" href="fa/cursor.css?v=23">
-<link rel="stylesheet" href="fa/alive.css?v=23">
+<link rel="stylesheet" href="fa/exploded.css?v=27">
+<link rel="stylesheet" href="fa/margins.css?v=27">
+<link rel="stylesheet" href="fa/cursor.css?v=27">
+<link rel="stylesheet" href="fa/alive.css?v=27">
 </head>
 <body>
 
@@ -687,7 +717,7 @@
       <div class="catch" aria-hidden="true"></div>
       <div class="layer" data-depth="8" aria-hidden="true">
         <div class="window">
-          <div class="sky"></div><div class="sun"></div><div class="frame"></div>
+          <div class="sky"></div><div class="stars"></div><div class="sun"></div><div class="frame"></div>
         </div>
       </div>
       <div class="layer" data-depth="4" aria-hidden="true">
@@ -740,6 +770,7 @@
     <div class="curio reveal d1" data-port="build">
       <div class="qlist" id="qlist"></div>
       <div class="answer" id="answer"></div>
+      <p class="sr" id="answerSay" aria-live="polite"></p>
     </div>
   </div>
 </section>
@@ -748,21 +779,22 @@
 <section class="block" id="skills">
   <div class="wrap">
     <div class="reveal">
-      <h2 class="h-xl">The tools each build was made with</h2>
-      <p class="sub">Pick a build and the wires reach to the tools it was made with. Pick a tool to see where it shows up. Pick it again to let go.</p>
+      <h2 class="h-xl">The tools behind each build</h2>
+      <p class="sub">Each wire stands for one thing: this build was made with this tool. Pick a tool instead to see every build that used it. Pick the same one again to let go.</p>
     </div>
+    <p class="skill-note reveal d1" id="skillNote" aria-live="polite">Pick a build to light the tools behind it.</p>
     <div class="constell reveal d1" id="constell" data-port="skills">
+      <svg class="wires loom" id="loom" aria-hidden="true"></svg>
       <svg class="wires" id="wires" aria-hidden="true"></svg>
       <div>
-        <div class="col-h">the builds</div>
+        <h3 class="col-h">Builds <span class="col-n" id="worksN"></span></h3>
         <div class="chips2" id="works"></div>
       </div>
       <div>
-        <div class="col-h">the tools</div>
+        <h3 class="col-h">Tools <span class="col-n" id="toolsN"></span></h3>
         <div class="tools2" id="tools"></div>
       </div>
     </div>
-    <div class="skill-note" id="skillNote" aria-live="polite">Pick a build to light the tools behind it.</div>
   </div>
 </section>
 
@@ -772,10 +804,10 @@
     <div class="reveal" data-port="about">
       <h2 class="h-xl">The habit behind the builds</h2>
       <p class="sub">I taught myself to program in 2020, out of plain curiosity, and I am now a first-year CSE student at CUET in Chittagong. When something is a black box, I open it and build a small honest version to understand it. I keep picking the project that will teach me the most over the one that would finish fastest.</p>
-      <div class="stats" style="margin-top:1.8rem">
-        <div class="stat"><div class="n">2020</div><div class="l">taught myself to program</div></div>
-        <div class="stat"><div class="n">3</div><div class="l">builds you can run on this page</div></div>
-        <div class="stat"><div class="n">C/C++</div><div class="l">since school, by choice</div></div>
+      <div class="tags" id="aboutTags">
+        <div class="tag"><div class="card"><div class="n">2020</div><div class="l">taught myself to program</div></div></div>
+        <div class="tag"><div class="card"><div class="n">3</div><div class="l">builds you can run on this page</div></div></div>
+        <div class="tag"><div class="card"><div class="n">C/C++</div><div class="l">since school, by choice</div></div></div>
       </div>
     </div>
     <div class="reveal d1 lampwrap" id="lampWrap"></div>
@@ -794,9 +826,11 @@
         <a class="ink ink-d" href="https://codeforces.com/profile/tazwarjahin" target="_blank" rel="noopener">Codeforces: tazwarjahin<span class="sr"> (opens in a new tab)</span></a>
         <span class="scope-state" aria-live="polite"></span>
       </div>
+      <div class="cf-stats" role="group" aria-label="Codeforces in numbers"></div>
       <div class="scope-body" tabindex="0" role="group" aria-label="My Codeforces submissions over time. Left and right arrow keys step through them, Home and End jump to the first and the latest."></div>
       <p class="scope-read" aria-live="polite"></p>
       <p class="scope-sum"></p>
+      <div class="trail"></div>
     </div>
     <p class="cp-chef reveal d1"><a class="ink ink-d" href="https://www.codechef.com/users/jahintazwar" target="_blank" rel="noopener">CodeChef Rating: 1415<span class="sr"> (opens in a new tab)</span></a></p>
   </div>
@@ -817,7 +851,8 @@
       </div>
       <div class="jsteps" id="jsteps">
         <div class="jstep"><span class="jdot"></span><div class="yr">2020 to 2021</div><h3>Taught myself to program</h3><p>Out of plain curiosity, while still in school. No syllabus, just the wish to know how things worked.</p></div>
-        <div class="jstep"><span class="jdot"></span><div class="yr">before CUET</div><h3>Went for the hard builds early</h3><p>A language, a chess engine, a database. I kept choosing the project that would teach me the most, not the one that finished fastest.</p></div>
+        <div class="jstep"><span class="jdot"></span><div class="yr">before CUET</div><h3>Went for the hard builds early</h3><p>A language, a chess engine, a database. I kept choosing the project that would teach me the most, not the one that finished fastest.</p>
+          <div class="jforks"><a class="jfork" href="#work" data-build="nfa">NFA<span class="jk">a language</span></a><a class="jfork" href="#work" data-build="gambit">NFA's Gambit<span class="jk">a chess engine</span></a><a class="jfork" href="#work" data-build="nfadb">NFA-DB<span class="jk">a database</span></a></div></div>
         <div class="jstep"><span class="jdot"></span><div class="yr">2026</div><h3>Started CSE at CUET</h3><p>Level 1, Term 1. The coursework formalises what I had been doing alone, and gives the contest habit a community.</p></div>
         <div class="jstep"><span class="jdot"></span><div class="yr">now</div><h3>Going deeper, not wider</h3><p>Data structures, systems programming, and the start of real DevOps. Expected graduation 2030.</p></div>
       </div>
@@ -855,8 +890,8 @@
     <div class="cp-row reveal d1" style="margin-top:1.6rem">
       <div class="repl" id="repl">
         <div class="cap">a hello, just for you</div>
-        <div class="out" id="replOut" aria-live="polite"><span class="c-dim">// tell me who is visiting</span></div>
-        <div class="line"><span class="ps">&gt;</span><input id="replIn" type="text" placeholder="type your name, then Enter" aria-label="Your name" autocomplete="off" maxlength="24" /></div>
+        <div class="out" id="replOut" aria-live="polite"><span class="c-dim">// tell me who is visiting, or type </span><button type="button" class="repl-cmd" data-cmd="help">help</button></div>
+        <div class="line"><span class="ps">&gt;</span><input id="replIn" type="text" placeholder="your name, or help" aria-label="Your name, or a command such as help" autocomplete="off" maxlength="24" /></div>
       </div>
       <div class="say-links">
         <button type="button" class="copy-mail" id="copyMail" data-mail="tazwarjahin@gmail.com"><span class="k">email</span> <span class="v">tazwarjahin@gmail.com</span><span class="sr"> (copy to clipboard)</span></button>
@@ -873,23 +908,38 @@
 
 <footer><div class="wrap"><span>Jahin Tazwar, 2026</span><span>Written by hand in HTML, CSS and plain JavaScript. <a class="ink ink-d" href="https://github.com/Jahin-Tazwar/portfolio" target="_blank" rel="noopener">Source<span class="sr"> of this site, on GitHub (opens in a new tab)</span></a></span><a class="ink ink-d" href="#top">Back to the top</a></div></footer>
 
-<div class="build-egg" id="buildEgg" role="dialog" aria-modal="true" aria-label="Hidden build log" tabindex="-1">
-  <div class="log" id="buildLog"></div>
-  <div class="hint">press Escape to close</div>
+<div class="build-egg" id="buildEgg" hidden>
+  <div class="egg-win" role="dialog" aria-modal="true" aria-labelledby="eggTitle" aria-describedby="eggAbout" tabindex="-1" data-lenis-prevent>
+    <div class="egg-bar"><span class="egg-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="eggTitle">nfa, running in this tab</span><button type="button" class="egg-x" id="eggClose" aria-label="Close the interpreter">Esc</button></div>
+    <p class="sr" id="eggAbout">The NFA interpreter, written in C and compiled to WebAssembly, running in your browser. Type a program and press Enter.</p>
+    <div class="egg-log" id="buildLog" role="log" aria-live="polite"></div>
+    <form class="egg-in" id="eggForm" autocomplete="off">
+      <label for="eggCode"><span aria-hidden="true">nfa&gt;</span><span class="sr">NFA program</span></label>
+      <input id="eggCode" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" placeholder="print(builds)" disabled>
+      <button type="submit" class="egg-run" disabled>Run</button>
+    </form>
+    <div class="egg-try" id="eggTry" hidden><span>Try</span><button type="button" data-code="print(builds)">print(builds)</button><button type="button" data-code="len(builds)">len(builds)</button><button type="button" data-code='fn fib(n) { if (n &lt; 2) n else fib(n-1) + fib(n-2) } fib(15)'>fib(15)</button><button type="button" data-code='let i = 0 while (i &lt; len(builds)) { print(i + 1, builds[i]) i = i + 1 }'>a while loop</button></div>
+    <div class="egg-foot"><button type="button" class="egg-mon" id="eggMon" disabled>Put it on the monitor</button><a href="https://nfa-lang.netlify.app" target="_blank" rel="noopener">The full playground<span class="sr"> (opens in a new tab)</span></a><a href="https://github.com/Jahin-Tazwar/NFA" target="_blank" rel="noopener">Read the C<span class="sr"> (opens in a new tab)</span></a></div>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/projects.js?v=23"></script>
-<script src="fa/exploded.js?v=23"></script>
-<script src="fa/alphabeta.js?v=23"></script>
-<script src="fa/margins.js?v=23"></script>
-<script src="fa/entrance.js?v=23"></script>
-<script src="fa/cursor.js?v=23"></script>
-<script src="fa/cf-core.js?v=23"></script>
-<script src="fa/cf.js?v=23"></script>
-<script src="fa/signal.js?v=23"></script>
-<script src="fa/lamp.js?v=23"></script>
-<script src="fa/toss.js?v=23"></script>
+<script src="fa/motion.js?v=27"></script>
+<script src="fa/projects.js?v=27"></script>
+<script src="fa/hard.js?v=27"></script>
+<script src="fa/tags.js?v=27"></script>
+<script src="fa/journey.js?v=27"></script>
+<script src="fa/notebook.js?v=27"></script>
+<script src="fa/exploded.js?v=27"></script>
+<script src="fa/alphabeta.js?v=27"></script>
+<script src="fa/margins.js?v=27"></script>
+<script src="fa/entrance.js?v=27"></script>
+<script src="fa/cursor.js?v=27"></script>
+<script src="fa/cf-core.js?v=27"></script>
+<script src="fa/cf.js?v=27"></script>
+<script src="fa/signal.js?v=27"></script>
+<script src="fa/lamp.js?v=27"></script>
+<script src="fa/toss.js?v=27"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1119,6 +1169,25 @@
       if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) { raf = requestAnimationFrame(loop); } else { raf = null; }
     }
   }
+  // ---------- the window shows the visitor's own sky, by their clock; dusk is only the default ----------
+  (function () {
+    var win = document.querySelector('.hero .window'); if (!win) return;
+    var SK = { night: ['#1b2140', '#2b3157', '#4a4466', '#f4ecd6'], dawn: ['#6a6890', '#df9f7a', '#f6d49a', '#ffe9c2'], day: ['#86aecb', '#b9d0da', '#efe2c0', '#fff4d6'], dusk: ['#8a5b7a', '#d98a5a', '#f0c178', '#ffe6b0'] };
+    function paintSky() {
+      var d = new Date(), h = d.getHours() + d.getMinutes() / 60;
+      var k = h < 5 || h >= 20 ? 'night' : h < 7.5 ? 'dawn' : h < 16.5 ? 'day' : 'dusk', c = SK[k];
+      win.style.setProperty('--sk1', c[0]); win.style.setProperty('--sk2', c[1]); win.style.setProperty('--sk3', c[2]); win.style.setProperty('--sun-c', c[3]);
+      // the sun crosses the window from 6 to 19; the moon from 20 to 5
+      var day = Math.max(0, Math.min(1, (h - 6) / 13)), night = ((h + 4) % 24) / 9;
+      var u = k === 'night' ? Math.max(0, Math.min(1, night)) : day;
+      win.style.setProperty('--sun-x', (24 + u * 52).toFixed(1) + '%');
+      win.style.setProperty('--sun-b', (k === 'night' ? 42 + Math.sin(u * Math.PI) * 18 : -16 + Math.sin(u * Math.PI) * 58).toFixed(1) + '%');
+      win.classList.toggle('night', k === 'night');
+      win.setAttribute('data-sky', k);
+    }
+    paintSky(); setInterval(paintSky, 5 * 60 * 1000);
+  })();
+
   // drifting motes in the hero light
   if (stage && !reduce) {
     var scene = stage.querySelector('.scene');
@@ -1221,7 +1290,26 @@
     };
     var FEEDP = { 'work:nfa': 2, 'work:gambit': 3, 'work:nfadb': 4 };
     window.FA = window.FA || {};
-    FA.Monitor = { feed: function (key) {
+    FA.Monitor = { say: function (name) {
+      // a hello from the bottom of the page: printed as a real NFA program, the next time the monitor is on screen
+      extra = [ { t:'<span class="c-dim">// a reply came up the wire from the bottom of the page</span>\n', d:500 },
+                { t:'<span class="c-key">let</span> <span class="c-fn">visitor</span> = <span class="c-str">"' + name + '"</span>\n', d:420 },
+                { t:'<span class="c-fn">print</span>(visitor)\n', d:450 },
+                { t:'<span class="c-dim">$ cat hello.nfa | ./lang</span>\n', d:620 },
+                { t:'<span class="c-out">' + name + '</span>\n', d:6500 } ];
+      if (flight) flight.finish();
+      if (heroOn || reduce) playProg();
+    }, adopt: function (codeHtml, outHtml) {
+      // a program written in the console at the bottom: it joins the loop for the rest of the visit
+      var mine = [ { t:'<span class="c-dim">// yours.nfa, written in this tab</span>\n', d:450 },
+                   { t:codeHtml + '\n', d:520 },
+                   { t:'<span class="c-dim">$ cat yours.nfa | ./lang</span>\n', d:620 },
+                   { t:'<span class="c-out">' + outHtml + '</span>\n', d:4200 } ];
+      if (P.mine != null) P[P.mine] = mine; else { P.mine = P.length; P.push(mine); }
+      extra = mine;
+      if (flight) flight.finish();
+      if (heroOn || reduce) playProg();
+    }, feed: function (key) {
       if (flight) flight.finish();
       if (FEEDP[key] != null) { extra = null; pidx = FEEDP[key]; } else if (FEED[key]) extra = FEED[key]; else return;
       heroOn = true; playProg();
@@ -1306,7 +1394,7 @@
   }
 
   var feature = document.getElementById('feature'), rail = document.getElementById('rail');
-  var live = { xv: null, ab: null }, current = null;
+  var live = { xv: null, ab: null, hard: null }, current = null;
   function hasTry(p) { return p.exp === 'nfa' || p.exp === 'gambit' || p.exp === 'nfadb'; }
   function actsHtml(p) {
     var h = '';
@@ -1334,6 +1422,7 @@
     opts = opts || {};
     if (live.xv) { live.xv.destroy(); live.xv = null; }
     if (live.ab) { live.ab.destroy(); live.ab = null; }
+    if (live.hard) { live.hard.destroy(); live.hard = null; }
     current = p;
     var tabs = hasTry(p);
     feature.innerHTML =
@@ -1341,14 +1430,16 @@
       + '<h3 tabindex="-1">' + p.name + '</h3><div class="kind">' + p.kind + '</div>'
       + '<p>' + p.blurb + '</p>'
       + (NOW[p.id] ? '<p class="fnow"><b' + (NOW[p.id].wip ? ' class="wip"' : '') + ' aria-hidden="true"></b><span><strong>' + NOW[p.id].h + '</strong> ' + NOW[p.id].t + '</span></p>' : '')
+      + (FA.Hard && NOW[p.id] ? '<div class="hard" id="fxHard"></div>' : '')
       + '<div class="chips">' + p.chips.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>'
       + (tabs ? '<div class="fx-tabs" role="tablist" aria-label="' + escapeHtml(p.name) + '">'
-        + '<button type="button" role="tab" id="fxTabView" aria-controls="fxView" aria-selected="true">Exploded view</button>'
+        + '<button type="button" role="tab" id="fxTabView" aria-controls="fxView" aria-selected="true">How it&rsquo;s built</button>'
         + '<button type="button" role="tab" id="fxTabTry" aria-controls="fxTry" aria-selected="false" tabindex="-1">Try it</button></div>' : '')
       + '<div id="fxView"' + (tabs ? ' role="tabpanel" aria-labelledby="fxTabView"' : '') + '></div>'
       + (tabs ? '<div id="fxTry" class="fx-try" role="tabpanel" aria-labelledby="fxTabTry" hidden></div>' : '')
       + '<div class="acts">' + actsHtml(p) + '</div>';
     var view = document.getElementById('fxView');
+    if (FA.Hard && NOW[p.id]) live.hard = FA.Hard.mount(document.getElementById('fxHard'), p.id, { reduce: reduce });
     if (p.view && FA.Exploded) {
       live.xv = FA.Exploded.mount(view, p, { reduce: reduce, touch: touch });
       if (opts.explode) setTimeout(function () { if (current === p && live.xv) live.xv.explode(true); }, reduce ? 0 : (opts.delay || 360));
@@ -1433,81 +1524,174 @@
   };
   function buildMark(id) { if (id === 'gambit') return '<span style="font-size:15px;line-height:1">&#9822;</span>'; return ICONS[id] || ''; }
   var worksEl = document.getElementById('works'), toolsEl = document.getElementById('tools'), wires = document.getElementById('wires'), snote = document.getElementById('skillNote');
+  document.getElementById('worksN').textContent = works.length;
+  document.getElementById('toolsN').textContent = toolList.length;
   worksEl.innerHTML = works.map(function (w) { return '<button type="button" class="wk" data-w="' + w.id + '" aria-pressed="false"><span class="ic16" aria-hidden="true">' + buildMark(w.id) + '</span>' + w.name + '</button>'; }).join('');
   toolsEl.innerHTML = toolList.map(function (t) { return '<button type="button" class="tl" data-t="' + t + '" aria-pressed="false"><span class="ic16" aria-hidden="true">' + (TOOLICONS[t] || '') + '</span>' + t + '</button>'; }).join('');
 
-  function clearWires() { wires.innerHTML = ''; }
-  function lightWork(w) {
+  // ---------- the link step: a pick sends a pulse down each wire at one steady speed, so a near tool
+  // latches before a far one; hover and focus only preview the wires, with no pulses ----------
+  var linkRaf = 0, linkAnims = [];
+  function clearWires() {
+    if (linkRaf) cancelAnimationFrame(linkRaf); linkRaf = 0;
+    linkAnims.forEach(function (a) { a.cancel(); }); linkAnims = [];
+    wires.innerHTML = '';
+    document.querySelectorAll('#constell .wait').forEach(function (x) { x.classList.remove('wait'); });
+  }
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  // a soft S from the build to the tool; stacked on a phone, it drops from the build into the tool below
+  function wire(a, b, into) {
+    var cr = document.getElementById('constell').getBoundingClientRect(), ar = a.getBoundingClientRect(), br = b.getBoundingClientRect();
+    var stacked = br.top > ar.bottom + 4 && Math.abs((br.left + br.width / 2) - (ar.left + ar.width / 2)) < cr.width * 0.9 && getComputedStyle(document.getElementById('constell')).gridTemplateColumns.split(' ').length < 2;
+    var d;
+    if (stacked) {
+      var x1 = ar.left - cr.left + ar.width / 2, y1 = ar.bottom - cr.top, x2 = br.left - cr.left + br.width / 2, y2 = br.top - cr.top, m = (y2 - y1) * 0.5;
+      d = 'M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + (y1 + m) + ' ' + x2 + ' ' + (y2 - m) + ' ' + x2 + ' ' + y2;
+    } else {
+      var X1 = ar.right - cr.left, Y1 = ar.top - cr.top + ar.height / 2, X2 = br.left - cr.left, Y2 = br.top - cr.top + br.height / 2, k = Math.max(30, (X2 - X1) * 0.45);
+      d = 'M' + X1 + ' ' + Y1 + 'C' + (X1 + k) + ' ' + Y1 + ' ' + (X2 - k) + ' ' + Y2 + ' ' + X2 + ' ' + Y2;
+    }
+    var p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); (into || wires).appendChild(p);
+    return p;
+  }
+  // from: the element the pulses leave; to: the elements they reach. animate = a real pick, not a preview
+  function link(from, to, animate) {
+    clearWires();
+    var paths = to.map(function (t) { return wire(from, t); });
+    // a preview draws dashed wires and nothing more; a pick that is already settled (or reduced motion) is drawn at rest
+    if (!animate) { paths.forEach(function (p) { p.setAttribute('class', 'prev'); }); return; }
+    if (animate === 'still' || reduce) { paths.forEach(function (p) { p.setAttribute('class', 'on'); }); to.forEach(function (t) { t.classList.add('latched'); }); return; }
+    var SPEED = 0.9; // px per ms: one clock for every wire
+    var L = paths.map(function (p) { var l = p.getTotalLength(); p.setAttribute('class', 'on draw'); p.style.strokeDasharray = l + ' ' + l; p.style.strokeDashoffset = l; return l; });
+    var heads = paths.map(function () { var c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('r', 3.2); c.setAttribute('class', 'pls'); wires.appendChild(c); return c; });
+    // each target waits, outlined, until its own pulse arrives; only then does it fill
+    to.forEach(function (t) { t.classList.remove('latched'); t.classList.add('wait'); });
+    if (from.animate) linkAnims.push(from.animate([{ transform: 'translateY(-2px) scale(0.95)' }, { transform: 'translateY(-2px) scale(1)' }], { duration: 260, easing: 'cubic-bezier(0.24,1,0.4,1)' }));
+    var t0 = performance.now(), done = to.map(function () { return false; });
+    (function tick(now) {
+      var el = now - t0, left = false;
+      paths.forEach(function (p, i) {
+        var s = Math.min(L[i], el * SPEED);
+        p.style.strokeDashoffset = (L[i] - s).toFixed(1);
+        var q = p.getPointAtLength(s); heads[i].setAttribute('cx', q.x.toFixed(1)); heads[i].setAttribute('cy', q.y.toFixed(1));
+        if (s >= L[i] && !done[i]) {
+          done[i] = true; heads[i].remove(); p.style.strokeDasharray = '';
+          to[i].classList.add('latched'); to[i].classList.remove('wait');
+          var sp = FA.M ? FA.M.spring({ stiffness: 520, damping: 14, velocity: 9 }) : { duration: 420, easing: 'ease-out' };
+          linkAnims.push(to[i].animate([{ transform: 'translateY(-2px) scale(1)' }, { transform: 'translateY(-2px) scale(1.06)' }, { transform: 'translateY(-2px) scale(1)' }], { duration: 300, easing: 'cubic-bezier(0.24,1,0.4,1)' }));
+          var dot = to[i].querySelector('.d'); if (dot) linkAnims.push(dot.animate([{ transform: 'scale(2.2)', boxShadow: '0 0 0 6px rgba(176,96,42,0.35)' }, { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(176,96,42,0)' }], { duration: sp.duration, easing: sp.easing }));
+        }
+        if (!done[i]) left = true;
+      });
+      linkRaf = left ? requestAnimationFrame(tick) : 0;
+    })(t0);
+  }
+  function lightWork(w, animate) {
     var el = worksEl.querySelector('[data-w="' + w.id + '"]');
     worksEl.querySelectorAll('.wk').forEach(function (x) { x.classList.toggle('dim', x !== el); x.classList.toggle('hot', x === el); });
+    var targets = [];
     toolsEl.querySelectorAll('.tl').forEach(function (t) {
       var on = w.tools.indexOf(t.getAttribute('data-t')) >= 0;
-      t.classList.toggle('lit2', on); t.classList.toggle('dim', !on);
+      t.classList.toggle('lit2', on); t.classList.toggle('dim', !on); if (!on) t.classList.remove('latched');
     });
-    // wires
-    clearWires();
-    var cr = document.getElementById('constell').getBoundingClientRect();
-    var er = el.getBoundingClientRect();
-    var x1 = er.right - cr.left, y1 = er.top - cr.top + er.height / 2;
-    w.tools.forEach(function (tn) {
-      var te = toolsEl.querySelector('[data-t="' + tn + '"]'); if (!te) return;
-      var tr = te.getBoundingClientRect();
-      var x2 = tr.left - cr.left, y2 = tr.top - cr.top + tr.height / 2;
-      var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      ln.setAttribute('x1', x1); ln.setAttribute('y1', y1); ln.setAttribute('x2', x2); ln.setAttribute('y2', y2);
-      wires.appendChild(ln);
-      requestAnimationFrame(function () { ln.classList.add('on'); });
-    });
-    snote.innerHTML = '<b>' + w.name + '</b> was built with ' + w.tools.join(', ') + '.';
+    w.tools.forEach(function (tn) { var te = toolsEl.querySelector('[data-t="' + tn + '"]'); if (te) targets.push(te); });
+    link(el, targets, animate);
+    snote.innerHTML = workNote(w);
   }
-  function lightTool(tn) {
+  function workNote(w) { return '<b>' + w.name + '</b> was built with ' + w.tools.join(', ') + '.'; }
+  function toolNote(tn) {
     var used = works.filter(function (w) { return w.tools.indexOf(tn) >= 0; });
-    toolsEl.querySelectorAll('.tl').forEach(function (t) { var on = t.getAttribute('data-t') === tn; t.classList.toggle('lit2', on); t.classList.toggle('dim', !on); });
+    return used.length ? '<b>' + tn + '</b> shows up in ' + used.map(function (u) { return u.name; }).join(', ') + '.' + (TOOLCTX[tn] ? ' ' + TOOLCTX[tn] : '') : '<b>' + tn + '</b>, learning now.';
+  }
+  // the readout is as tall as its longest entry, so a preview never pushes the chips out from under the pointer
+  function sizeNote() {
+    var keep = snote.innerHTML, max = 0;
+    snote.style.minHeight = '';
+    works.map(workNote).concat(toolList.map(toolNote)).forEach(function (h) { snote.innerHTML = h; max = Math.max(max, snote.offsetHeight); });
+    snote.innerHTML = keep; snote.style.minHeight = max + 'px';
+  }
+  function lightTool(tn, animate) {
+    var used = works.filter(function (w) { return w.tools.indexOf(tn) >= 0; });
+    toolsEl.querySelectorAll('.tl').forEach(function (t) { var on = t.getAttribute('data-t') === tn; t.classList.toggle('lit2', on); t.classList.toggle('dim', !on); if (!on) t.classList.remove('latched'); });
     worksEl.querySelectorAll('.wk').forEach(function (x) { var on = used.some(function (u) { return u.id === x.getAttribute('data-w'); }); x.classList.toggle('hot', on); x.classList.toggle('dim', !on); });
-    clearWires();
-    var cr = document.getElementById('constell').getBoundingClientRect();
-    var te = toolsEl.querySelector('[data-t="' + tn + '"]'); var tr = te.getBoundingClientRect();
-    var x2 = tr.left - cr.left, y2 = tr.top - cr.top + tr.height / 2;
-    used.forEach(function (w) {
-      var el = worksEl.querySelector('[data-w="' + w.id + '"]'); var er = el.getBoundingClientRect();
-      var x1 = er.right - cr.left, y1 = er.top - cr.top + er.height / 2;
-      var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      ln.setAttribute('x1', x1); ln.setAttribute('y1', y1); ln.setAttribute('x2', x2); ln.setAttribute('y2', y2);
-      wires.appendChild(ln); requestAnimationFrame(function () { ln.classList.add('on'); });
-    });
-    snote.innerHTML = used.length ? '<b>' + tn + '</b> shows up in ' + used.map(function (u) { return u.name; }).join(', ') + '.' + (TOOLCTX[tn] ? ' ' + TOOLCTX[tn] : '') : '<b>' + tn + '</b>, learning now.';
+    var te = toolsEl.querySelector('[data-t="' + tn + '"]');
+    // a tool calls back to every build that used it, so the pulses run from the tool to the builds
+    link(te, used.map(function (w) { return worksEl.querySelector('[data-w="' + w.id + '"]'); }), animate);
+    snote.innerHTML = toolNote(tn);
   }
   function resetConstell() {
     worksEl.querySelectorAll('.wk').forEach(function (x) { x.classList.remove('dim', 'hot'); });
-    toolsEl.querySelectorAll('.tl').forEach(function (x) { x.classList.remove('dim', 'lit2'); });
-    clearWires(); snote.innerHTML = 'Pick a build to light the tools behind it.';
+    toolsEl.querySelectorAll('.tl').forEach(function (x) { x.classList.remove('dim', 'lit2', 'latched'); });
+    worksEl.querySelectorAll('.wk').forEach(function (x) { x.classList.remove('latched'); });
+    clearWires(); defaultNote();
+    constellEl.classList.remove('active');
   }
+  // nothing picked: the readout invites a first pick, and every connection shows as a faint, still loom
+  var constellEl = document.getElementById('constell'), loom = document.getElementById('loom');
+  function defaultNote() {
+    snote.innerHTML = 'Pick a build to light the tools behind it, or <button type="button" class="sk-start" data-w="' + works[0].id + '">start with ' + works[0].name + '</button>';
+  }
+  // the loom only crosses the space between the two groups, never behind a chip, so it cannot read as
+  // one build wired to the next. It runs from the end of each build row to the edge of the tools column.
+  // Stacked on a phone there is no gutter to cross, and the invitation in the readout carries the empty state.
+  function drawLoom() {
+    loom.innerHTML = '';
+    var cr = constellEl.getBoundingClientRect(), tr = toolsEl.getBoundingClientRect();
+    if (getComputedStyle(constellEl).gridTemplateColumns.split(' ').length < 2) return;
+    var chips = [].slice.call(worksEl.querySelectorAll('.wk')), seen = {};
+    works.forEach(function (w) {
+      var a = worksEl.querySelector('[data-w="' + w.id + '"]'); if (!a) return;
+      var ar = a.getBoundingClientRect();
+      w.tools.forEach(function (tn) {
+        var b = toolsEl.querySelector('[data-t="' + tn + '"]'); if (!b) return;
+        var br = b.getBoundingClientRect();
+        var rowEnd = Math.max.apply(null, chips.filter(function (c) { return Math.abs(c.getBoundingClientRect().top - ar.top) < 4; }).map(function (c) { return c.getBoundingClientRect().right; }));
+        // level out of the row, then turn only in the last stretch before the tools, clear of every chip
+        var X1 = rowEnd - cr.left + 4, Y1 = ar.top + ar.height / 2 - cr.top, X2 = tr.left - cr.left - 4, Y2 = br.top + br.height / 2 - cr.top, turn = Math.min(56, (X2 - X1) * 0.6);
+        var d = 'M' + X1 + ' ' + Y1 + 'L' + (X2 - turn) + ' ' + Y1 + 'C' + (X2 - turn * 0.35) + ' ' + Y1 + ' ' + (X2 - turn * 0.65) + ' ' + Y2 + ' ' + X2 + ' ' + Y2;
+        if (seen[d]) return; seen[d] = 1;
+        var p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); loom.appendChild(p);
+      });
+    });
+  }
+  var loomT = 0;
+  function loomSoon() { clearTimeout(loomT); loomT = setTimeout(function () { sizeNote(); drawLoom(); }, 120); }
+  window.addEventListener('resize', loomSoon);
+  // the section slides in on reveal; draw again once it has settled
+  constellEl.addEventListener('transitionend', function (e) { if (e.target === constellEl) loomSoon(); });
+  window.addEventListener('load', loomSoon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(loomSoon);
+  loomSoon();
+  snote.addEventListener('click', function (e) { var b = e.target.closest('.sk-start'); if (b) setPinned({ type: 'w', id: b.getAttribute('data-w') }); });
+  defaultNote();
   // a pick stays lit until another pick, a second press, or Escape; hover and focus only preview
   var pinned = null;
-  function showConstell(st) {
+  function showConstell(st, animate) {
     if (!st) { resetConstell(); return; }
-    if (st.type === 'w') lightWork(works.find(function (x) { return x.id === st.id; })); else lightTool(st.id);
+    constellEl.classList.add('active');
+    if (st.type === 'w') lightWork(works.find(function (x) { return x.id === st.id; }), animate); else lightTool(st.id, animate);
   }
   function setPinned(st) {
     pinned = st;
+    worksEl.querySelectorAll('.wk').forEach(function (x) { x.classList.remove('latched'); });
     worksEl.querySelectorAll('.wk').forEach(function (x) { x.setAttribute('aria-pressed', String(!!st && st.type === 'w' && x.getAttribute('data-w') === st.id)); });
     toolsEl.querySelectorAll('.tl').forEach(function (x) { x.setAttribute('aria-pressed', String(!!st && st.type === 't' && x.getAttribute('data-t') === st.id)); });
-    showConstell(st);
+    showConstell(st, true);
   }
   function samePin(type, id) { return pinned && pinned.type === type && pinned.id === id; }
   function wireChip(el, type, id) {
     el.addEventListener('click', function () { setPinned(samePin(type, id) ? null : { type: type, id: id }); });
     if (!touch) {
       el.addEventListener('mouseenter', function () { showConstell({ type: type, id: id }); });
-      el.addEventListener('mouseleave', function () { showConstell(pinned); });
+      el.addEventListener('mouseleave', function () { showConstell(pinned, 'still'); });
     }
     el.addEventListener('focus', function () { if (el.matches(':focus-visible')) showConstell({ type: type, id: id }); });
-    el.addEventListener('blur', function () { showConstell(pinned); });
+    el.addEventListener('blur', function () { showConstell(pinned, 'still'); });
   }
   worksEl.querySelectorAll('.wk').forEach(function (el) { wireChip(el, 'w', el.getAttribute('data-w')); });
   toolsEl.querySelectorAll('.tl').forEach(function (el) { wireChip(el, 't', el.getAttribute('data-t')); });
   document.getElementById('constell').addEventListener('keydown', function (e) { if (e.key === 'Escape' && pinned) setPinned(null); });
-  window.addEventListener('resize', function () { if (pinned) showConstell(pinned); });
+  window.addEventListener('resize', function () { if (pinned) showConstell(pinned, 'still'); });
   function pinTool(t) { setPinned({ type: 't', id: t }); }
 
   // ---------- curiosity index ----------
@@ -1569,14 +1753,87 @@
       lexAnims.push(n.animate([{ opacity: 0, transform: 'translateY(8px)', filter: 'blur(3px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 380, delay: t0 + k * 70, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'backwards' }));
     });
   }
+  // ---------- the thread: the question you are on is tied to the build that answered it ----------
+  var curio = document.querySelector('.curio'), thr = null, thrPath = null, thrNode = null, thrI = 0, thrRaf = 0;
+  if (curio) {
+    thr = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); thr.setAttribute('class', 'thread'); thr.setAttribute('aria-hidden', 'true');
+    thrPath = document.createElementNS('http://www.w3.org/2000/svg', 'path'); thrNode = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    thrNode.setAttribute('r', 3.5); thr.appendChild(thrPath); thr.appendChild(thrNode); curio.appendChild(thr);
+  }
+  function threadD() {
+    var q = qlist.querySelector('.q[data-i="' + thrI + '"] .qt'); if (!q || !curio) return null;
+    if (getComputedStyle(curio).gridTemplateColumns.split(' ').length < 2) return null; // stacked on a phone: the card is right under it
+    var c = curio.getBoundingClientRect(), qr = q.getBoundingClientRect(), ar = answer.getBoundingClientRect();
+    var x1 = qr.right - c.left + 10, y1 = qr.top - c.top + qr.height / 2, x2 = ar.left - c.left, y2 = Math.max(ar.top - c.top + 28, Math.min(ar.bottom - c.top - 28, y1));
+    thr.setAttribute('width', c.width); thr.setAttribute('height', c.height);
+    var k = Math.max(24, (x2 - x1) * 0.5);
+    thrNode.setAttribute('cx', x1); thrNode.setAttribute('cy', y1);
+    return 'M' + x1 + ' ' + y1 + 'C' + (x1 + k) + ' ' + y1 + ' ' + (x2 - k) + ' ' + y2 + ' ' + x2 + ' ' + y2;
+  }
+  function thread(i, animate, preview) {
+    if (!thr) return;
+    thrI = i;
+    thr.classList.toggle('prev', !!preview);
+    var d = threadD();
+    thr.style.display = d ? '' : 'none'; if (!d) return;
+    thrPath.setAttribute('d', d);
+    if (animate && !reduce && thrPath.animate) {
+      var L = thrPath.getTotalLength();
+      thrPath.animate([{ strokeDasharray: L + ' ' + L, strokeDashoffset: L }, { strokeDasharray: L + ' ' + L, strokeDashoffset: 0 }], { duration: 520, easing: 'cubic-bezier(0.45,0,0.55,1)' });
+      thrNode.animate([{ transform: 'scale(0.2)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(0.34,1.5,0.5,1)' });
+    }
+  }
+  // the card is sticky, so the thread follows it while the section scrolls by
+  function threadFollow() { thrRaf = 0; var d = threadD(); if (d) { thr.style.display = ''; thrPath.setAttribute('d', d); } }
+  if (curio) {
+    var curioOn = false;
+    if (window.FA && FA.M) FA.M.visible(curio, function (on) { curioOn = on; });
+    window.addEventListener('scroll', function () { if (curioOn && !thrRaf) thrRaf = requestAnimationFrame(threadFollow); }, { passive: true });
+    window.addEventListener('resize', function () { thread(thrI, false); });
+  }
+  // one way to change the answer: pick a question (click, tap, Enter or Space). Every pick of a new question
+  // turns that question into its answer; picking the one already shown only tugs the thread.
+  // Hovering is a preview and nothing more: a dashed thread to the card, the same way Skills previews a wire.
   var asked = false;
+  function stacked() { return !!curio && getComputedStyle(curio).gridTemplateColumns.split(' ').length < 2; }
+  // on a phone the answer opens right under the question it belongs to; on a wide screen it sits beside the list
+  function placeAnswer(i) {
+    if (stacked()) { var b = qlist.querySelector('.q[data-i="' + i + '"]'); if (b && b.nextSibling !== answer) b.after(answer); }
+    else if (answer.parentNode !== curio || answer.previousElementSibling !== qlist) qlist.after(answer);
+  }
+  function pick(i, how) {
+    var b = qlist.querySelector('.q[data-i="' + i + '"]');
+    asked = true; b.classList.add('asked');
+    if (shown === i) {
+      thread(i, false);
+      if (!reduce && thrPath.animate && thr.style.display !== 'none') thrNode.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.8)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(0.24,1,0.4,1)' });
+      return;
+    }
+    placeAnswer(i);
+    showAns(i, true);
+    thread(i, true);
+    // the card is rebuilt and animated, so say what it now holds in one place a screen reader will read
+    var qq = questions[i], tmp = document.createElement('div'); tmp.innerHTML = qq.body;
+    document.getElementById('answerSay').textContent = qq.name + ', ' + qq.k + '. ' + tmp.textContent;
+    // on a phone, keep the new answer in view without a jump
+    if (stacked() && how !== 'load') { var r = answer.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 70) answer.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }
+  }
   qlist.querySelectorAll('.q').forEach(function (b) {
-    b.addEventListener('click', function () { asked = true; showAns(+b.getAttribute('data-i'), true); });
-    if (!touch) b.addEventListener('mouseenter', function () { showAns(+b.getAttribute('data-i'), false); });
+    var i = +b.getAttribute('data-i');
+    b.setAttribute('aria-controls', 'answer');
+    b.addEventListener('click', function () { pick(i, 'pick'); });
+    if (!touch) {
+      b.addEventListener('mouseenter', function () { if (i !== shown) thread(i, false, true); });
+      b.addEventListener('mouseleave', function () { thread(shown, false); });
+    }
   });
+  window.addEventListener('resize', function () { placeAnswer(shown < 0 ? 0 : shown); thread(shown < 0 ? 0 : shown, false); });
+  placeAnswer(0);
   showAns(0);
+  requestAnimationFrame(function () { thread(0, false); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { thread(thrI, false); });
   // the signal reaching this section asks the first question out loud
-  document.addEventListener('signal:port', function (e) { if (e.detail.id === 'build' && !asked && !e.detail.instant) { shown = -1; showAns(0, true); } });
+  document.addEventListener('signal:port', function (e) { if (e.detail.id === 'build' && !asked && !e.detail.instant) { shown = -1; placeAnswer(0); showAns(0, true); thread(0, true); } });
 
   // ---------- journey scroll-draw ----------
   var jpath = document.getElementById('jpath'), run2 = document.getElementById('run2'), jsteps = document.querySelectorAll('.jstep');
@@ -1588,11 +1845,14 @@
     jsteps.forEach(function (s) { var sr = s.getBoundingClientRect(); s.classList.toggle('in', sr.top < vh * 0.7); });
   }
   function onScroll() { drawJourney(); }
+  // the line itself is a branch graph now (see fa/journey.js); drawJourney still marks which entries are in
+  if (window.FA && FA.Journey) FA.Journey.mount(document.querySelector('.journey'), { reduce: reduce });
   window.addEventListener('scroll', drawJourney, { passive: true });
   drawJourney();
 
-  // ---------- notes expand ----------
-  document.querySelectorAll('.note h4 button').forEach(function (b) {
+  // ---------- things a build taught me: an engineering notebook (see fa/notebook.js) ----------
+  if (window.FA && FA.Notebook) FA.Notebook.mount(document.getElementById('notes'), { reduce: reduce });
+  else document.querySelectorAll('.note h4 button').forEach(function (b) {
     b.addEventListener('click', function () {
       var n = b.closest('.note'), open = !n.classList.contains('open');
       n.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open));
@@ -1606,16 +1866,44 @@
   // ---------- contact repl ----------
   var replIn = document.getElementById('replIn'), replOut = document.getElementById('replOut');
   if (replIn && replOut) {
-    replIn.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter') return;
+    // a small shell: help, clear, and one command it does not list. anything else is taken as a name.
+    function runLine(raw) {
+      var cmd = raw.trim().toLowerCase();
       replOut.setAttribute('data-touched', '1');
-      var name = replIn.value.trim().replace(/[<>&"]/g, '').slice(0, 24) || 'friend';
+      if (cmd === 'help') {
+        replOut.innerHTML = '<span class="c-dim">&gt; help</span>\n'
+          + '<span class="c-out">your name   say hello. it goes back up the wire.</span>\n'
+          + '<span class="c-out">clear       wipe this screen</span>\n'
+          + '<span class="c-out">help        this list</span>\n'
+          + '<span class="c-dim" id="replRiddle">' + (eggFound ? '// you found the one that is not on the list.' : '// one command is not on this list. every program on the monitor at the top ends in it.') + '</span>';
+        return;
+      }
+      if (cmd === 'clear') { replOut.innerHTML = '<span class="c-dim">// tell me who is visiting, or type </span><button type="button" class="repl-cmd" data-cmd="help">help</button>'; return; }
+      if (cmd === 'nfa' || cmd === './nfa' || cmd === '.nfa') {
+        replOut.innerHTML = '<span class="c-dim">&gt; ' + cmd + '</span>\n<span class="c-out">starting the interpreter ...</span>';
+        runEgg(); return;
+      }
+      var name = raw.trim().replace(/[<>&"]/g, '').slice(0, 24) || 'friend';
       replOut.innerHTML =
         '<span class="c-dim">&gt; ' + name + '</span>\n'
         + '<span class="c-out">hello, ' + name + '. thanks for reading this far.</span>\n'
         + '<span class="c-out">now go build something.</span>';
-      replIn.value = '';
+      // the byte came down the wire to get here; the name goes back up it, to the monitor at the top
+      if (signal && signal.reply && FA.Monitor && FA.Monitor.say) {
+        var repl = document.getElementById('repl');
+        repl.classList.remove('sent'); void repl.offsetWidth; repl.classList.add('sent');
+        signal.reply(function () {
+          replOut.insertAdjacentHTML('beforeend', '\n<span class="c-dim">// sent back up the wire. the monitor at the top has your name now.</span>');
+        });
+        FA.Monitor.say(name);
+      }
+    }
+    replIn.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var v = replIn.value; replIn.value = ''; runLine(v);
     });
+    // the suggested command is a real button, so it works with a tap and with the keyboard
+    replOut.addEventListener('click', function (e) { var b = e.target.closest('.repl-cmd'); if (b) runLine(b.getAttribute('data-cmd')); });
   }
 
   // ---------- copy email: "copied" only after the clipboard says yes ----------
@@ -1633,29 +1921,163 @@
     } catch (err) { bad(); }
   });
 
-  // ---------- easter egg ----------
-  var egg = document.getElementById('buildEgg'), buildLog = document.getElementById('buildLog'), eggBuf = '';
-  var eggLines = [
-    '<span class="dim">$ cat jahin.portfolio | ./lang</span>', 'lexing ... ok', 'parsing ... ok',
-    'evaluating curiosity ... ok', ((window.FA && FA.projects) || []).length + ' builds found',
-    '<span class="ok">you found the hidden one.</span>'
-  ];
+  // ---------- easter egg: typing nfa anywhere (or nfa in the shell at the bottom) opens the real interpreter ----------
+  // fa/nfa holds the playground's own build of NFA: the C interpreter compiled to WebAssembly. It runs in a
+  // worker, so a loop that never ends is stopped by ending the worker. Nothing in this console is simulated.
+  var egg = document.getElementById('buildEgg'), buildLog = document.getElementById('buildLog'), eggBuf = '', eggTimers = [], eggFound = false;
+  var eggForm = document.getElementById('eggForm'), eggCode = document.getElementById('eggCode'), eggRunBtn = eggForm ? eggForm.querySelector('.egg-run') : null;
+  var eggTry = document.getElementById('eggTry'), eggMon = document.getElementById('eggMon'), eggWin = egg ? egg.querySelector('.egg-win') : null;
+  var nfaW = null, nfaBusy = false, nfaId = 0, nfaKill = 0, nfaBooted = false, nfaPending = null;
+  var nfaMem = [], nfaHist = [], nfaHi = 0, lastGood = null;
+  // the builds on this page, handed to every program as an NFA array
+  var buildNames = ((window.FA && FA.projects) || []).filter(function (p) { return !p.offBench; }).map(function (p) { return String(p.name).replace(/<[^>]*>/g, '').replace(/"/g, ''); });
+  var PRELUDE = 'let builds = [' + buildNames.map(function (n) { return '"' + n + '"'; }).join(', ') + ']\n';
+  function esc(t) { return String(t).replace(/[<>&]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]; }); }
+  // colour for reading only; the interpreter gets the text exactly as typed
+  function hl(code) {
+    var out = '', last = 0, re = /("[^"]*")|\b(let|fn|if|else|while)\b|\b(\d+)\b|\b([A-Za-z_]\w*)(?=\()/g, m;
+    while ((m = re.exec(code))) {
+      out += esc(code.slice(last, m.index));
+      out += '<span class="' + (m[1] ? 'c-str' : m[2] ? 'c-key' : m[3] ? 'c-num' : 'c-fn') + '">' + esc(m[0]) + '</span>';
+      last = re.lastIndex;
+    }
+    return out + esc(code.slice(last));
+  }
+  function logHtml(h) { buildLog.insertAdjacentHTML('beforeend', h); buildLog.scrollTop = buildLog.scrollHeight; }
+  function ms(v) { return v < 1 ? v.toFixed(2) + ' ms' : Math.round(v) + ' ms'; }
+  function setReady(on) {
+    eggCode.disabled = !on; eggRunBtn.disabled = !on;
+    if (on && egg.classList.contains('on') && (document.activeElement === eggWin || document.activeElement === document.body)) eggCode.focus();
+  }
+  function nfaWorker() {
+    nfaW = new Worker('fa/nfa/worker.js');
+    nfaW.onmessage = function (e) {
+      var d = e.data;
+      if (d.t === 'boot') { nfaBooted = true; if (nfaPending) { var f = nfaPending; nfaPending = null; f(d); } return; }
+      if (d.id !== nfaId) return;
+      clearTimeout(nfaKill); nfaBusy = false;
+      if (nfaPending) { var g = nfaPending; nfaPending = null; g(d); }
+    };
+    nfaW.onerror = function () { clearTimeout(nfaKill); nfaBusy = false; if (nfaPending) { var g = nfaPending; nfaPending = null; g({ t: 'fail', err: 'the worker stopped' }); } };
+  }
+  function nfaRun(code, done) {
+    if (!nfaW) nfaWorker();
+    nfaBusy = true; nfaId++; nfaPending = done;
+    nfaW.postMessage({ t: 'run', id: nfaId, code: code });
+    // a program that has not finished in 1.5 seconds is almost always a loop with no way out
+    clearTimeout(nfaKill);
+    nfaKill = setTimeout(function () {
+      nfaW.terminate(); nfaW = null; nfaBusy = false;
+      var f = nfaPending; nfaPending = null; if (f) f({ t: 'timeout' });
+    }, 1500);
+  }
+  // one line from the visitor: echo it, run it with what they defined before, print what came back
+  function submit(code, after) {
+    code = code.trim(); if (!code || nfaBusy) return;
+    nfaHist.push(code); nfaHi = nfaHist.length;
+    logHtml('<div class="e-in"><span class="ps">nfa&gt;</span> ' + hl(code) + '</div>');
+    setReady(false);
+    nfaRun(PRELUDE + nfaMem.join('\n') + (nfaMem.length ? '\n' : '') + code, function (r) {
+      if (r.t === 'timeout') logHtml('<div class="err">stopped: still running after 1.5 s, so probably a loop that never ends. A fresh interpreter is ready.</div>');
+      else if (r.t === 'fail') logHtml('<div class="err">the interpreter could not run here (' + esc(r.err) + '). The full playground link below has the same build.</div>');
+      else {
+        var out = r.out.replace(/\n$/, ''), parse = r.ret.indexOf('Error') === 0, bad = parse || !!r.err;
+        var lines = out ? out.split('\n') : [];
+        lines.forEach(function (l) { logHtml('<div class="' + (/^Error|^Expected/.test(l) ? 'err' : 'out') + '">' + esc(l) + '</div>'); });
+        if (parse && lines.join('').indexOf(r.ret) < 0) logHtml('<div class="err">' + esc(r.ret) + '</div>');
+        if (r.cut) logHtml('<div class="dim">output stopped at 4000 characters</div>');
+        logHtml('<div class="ms">ran in ' + ms(r.runMs) + '</div>');
+        if (!bad) {
+          // definitions are kept and run again before each new line, the way a session remembers them
+          if (!/\bprint\s*\(/.test(code) && r.runMs < 50 && nfaMem.length < 40) nfaMem.push(code);
+          if (out) { lastGood = { code: code, out: out }; eggMon.disabled = false; }
+        }
+      }
+      setReady(true); if (after) after();
+    });
+  }
+  // the interpreter types its own first program, then hands over the prompt
+  function typeThen(code, done) {
+    if (reduce) { done(); return; }
+    var i = 0;
+    (function tick() {
+      if (!egg.classList.contains('on')) return;
+      eggCode.value = code.slice(0, ++i);
+      if (i < code.length) eggTimers.push(setTimeout(tick, 34 + Math.random() * 30)); else eggTimers.push(setTimeout(done, 280));
+    })();
+  }
+  function boot() {
+    logHtml('<div class="dim">$ nfa</div>');
+    if (!window.Worker || !window.WebAssembly) { logHtml('<div class="err">this browser cannot run WebAssembly workers. The full playground link below may still work.</div>'); return; }
+    if (!nfaW) nfaWorker();
+    nfaPending = function (d) {
+      if (d.t !== 'boot') { logHtml('<div class="err">nfa.wasm did not load. The full playground link below has the same build.</div>'); return; }
+      logHtml('<div>loaded nfa.wasm, ' + (d.bytes / 1024).toFixed(1) + ' KB' + (d.ms > 1 ? ', in ' + Math.round(d.ms) + ' ms' : '') + '</div>'
+        + '<div class="dim">This is the interpreter from the NFA build above: the same C, compiled to WebAssembly, running in your tab. <span class="ok">builds</span> already holds the ' + buildNames.length + ' builds on this page.</div>');
+      var first = 'let found = "you" print("found by", found)';
+      eggCode.disabled = false; eggCode.readOnly = true;
+      typeThen(first, function () {
+        eggCode.value = ''; eggCode.readOnly = false;
+        // found stays defined for the rest of the session, like anything the visitor defines
+        submit(first, function () { nfaMem.push('let found = "you"'); eggFound = true; markFound(); eggTry.hidden = false; });
+      });
+    };
+    nfaW.postMessage({ t: 'boot' });
+  }
   var eggFrom = null;
   function runEgg() {
     if (!egg || egg.classList.contains('on')) return;
     eggFrom = document.activeElement;
-    egg.classList.add('on'); buildLog.innerHTML = ''; egg.focus();
-    if (reduce) { buildLog.innerHTML = eggLines.join('\n'); return; }
-    var i = 0; (function t() { if (i >= eggLines.length) return; buildLog.innerHTML += eggLines[i] + '\n'; i++; setTimeout(t, 430); })();
+    egg.hidden = false; void egg.offsetWidth; egg.classList.add('on');
+    eggWin.focus();
+    // the session stays open between visits to the console; only the first open boots it
+    if (!nfaBooted && !buildLog.childNodes.length) boot(); else setReady(!nfaBusy);
   }
-  function closeEgg() { if (!egg || !egg.classList.contains('on')) return; egg.classList.remove('on'); if (eggFrom && eggFrom.focus) eggFrom.focus(); }
+  function closeEgg() {
+    if (!egg || !egg.classList.contains('on')) return;
+    eggTimers.forEach(clearTimeout); eggTimers = [];
+    if (eggCode.readOnly) { eggCode.readOnly = false; eggCode.value = ''; if (!eggFound) { buildLog.innerHTML = ''; nfaBooted = false; } }
+    egg.classList.remove('on');
+    setTimeout(function () { if (!egg.classList.contains('on')) egg.hidden = true; }, reduce ? 0 : 230);
+    if (eggFrom && eggFrom.focus) eggFrom.focus();
+  }
+  if (eggForm) {
+    eggForm.addEventListener('submit', function (e) { e.preventDefault(); var v = eggCode.value; eggCode.value = ''; submit(v); });
+    eggCode.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp' && nfaHi > 0) { e.preventDefault(); eggCode.value = nfaHist[--nfaHi]; }
+      else if (e.key === 'ArrowDown' && nfaHi < nfaHist.length) { e.preventDefault(); nfaHi++; eggCode.value = nfaHist[nfaHi] || ''; }
+    });
+    eggTry.addEventListener('click', function (e) { var b = e.target.closest('button[data-code]'); if (b) submit(b.getAttribute('data-code')); });
+    // the program goes up to the monitor at the top and joins the ones it already runs
+    eggMon.addEventListener('click', function () {
+      if (!lastGood || !(window.FA && FA.Monitor && FA.Monitor.adopt)) return;
+      FA.Monitor.adopt(hl(lastGood.code), esc(lastGood.out));
+      logHtml('<div class="dim">// sent to the monitor at the top of the page. It runs there now, as yours.nfa.</div>');
+      eggMon.disabled = true;
+    });
+  }
   document.addEventListener('keydown', function (e) {
-    if (egg && egg.classList.contains('on')) { if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); if (e.key === 'Escape') closeEgg(); } return; }
+    if (egg && egg.classList.contains('on')) {
+      if (e.key === 'Escape') { e.preventDefault(); closeEgg(); return; }
+      if (e.key === 'Tab') {
+        // keep focus inside the window
+        var f = [].slice.call(egg.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled)')).filter(function (x) { return x.offsetParent; });
+        if (!f.length) { e.preventDefault(); return; }
+        var i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+      }
+      return;
+    }
     var ae = document.activeElement;
     if (ae && /^(input|textarea)$/i.test(ae.tagName)) return;
-    if (e.key && e.key.length === 1) { eggBuf = (eggBuf + e.key).slice(-3).toLowerCase(); if (eggBuf === 'nfa') { eggBuf = ''; runEgg(); } }
+    if (e.key && e.key.length === 1) { eggBuf = (eggBuf + e.key).slice(-3).toLowerCase(); if (eggBuf === 'nfa') { eggBuf = ''; e.preventDefault(); runEgg(); } }
   });
-  if (egg) egg.addEventListener('click', closeEgg);
+  if (egg) {
+    egg.addEventListener('click', function (e) { if (e.target === egg) closeEgg(); });
+    document.getElementById('eggClose').addEventListener('click', closeEgg);
+  }
+  function markFound() { var r = document.getElementById('replRiddle'); if (r) r.textContent = '// you found the one that is not on the list.'; }
 
   // ---------- the desk lamp: a jointed arm, a real cone of light, and notes on the wall (see fa/lamp.js) ----------
   var lamp = null, lampWrap = document.getElementById('lampWrap');
@@ -1671,9 +2093,12 @@
       { x: 88, y: 43, t: 'Gambit searches four plies deep. I still blunder in one.' },
       { x: 86, y: 61, t: 'every black box has a seam somewhere.' },
       { x: 86, y: 78, t: 'alpha-beta is mostly knowing what not to read.' },
-      { x: 68, y: 93, t: 'psst... try typing <b>nfa</b>' }
+      { x: 68, y: 93, t: 'psst... type <b>nfa</b>. on a phone, in the shell at the bottom.' }
     ]
   });
+
+  // ---------- About: the facts hang on a rail and swing when brushed (see fa/tags.js) ----------
+  if (window.FA && FA.Tags) FA.Tags.mount(document.getElementById('aboutTags'), { reduce: reduce });
 
   // ---------- Codeforces, drawn as a logic analyzer (see fa/cf.js); no rating is fetched or shown ----------
   var cfScope = (window.FA && FA.Codeforces) ? FA.Codeforces.mount(document.getElementById('cfScope'), { reduce: reduce, base: '' }) : null;
@@ -1685,7 +2110,7 @@
     // the build on the bench comes apart when the signal reaches it, unless you already picked one
     else if (id === 'work' && !instant && !railTouched && live.xv) live.xv.explode(true);
     // the wires from NFA to its tools carry the signal for a moment
-    else if (id === 'skills' && !instant && !pinned) { showConstell({ type: 'w', id: 'nfa' }); setTimeout(function () { if (!pinned) showConstell(null); }, 1900); }
+    else if (id === 'skills' && !instant && !pinned) { showConstell({ type: 'w', id: 'nfa' }, true); setTimeout(function () { if (!pinned) showConstell(null); }, 2600); }
     else if (id === 'cp' && cfScope) cfScope.power();
     else if (id === 'say' && !instant && replOut && !replOut.getAttribute('data-touched')) {
       replOut.innerHTML = '<span class="c-dim">// a byte came down the wire from the monitor at the top</span>\n<span class="c-dim">// tell me who is visiting</span>';

@@ -14,6 +14,8 @@ Field Alive is plain HTML, CSS and JavaScript with no build step. Netlify publis
   - `entrance.js`: the name that prints on the monitor and flies into the heading
   - `cursor.js`, `cursor.css`: the custom cursor
 
+There is no build, lint or test step for `site/`; check changes in a browser at desktop and phone widths.
+
 The includes carry a `?v=N` query. Bump it in `site/index.html` whenever a file in `site/fa/` changes, so browsers fetch the new copy.
 
 ### Run it locally

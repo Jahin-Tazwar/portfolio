@@ -71,17 +71,17 @@
     var reduce = !!opts.reduce;
     host.innerHTML = FORK
       + '<div class="mg-page">'
+      + row('lab', '<button type="button" class="mg-doodle" id="mgLab" aria-describedby="mgLabNote">' + LAB + '<span class="mg-hint">trace a wake-up</span></button>',
+          'Rabbit holes', '<ul class="mg-list">'
+          + '<li><b>A photo cloud</b> of my own, Google Photos style, running on old Android phones.</li>'
+          + '<li><b>A home lab</b> for reaching my PC from anywhere: Tailscale, Wake&#8209;on&#8209;LAN and Sunshine.</li>'
+          + '<li><b>Everyday tech</b>, opened up to see how it works underneath.</li></ul>')
       + row('madrid', '<button type="button" class="mg-doodle" id="mgPitch" aria-describedby="mgMadridNote">' + PITCH + '<span class="mg-hint">play the counter</span></button>',
           'Real Madrid', 'Madridista, a Ronaldo guy. The part of the week that is not a problem to solve.')
       + row('val', '<button type="button" class="mg-doodle" id="mgMap" aria-describedby="mgValNote">' + MAP + '<span class="mg-hint">throw recon</span></button>',
           'Valorant, Initiator main', 'The role that reads the round and sets up the team. Not an accident that it is the one I play.')
       + row('film', '<div class="mg-reel" role="group" aria-label="Five film frames, out of order. Pick two frames to swap them." id="mgReel"></div><span class="mg-hint" id="mgReelHint">put the frames in order</span>',
           'Mind-benders', 'The ones you reassemble afterward. Same pull as opening a system to see how it runs.')
-      + row('lab', '<button type="button" class="mg-doodle" id="mgLab" aria-describedby="mgLabNote">' + LAB + '<span class="mg-hint">trace a wake-up</span></button>',
-          'Rabbit holes', '<ul class="mg-list">'
-          + '<li><b>A photo cloud</b> of my own, Google Photos style, running on old Android phones.</li>'
-          + '<li><b>A home lab</b> for reaching my PC from anywhere: Tailscale, Wake&#8209;on&#8209;LAN and Sunshine.</li>'
-          + '<li><b>Everyday tech</b>, opened up to see how it works underneath.</li></ul>')
       + '</div>';
 
     function row(k, doodle, h, p) {

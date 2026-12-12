@@ -19,7 +19,7 @@
     svg.setAttribute('class', 'sig'); svg.setAttribute('aria-hidden', 'true');
     function mk(tag, cls, parent) { var e = document.createElementNS(NS, tag); e.setAttribute('class', cls); (parent || svg).appendChild(e); return e; }
     var gStubs = mk('g', 'sig-stubs');
-    var ahead = mk('path', 'sig-ahead'), trace = mk('path', 'sig-trace');
+    var ahead = mk('path', 'sig-ahead'), trace = mk('path', 'sig-trace'), echo = mk('path', 'sig-echo');
     var byte = document.createElement('div');
     byte.className = 'sig-byte'; byte.setAttribute('aria-hidden', 'true');
     document.body.appendChild(svg); document.body.appendChild(byte);
@@ -71,7 +71,7 @@
       var er = rectDoc(end), ey = er.t + Math.min(30, er.h / 2), ex = er.l - 2;
       pts = [[sx, sy], [sx, hy], [gx, hy], [gx, ey], [ex, ey]];
       var d = pathD(pts, 18);
-      ahead.setAttribute('d', d); trace.setAttribute('d', d);
+      ahead.setAttribute('d', d); trace.setAttribute('d', d); echo.setAttribute('d', d);
       // cumulative lengths of the straight segments
       seg = []; total = 0;
       for (var i = 1; i < pts.length; i++) { var L = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push({ a: pts[i - 1], b: pts[i], s0: total, L: L }); total += L; }
@@ -170,7 +170,18 @@
         setTimeout(function () { aim(); }, 650);
       }, opts.delay || 400);
     }
-    return { relayout: relayout, svg: svg, byte: byte };
+    // the reply: a bright pulse runs the whole wire backwards, from the contact section to the monitor
+    var echoAnim = null;
+    function reply(done) {
+      if (reduce || !echo.animate || !ready) { if (done) done(); return; }
+      if (echoAnim) echoAnim.cancel();
+      var seg = 90;
+      echo.style.strokeDasharray = seg + ' ' + (total + seg);
+      echoAnim = echo.animate([{ strokeDashoffset: -(total), opacity: 1 }, { strokeDashoffset: -(total * 0.04), opacity: 1, offset: 0.96 }, { strokeDashoffset: seg, opacity: 0 }],
+        { duration: Math.max(1600, Math.min(3200, total * 0.32)), easing: 'cubic-bezier(0.6, 0, 0.35, 1)' });
+      echoAnim.onfinish = function () { echoAnim = null; if (done) done(); };
+    }
+    return { relayout: relayout, svg: svg, byte: byte, reply: reply };
   }
 
   window.FA = window.FA || {};

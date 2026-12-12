@@ -79,7 +79,7 @@
         + '<span class="n" aria-hidden="true">' + pt.n + '</span><span class="nm">' + esc(pt.name) + statusHtml(pt)
         + '<span class="fi">' + esc(pt.file) + '</span></span></button></li>';
     }).join('');
-    var label = 'Exploded drawing of ' + strip(proj.name) + ', ' + parts.length + ' parts';
+    var label = 'How ' + strip(proj.name) + ' is built: a drawing of its ' + parts.length + ' parts';
     var keys = touch
       ? 'Take it apart with the button, then tap a part to read about it. The same parts are listed below the drawing.'
       : 'Enter or Space takes it apart and puts it back together. Arrow keys turn it, Home resets the angle, Escape clears the selected part. The same parts are listed below the drawing.';
@@ -163,21 +163,39 @@
     }
 
     // ---------- parts ----------
+    // parts carry weight: they spring out with a little overshoot and snap home with a short settle.
+    // The stagger runs from the base up when it comes apart and from the top down when it goes back,
+    // with gaps that shrink as it goes, so it reads as one motion rather than a queue.
+    var settle = 900;
     function place(animate) {
-      var n = parts.length;
+      var n = parts.length, M = window.FA && FA.M;
+      var sp = (animate && !reduce && M) ? (state === 'exploded' ? M.spring({ stiffness: 110, damping: 12.5 }) : M.spring({ stiffness: 240, damping: 21 })) : null;
+      var spread = Math.min(420, 70 * (n - 1)), maxDelay = 0;
       parts.forEach(function (pt, i) {
         var c = state === 'exploded' ? pt.e : pt.a;
         var lift = (state === 'exploded' && sel === i) ? 14 : 0;
-        var delay = (!animate || reduce) ? 0 : (state === 'exploded' ? i : (n - 1 - i)) * 60;
+        var k0 = (state === 'exploded' ? i : (n - 1 - i)) / Math.max(1, n - 1);
+        var delay = (!animate || reduce) ? 0 : Math.round(spread * Math.pow(k0, 0.72));
+        maxDelay = Math.max(maxDelay, delay);
         partEls[i].style.transitionDelay = delay + 'ms';
         shdEls[i].style.transitionDelay = delay + 'ms';
+        partEls[i].style.transitionDuration = sp ? sp.duration + 'ms' : '';
+        partEls[i].style.transitionTimingFunction = sp ? sp.easing : '';
+        shdEls[i].style.transitionDuration = sp ? sp.duration + 'ms' : '';
         partEls[i].style.transform = 'translate3d(' + c[0] + 'px,' + c[1] + 'px,' + (c[2] + lift) + 'px)';
         var z = c[2] + lift, k = 1 + z / 520;
         shdEls[i].style.transform = 'translate3d(' + c[0] + 'px,' + c[1] + 'px,1px) scale(' + k.toFixed(3) + ')';
         shdEls[i].style.opacity = Math.max(0.16, 0.85 - z / 380).toFixed(2);
       });
       cam.style.transform = camTransform();
+      settle = sp ? maxDelay + sp.duration : 900;
+      if (sp && state === 'assembled') {
+        // the last part to land knocks the whole drawing down a hair
+        clearTimeout(thunkT);
+        thunkT = setTimeout(function () { root.classList.remove('thunk'); void root.offsetWidth; root.classList.add('thunk'); }, maxDelay + sp.duration * 0.32);
+      }
     }
+    var thunkT = 0;
 
     // ---------- overlay ----------
     function draw() {
@@ -337,9 +355,17 @@
       goBtn.setAttribute('aria-pressed', String(s === 'exploded'));
       goBtn.textContent = s === 'exploded' ? 'Put it back together' : 'Take it apart';
       if (s === 'assembled') { sel = null; hover = null; paintSel(); }
+      if (s === 'exploded' && !reduce) {
+        // it gathers itself for a beat before it comes apart
+        root.classList.add('crouch');
+        setTimeout(function () { root.classList.remove('crouch'); if (state === 'exploded') { place(true); track(settle + 200); } }, 110);
+        notes(); track(400);
+        setTimeout(function () { if (state === 'exploded') pkStart(0); }, 110 + 900);
+        return;
+      }
       place(true); notes();
-      track(reduce ? 60 : 900 + parts.length * 60 + 200);
-      if (s === 'exploded') pkStart(900 + parts.length * 60); else pkStop();
+      track(reduce ? 60 : settle + 200);
+      if (s === 'exploded') pkStart(settle); else pkStop();
     }
     goBtn.addEventListener('click', function () { setState(state === 'exploded' ? 'assembled' : 'exploded'); });
 
@@ -410,9 +436,13 @@
 
     // ---------- size ----------
     function relayout() {
+      // a hidden tab measures 0 by 0; fitting to that would fold the drawing to a point
+      if (!stage.clientWidth || !stage.clientHeight) return;
       var nw = host.clientWidth < 560;
       if (nw !== narrow) { narrow = nw; root.classList.toggle('xv-nolabels', narrow || touch); }
       computeFit(); cam.style.transform = camTransform(); draw();
+      // the camera eases to its new fit, so the overlay follows it until it settles
+      track(reduce ? 60 : 950);
       if (host.clientWidth !== lastW) { lastW = host.clientWidth; sizeNotes(); }
     }
     var lastW = host.clientWidth;

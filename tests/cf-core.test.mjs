@@ -7,8 +7,9 @@ const win = {};
 new Function('window', readFileSync(new URL('../site/fa/cf-core.js', import.meta.url), 'utf8'))(win);
 const CF = win.FA.CF;
 
-function sub(id, t, verdict, lang, cid, idx, name, tags) {
+function sub(id, t, verdict, lang, cid, idx, name, tags, passed, ptype) {
   return { id, contestId: cid, creationTimeSeconds: t, verdict, programmingLanguage: lang,
+    passedTestCount: passed == null ? 0 : passed, author: { participantType: ptype || 'PRACTICE' },
     problem: { contestId: cid, index: idx, name, tags: tags || [] } };
 }
 const raw = [
@@ -23,7 +24,7 @@ const raw = [
 test('normalize sorts oldest first and keeps only what the page uses', () => {
   const s = CF.normalize(raw);
   assert.deepEqual(s.map(x => x.id), [1, 2, 3, 4, 5, 6]);
-  assert.deepEqual(Object.keys(s[0]).sort(), ['cid', 'id', 'idx', 'lang', 'name', 'tags', 't', 'url', 'v'].sort());
+  assert.deepEqual(Object.keys(s[0]).sort(), ['cid', 'id', 'idx', 'lang', 'live', 'name', 'passed', 'tags', 't', 'url', 'v'].sort());
 });
 
 test('problem links point at contest problems, and at the gym for gym contests', () => {
@@ -92,4 +93,56 @@ test('an empty history summarizes without throwing', () => {
 test('normalize also accepts its own output', () => {
   const once = CF.normalize(raw);
   assert.deepEqual(CF.normalize(once), once);
+});
+
+// ---------- the attempt trail, first tries, active days and live contests ----------
+const DAY = 86400;
+const raw2 = [
+  sub(10, 1 * DAY + 100, 'WRONG_ANSWER', 'C++20', 734, 'A', 'Anton and Danik', ['implementation'], 0),
+  sub(11, 1 * DAY + 200, 'WRONG_ANSWER', 'C++20', 734, 'A', 'Anton and Danik', ['implementation'], 2),
+  sub(12, 1 * DAY + 300, 'OK', 'C++20', 734, 'A', 'Anton and Danik', ['implementation'], 25),
+  sub(13, 2 * DAY + 100, 'OK', 'C++20', 4, 'A', 'Watermelon', ['math'], 20),
+  sub(14, 3 * DAY + 100, 'OK', 'C++20', 2259, 'B', 'Contest B', ['greedy'], 7, 'CONTESTANT'),
+  sub(15, 3 * DAY + 50, 'OK', 'C++20', 2259, 'A', 'Contest A', ['math'], 2, 'CONTESTANT'),
+  sub(16, 4 * DAY + 100, 'TIME_LIMIT_EXCEEDED', 'C++20', 2259, 'B', 'Contest B', ['greedy'], 2),
+  sub(17, 5 * DAY + 100, 'WRONG_ANSWER', 'C++20', 99, 'C', 'Still open', ['dp'], 3)
+];
+
+test('normalize keeps the tests passed and whether the run was inside a live contest', () => {
+  const s = CF.normalize(raw2);
+  assert.equal(s.find(x => x.id === 11).passed, 2);
+  assert.equal(s.find(x => x.id === 14).live, true);
+  assert.equal(s.find(x => x.id === 13).live, false);
+});
+
+test('a problem counts as a first try only when its first submission was accepted', () => {
+  const sum = CF.summarize(CF.normalize(raw2), { requested: 1000 });
+  // Watermelon, Contest A and Contest B were accepted first time; Anton took three goes
+  assert.equal(sum.firstTry, 3);
+  assert.equal(sum.solved, 4);
+});
+
+test('active days are counted on the clock in Chittagong (UTC+6), once per day', () => {
+  const sum = CF.summarize(CF.normalize(raw2), { requested: 1000 });
+  assert.equal(sum.activeDays, 5);
+  // 23:00 UTC is the next morning in Chittagong
+  const late = CF.summarize(CF.normalize([sub(1, DAY - 3600, 'OK', 'C', 1, 'A', 'x', [], 1), sub(2, DAY + 3600, 'OK', 'C', 1, 'B', 'y', [], 1)]), {});
+  assert.equal(late.activeDays, 1);
+});
+
+test('live contests list the problems solved during the contest only', () => {
+  const sum = CF.summarize(CF.normalize(raw2), { requested: 1000 });
+  assert.equal(sum.contests.length, 1);
+  assert.equal(sum.contests[0].cid, 2259);
+  assert.deepEqual(sum.contests[0].solved, ['A', 'B']);
+});
+
+test('trails keep every problem that took more than one run, newest first, in order of the runs', () => {
+  const tr = CF.trails(CF.normalize(raw2));
+  assert.deepEqual(tr.map(t => t.cid + t.idx), ['2259B', '734A']);
+  const anton = tr.find(t => t.idx === 'A');
+  assert.deepEqual(anton.runs.map(r => [r.g, r.passed]), [['wrong', 0], ['wrong', 2], ['ok', 25]]);
+  assert.equal(anton.solved, true);
+  // a problem tried once and never accepted is not a trail yet, it is just open
+  assert.equal(tr.some(t => t.idx === 'C'), false);
 });
