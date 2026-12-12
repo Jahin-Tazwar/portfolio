@@ -137,11 +137,13 @@
       var W = stage.clientWidth, H = stage.clientHeight;
       // a phone cannot turn the model, so on a narrow stage pick the angle that lets the exploded view fill it
       if (narrow) {
+        // stay near the desk's own angle: a steep turn fills a square stage but reads as skewed, so another
+        // angle has to fill it by a clear margin to win
         var bestS = -1, bestY = YAW;
-        [-32, -44, -56, -68, -20].forEach(function (y) {
+        [-32, -20, -44].forEach(function (y) {
           var b = bounds(parts, 'e', [y], [PITCH]);
-          var sc = Math.min((W - 40) / (b[2] - b[0]), (H - 96) / (b[3] - b[1]));
-          if (sc > bestS * 1.06) { bestS = sc; bestY = y; }
+          var sc = Math.min((W - 64) / (b[2] - b[0]), (H - 96) / (b[3] - b[1]));
+          if (sc > bestS * (bestS < 0 ? 1 : 1.25)) { bestS = sc; bestY = y; }
         });
         if (bestY !== base) { if (Math.abs(yaw - base) < 0.5) yaw = bestY; base = bestY; }
       } else if (!narrow && base !== YAW) { if (Math.abs(yaw - base) < 0.5) yaw = YAW; base = YAW; }
@@ -149,7 +151,7 @@
         var key = k === 'assembled' ? 'a' : 'e';
         var yaws = touch ? [base] : [base - YAW_RANGE, base, base + YAW_RANGE], pitches = touch ? [PITCH] : [PITCH_MIN, PITCH, PITCH_MAX];
         var all = bounds(parts, key, yaws, pitches), now = bounds(parts, key, [base], [PITCH]);
-        var padX = narrow ? 40 : 90, padY = narrow ? 96 : 120;
+        var padX = narrow ? 64 : 90, padY = narrow ? 96 : 120;
         var sAll = Math.min((W - padX) / (all[2] - all[0]), (H - padY) / (all[3] - all[1]));
         var sNow = Math.min((W - padX) / (now[2] - now[0]), (H - padY) / (now[3] - now[1]));
         var s = Math.min(k === 'assembled' ? 1.2 : 1.1, Math.max(sAll, sNow * 0.86));

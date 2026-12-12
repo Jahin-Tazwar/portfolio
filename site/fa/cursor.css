@@ -3,7 +3,8 @@ html.fa-cur-on, html.fa-cur-on * { cursor: none !important; }
 html.fa-cur-on :is(input, textarea, select, [contenteditable], iframe) { cursor: auto !important; }
 
 /* each piece is its own fixed layer (not grouped), so the block cursor can multiply into the text under it */
-.fa-cur > div { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; transition: opacity 0.18s cubic-bezier(0.2, 0, 0, 1); }
+/* above every overlay (the drawer, the nfa console, the skip link): the system cursor is hidden under it */
+.fa-cur > div { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; transition: opacity 0.18s cubic-bezier(0.2, 0, 0, 1); }
 
 /* the bulb: exactly at the pointer */
 .fa-cur-dot { width: 0; height: 0; }

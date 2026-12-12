@@ -471,3 +471,14 @@
   .qlist > .answer { margin: 0.2rem 0 0.9rem; }
   .q[aria-pressed="true"] { border-bottom-color: transparent; }
 }
+
+/* ---- fingers: every control a thumb can land on is at least 40px tall; the drawings keep their size ---- */
+@media (pointer: coarse) {
+  .fx-tabs button { min-height: 40px; padding-top: 0; padding-bottom: 0; }
+  .xv-go, .xv-reset { min-height: 40px; }
+  .xv-list button { min-height: 40px; }
+  .say-links a, .copy-mail { min-height: 44px; align-items: center; }
+  footer a { display: inline-flex; align-items: center; min-height: 40px; }
+  /* the switch is drawn small; its hit area is not */
+  .lamp-switch::after { content: ""; position: absolute; inset: -8px; }
+}

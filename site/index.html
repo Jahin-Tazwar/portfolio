@@ -389,9 +389,11 @@
   @media (max-width: 640px) { .skill-note { min-height: calc(1.5em * 3 + 1.4rem); } }
 
   /* ---------------- CP (honest record) ---------------- */
-  #cp { background: var(--wood); color: #efe6d2; }
-  #cp .h-xl { color: #fff; }
-  #cp .sub { color: #cbbfa8; }
+  .cp-line { margin-top: 1.4rem; max-width: 56ch; color: var(--ink-soft); }
+  /* links inside a sentence need a resting underline; the ink still draws to full weight on hover */
+  .cp-line .ink { color: var(--ink); background-size: 100% 1px; background-image: linear-gradient(rgba(162,51,39,0.45), rgba(162,51,39,0.45)); }
+  @media (hover: hover) { .cp-line .ink:hover { background-size: 100% 2px; background-image: linear-gradient(var(--oxblood), var(--oxblood)); } }
+  .cp-line .ink:focus-visible { background-size: 100% 2px; }
   .cp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem; align-items: start; }
 
   /* ---------------- journey (scroll-draw path) ---------------- */
@@ -477,8 +479,11 @@
     .stage { height: 56svh; order: 2; margin-top: 1rem; }
     .hero-inner { order: 1; margin: 0; padding-top: 2.6rem; }
     .rack { grid-template-columns: 1fr; }
-    .rail { flex-direction: row; overflow-x: auto; padding-bottom: 0.5rem; order: -1; }
-    .rail .item { min-width: 220px; }
+    /* a list, with the open build's card docked under its own row (see dockFeature) */
+    .rack { margin-top: 1.4rem; }
+    .rail .item.active { border-radius: 12px 12px 4px 4px; }
+    .rail > .feature { margin: -0.2rem 0 0.9rem; }
+    .rail-split { padding-top: 1.1rem; }
     .constell, .notes, .cp-row, .curio { grid-template-columns: 1fr; }
     .answer { position: static; }
   }
@@ -652,10 +657,10 @@
   footer a { color: #cbbfa8; }
   @media (max-width: 700px) { footer .wrap { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=27">
-<link rel="stylesheet" href="fa/margins.css?v=27">
-<link rel="stylesheet" href="fa/cursor.css?v=27">
-<link rel="stylesheet" href="fa/alive.css?v=27">
+<link rel="stylesheet" href="fa/exploded.css?v=29">
+<link rel="stylesheet" href="fa/margins.css?v=29">
+<link rel="stylesheet" href="fa/cursor.css?v=29">
+<link rel="stylesheet" href="fa/alive.css?v=29">
 </head>
 <body>
 
@@ -685,7 +690,6 @@
   <a href="#build">Curiosity</a>
   <a href="#skills">Skills</a>
   <a href="#about">About</a>
-  <a href="#cp">Contest</a>
   <a href="#journey">Journey</a>
   <a href="#life">Off the clock</a>
   <a href="#say">Get in touch</a>
@@ -800,8 +804,9 @@
 
 <!-- ABOUT -->
 <section class="block" id="about">
-  <div class="wrap about-grid">
-    <div class="reveal" data-port="about">
+  <!-- the port is the whole room, so on a phone (lamp stacked above the words) the lamp lights as it arrives -->
+  <div class="wrap about-grid" data-port="about" data-port-x=".about-copy">
+    <div class="reveal about-copy">
       <h2 class="h-xl">The habit behind the builds</h2>
       <p class="sub">I taught myself to program in 2020, out of plain curiosity, and I am now a first-year CSE student at CUET in Chittagong. When something is a black box, I open it and build a small honest version to understand it. I keep picking the project that will teach me the most over the one that would finish fastest.</p>
       <div class="tags" id="aboutTags">
@@ -809,30 +814,9 @@
         <div class="tag"><div class="card"><div class="n">3</div><div class="l">builds you can run on this page</div></div></div>
         <div class="tag"><div class="card"><div class="n">C/C++</div><div class="l">since school, by choice</div></div></div>
       </div>
+      <p class="cp-line">For the algorithms, I practise contest problems on <a class="ink" href="https://codeforces.com/profile/tazwarjahin" target="_blank" rel="noopener">Codeforces<span class="sr"> (opens in a new tab)</span></a> and <a class="ink" href="https://www.codechef.com/users/jahintazwar" target="_blank" rel="noopener">CodeChef<span class="sr"> (opens in a new tab)</span></a>, and train with the Phitron Problem Solving Club.</p>
     </div>
     <div class="reveal d1 lampwrap" id="lampWrap"></div>
-  </div>
-</section>
-
-<!-- CP -->
-<section class="block" id="cp">
-  <div class="wrap">
-    <div class="reveal">
-      <h2 class="h-xl">Contests keep the algorithms honest</h2>
-      <p class="sub">Regular practice on Codeforces and CodeChef, and training with the Phitron Problem Solving Club.</p>
-    </div>
-    <div class="scope reveal d1" id="cfScope" data-port="cp" data-port-y=".lane0">
-      <div class="scope-top">
-        <a class="ink ink-d" href="https://codeforces.com/profile/tazwarjahin" target="_blank" rel="noopener">Codeforces: tazwarjahin<span class="sr"> (opens in a new tab)</span></a>
-        <span class="scope-state" aria-live="polite"></span>
-      </div>
-      <div class="cf-stats" role="group" aria-label="Codeforces in numbers"></div>
-      <div class="scope-body" tabindex="0" role="group" aria-label="My Codeforces submissions over time. Left and right arrow keys step through them, Home and End jump to the first and the latest."></div>
-      <p class="scope-read" aria-live="polite"></p>
-      <p class="scope-sum"></p>
-      <div class="trail"></div>
-    </div>
-    <p class="cp-chef reveal d1"><a class="ink ink-d" href="https://www.codechef.com/users/jahintazwar" target="_blank" rel="noopener">CodeChef Rating: 1415<span class="sr"> (opens in a new tab)</span></a></p>
   </div>
 </section>
 
@@ -924,22 +908,20 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/motion.js?v=27"></script>
-<script src="fa/projects.js?v=27"></script>
-<script src="fa/hard.js?v=27"></script>
-<script src="fa/tags.js?v=27"></script>
-<script src="fa/journey.js?v=27"></script>
-<script src="fa/notebook.js?v=27"></script>
-<script src="fa/exploded.js?v=27"></script>
-<script src="fa/alphabeta.js?v=27"></script>
-<script src="fa/margins.js?v=27"></script>
-<script src="fa/entrance.js?v=27"></script>
-<script src="fa/cursor.js?v=27"></script>
-<script src="fa/cf-core.js?v=27"></script>
-<script src="fa/cf.js?v=27"></script>
-<script src="fa/signal.js?v=27"></script>
-<script src="fa/lamp.js?v=27"></script>
-<script src="fa/toss.js?v=27"></script>
+<script src="fa/motion.js?v=29"></script>
+<script src="fa/projects.js?v=29"></script>
+<script src="fa/hard.js?v=29"></script>
+<script src="fa/tags.js?v=29"></script>
+<script src="fa/journey.js?v=29"></script>
+<script src="fa/notebook.js?v=29"></script>
+<script src="fa/exploded.js?v=29"></script>
+<script src="fa/alphabeta.js?v=29"></script>
+<script src="fa/margins.js?v=29"></script>
+<script src="fa/entrance.js?v=29"></script>
+<script src="fa/cursor.js?v=29"></script>
+<script src="fa/signal.js?v=29"></script>
+<script src="fa/lamp.js?v=29"></script>
+<script src="fa/toss.js?v=29"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1487,11 +1469,29 @@
   function select(id, opts) {
     var p = projects.find(function (x) { return x.id === id; }); if (!p) return;
     if (current === p) { if (opts && opts.explode && live.xv) live.xv.explode(true); return; }
-    renderFeature(p, opts); markRail(id);
+    renderFeature(p, opts); markRail(id); dockFeature();
   }
+  // On a phone the bench is a list, and the open build's card sits right under its own row, so the next
+  // build is always just below what you are reading. On a wide screen the card goes back beside the list.
+  var rack = feature.parentNode, benchList = window.matchMedia('(max-width: 920px)');
+  function dockFeature() {
+    if (benchList.matches) {
+      var at = rail.querySelector('.item.active');
+      if (at && at.nextElementSibling !== feature) at.parentNode.insertBefore(feature, at.nextSibling);
+    } else if (feature.parentNode !== rack) rack.insertBefore(feature, rail);
+  }
+  if (benchList.addEventListener) benchList.addEventListener('change', dockFeature); else benchList.addListener(dockFeature);
   var railTouched = false;
-  railItems.forEach(function (it) { it.addEventListener('click', function () { railTouched = true; select(it.getAttribute('data-id'), { explode: true }); }); });
-  if (projects.length) { renderFeature(projects[0]); markRail(projects[0].id); }
+  railItems.forEach(function (it) { it.addEventListener('click', function () {
+    railTouched = true;
+    // the card above may close as this one opens; keep the row you tapped where your finger left it
+    var before = it.getBoundingClientRect().top;
+    select(it.getAttribute('data-id'), { explode: true });
+    if (!benchList.matches) return;
+    var shift = it.getBoundingClientRect().top - before;
+    if (Math.abs(shift) > 1) { if (lenis) lenis.scrollTo(window.scrollY + shift, { immediate: true, force: true }); else window.scrollBy(0, shift); }
+  }); });
+  if (projects.length) { renderFeature(projects[0]); markRail(projects[0].id); dockFeature(); }
 
   // ---------- skills constellation ----------
   var works = [
@@ -2100,8 +2100,6 @@
   // ---------- About: the facts hang on a rail and swing when brushed (see fa/tags.js) ----------
   if (window.FA && FA.Tags) FA.Tags.mount(document.getElementById('aboutTags'), { reduce: reduce });
 
-  // ---------- Codeforces, drawn as a logic analyzer (see fa/cf.js); no rating is fetched or shown ----------
-  var cfScope = (window.FA && FA.Codeforces) ? FA.Codeforces.mount(document.getElementById('cfScope'), { reduce: reduce, base: '' }) : null;
 
   // ---------- the signal: one byte leaves the monitor and rides a copper wire down the page (see fa/signal.js) ----------
   document.addEventListener('signal:port', function (e) {
@@ -2111,7 +2109,6 @@
     else if (id === 'work' && !instant && !railTouched && live.xv) live.xv.explode(true);
     // the wires from NFA to its tools carry the signal for a moment
     else if (id === 'skills' && !instant && !pinned) { showConstell({ type: 'w', id: 'nfa' }, true); setTimeout(function () { if (!pinned) showConstell(null); }, 2600); }
-    else if (id === 'cp' && cfScope) cfScope.power();
     else if (id === 'say' && !instant && replOut && !replOut.getAttribute('data-touched')) {
       replOut.innerHTML = '<span class="c-dim">// a byte came down the wire from the monitor at the top</span>\n<span class="c-dim">// tell me who is visiting</span>';
     }

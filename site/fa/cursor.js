@@ -40,7 +40,7 @@
       for (var n = el; n && n.nodeType === 1; n = n.parentElement) {
         if (darkCache.has(n)) return darkCache.get(n);
         var m = getComputedStyle(n).backgroundColor.match(/[\d.]+/g);
-        if (m && (m.length < 4 || +m[3] > 0.5)) {
+        if (m && (m.length < 4 || +m[3] >= 0.5)) {
           var d = (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 < 0.42;
           darkCache.set(n, d); return d;
         }
