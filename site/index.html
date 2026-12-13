@@ -332,8 +332,6 @@
   @media (hover: hover) { .fx-tabs button:hover { color: #fff; } }
   .fx-tabs button[aria-selected="true"] { background: var(--paper-hi); color: var(--ink); }
   .fx-try { background: #110e09; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 1rem 1.05rem 1.1rem; }
-  .fx-try .embed { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid rgba(255,255,255,0.08); }
-  .fx-try iframe { width: 100%; height: 360px; border: 0; border-radius: 8px; background: #000; display: block; margin-top: 0.6rem; }
   .fx-none { background: var(--paper-hi); color: var(--ink-soft); border-radius: 12px; padding: 1.4rem 1.3rem; font-size: 0.92rem; line-height: 1.6; box-shadow: inset 0 0 0 1px rgba(30,27,22,0.12); }
   .fx-none b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; display: block; margin-bottom: 0.3rem; }
 
@@ -640,6 +638,7 @@
   .skip:focus { top: 1rem; }
   @media (prefers-reduced-motion: no-preference) { .skip { transition: top 0.2s var(--out); } }
   .hero .plain { font-size: 1.02rem; line-height: 1.6; color: var(--ink-soft); max-width: 46ch; margin: 0 0 1.4rem; text-wrap: pretty; }
+  .hero .avail { font-size: 0.95rem; line-height: 1.5; color: var(--ink); margin: -0.5rem 0 0; }
   .hero .plain .ink { color: var(--ink); background-size: 100% 1px; background-image: linear-gradient(rgba(162,51,39,0.45), rgba(162,51,39,0.45)); }
   .hero .plain .ink:focus-visible { background-size: 100% 2px; background-image: linear-gradient(var(--oxblood), var(--oxblood)); color: var(--oxblood); } @media (hover: hover) { .hero .plain .ink:hover { background-size: 100% 2px; background-image: linear-gradient(var(--oxblood), var(--oxblood)); color: var(--oxblood); } }
   .btn-meta { font-family: var(--mono); font-size: 0.72rem; font-weight: 500; color: var(--ink-soft); border: 1px solid var(--rule); border-radius: 4px; padding: 0.05rem 0.3rem; }
@@ -652,14 +651,22 @@
   .feature .fnow b { width: 8px; height: 8px; border-radius: 50%; flex: none; transform: translateY(-1px); background: #4fae7c; box-shadow: 0 0 0 3px rgba(79,174,124,0.18); }
   .feature .fnow b.wip { background: var(--dusk-1); box-shadow: 0 0 0 3px rgba(240,193,120,0.2); }
   .feature .fnow strong { color: #f3ead6; font-weight: 600; }
+  /* the first layer of a card: what it does, in plain words, then the ways in */
+  .feature > p.does { font-size: 1.1rem; line-height: 1.5; color: #f3ead6; max-width: 50ch; margin-top: 0.75rem; text-wrap: pretty; }
+  .feature > p.does + .fgo { margin-top: 1rem; }
+  .feature .acts.fgo { margin: 0 0 1.15rem; }
+  .feature .acts .ext { width: 12px; height: 12px; flex: none; opacity: 0.85; }
+  /* how it works sits beside the drawing, inside How it's built */
+  .feature .how { color: #d7ccb6; font-size: 0.95rem; line-height: 1.6; max-width: 62ch; margin: 0.1rem 0 0; text-wrap: pretty; }
+  .rail .item .st.go { color: var(--oxblood); font-weight: 600; }
   footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: baseline; }
   footer a { color: #cbbfa8; }
   @media (max-width: 700px) { footer .wrap { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=30">
-<link rel="stylesheet" href="fa/margins.css?v=30">
-<link rel="stylesheet" href="fa/cursor.css?v=30">
-<link rel="stylesheet" href="fa/alive.css?v=30">
+<link rel="stylesheet" href="fa/exploded.css?v=35">
+<link rel="stylesheet" href="fa/margins.css?v=35">
+<link rel="stylesheet" href="fa/cursor.css?v=35">
+<link rel="stylesheet" href="fa/alive.css?v=35">
 </head>
 <body>
 
@@ -703,6 +710,7 @@
     <p class="role">Self-taught systems developer, first-year CSE at CUET.</p>
     <p class="lede">I build compilers, engines and databases from the first byte up.</p>
     <p class="plain">When something is a black box, I open it and build a smaller, honest version of it: <a class="ink" href="#work" data-build="nfa">a language that runs in your browser</a>, <a class="ink" href="#work" data-build="gambit">a chess engine that plays back</a>, <a class="ink" href="#work" data-build="nfadb">a database that refuses a broken file</a>.</p>
+    <p class="avail">I am open to internships and part-time engineering work.</p>
     <div class="hero-cta">
       <a href="#work" class="btn btn-pri" data-mag>Open the workbench</a>
       <a href="Jahin-Tazwar-Resume.pdf" class="btn btn-sec" data-mag>Résumé <span class="btn-meta">PDF</span></a>
@@ -754,7 +762,7 @@
   <div class="wrap">
     <div class="reveal">
       <h2 class="h-xl">Six builds on one bench</h2>
-      <p class="sub">Pick one, then take it apart. Each drawing is made from the project's own source: the real files, and what each one hands to the next. NFA, Gambit and NFA-DB also have something to try right here.</p>
+      <p class="sub">Pick a build to see what it does, try it where there is a demo, then take it apart. Each drawing is made from the project's own source files, and what each one hands to the next.</p>
     </div>
     <div class="rack reveal d1" data-port="work">
       <div class="feature lit" id="feature" aria-live="off"><!-- filled by JS --></div>
@@ -783,7 +791,7 @@
   <div class="wrap">
     <div class="reveal">
       <h2 class="h-xl">The tools behind each build</h2>
-      <p class="sub">Each wire stands for one thing: this build was made with this tool. Pick a tool instead to see every build that used it. Pick the same one again to let go.</p>
+      <p class="sub">Every build, wired to the tools it was made with. Pick a build or a tool to follow its wires; pick it again to let go.</p>
     </div>
     <p class="skill-note reveal d1" id="skillNote" aria-live="polite">Pick a build to light the tools behind it.</p>
     <div class="constell reveal d1" id="constell" data-port="skills">
@@ -807,7 +815,7 @@
   <div class="wrap about-grid" data-port="about" data-port-x=".about-copy">
     <div class="reveal about-copy">
       <h2 class="h-xl">The habit behind the builds</h2>
-      <p class="sub">I taught myself to program in 2020, out of plain curiosity, and I am now a first-year CSE student at CUET in Chittagong. When something is a black box, I open it and build a small honest version to understand it. I keep picking the project that will teach me the most over the one that would finish fastest.</p>
+      <p class="sub">I taught myself to program in 2020, out of plain curiosity, and I am now a first-year CSE student at CUET in Chittagong. Building a small version of something is still how I learn it.</p>
       <div class="tags" id="aboutTags">
         <div class="tag"><div class="card"><div class="n">2020</div><div class="l">taught myself to program</div></div></div>
         <div class="tag"><div class="card"><div class="n">3</div><div class="l">builds you can run on this page</div></div></div>
@@ -868,7 +876,7 @@
   <div class="wrap">
     <div class="reveal" data-port="say">
       <h2 class="h-xl">Say hello, or go read the source</h2>
-      <p class="sub">Email reaches me fastest. I am open to part-time work and happy to talk through any of these builds. Or type your name below to say hi.</p>
+      <p class="sub">Email reaches me fastest, for an internship, part-time work, or to talk through any of these builds. Or type your name below to say hi.</p>
     </div>
     <div class="cp-row reveal d1" style="margin-top:1.6rem">
       <div class="repl" id="repl">
@@ -907,20 +915,20 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/motion.js?v=30"></script>
-<script src="fa/projects.js?v=30"></script>
-<script src="fa/hard.js?v=30"></script>
-<script src="fa/tags.js?v=30"></script>
-<script src="fa/journey.js?v=30"></script>
-<script src="fa/notebook.js?v=30"></script>
-<script src="fa/exploded.js?v=30"></script>
-<script src="fa/alphabeta.js?v=30"></script>
-<script src="fa/margins.js?v=30"></script>
-<script src="fa/entrance.js?v=30"></script>
-<script src="fa/cursor.js?v=30"></script>
-<script src="fa/signal.js?v=30"></script>
-<script src="fa/lamp.js?v=30"></script>
-<script src="fa/toss.js?v=30"></script>
+<script src="fa/motion.js?v=35"></script>
+<script src="fa/projects.js?v=35"></script>
+<script src="fa/hard.js?v=35"></script>
+<script src="fa/tags.js?v=35"></script>
+<script src="fa/journey.js?v=35"></script>
+<script src="fa/notebook.js?v=35"></script>
+<script src="fa/exploded.js?v=35"></script>
+<script src="fa/alphabeta.js?v=35"></script>
+<script src="fa/margins.js?v=35"></script>
+<script src="fa/entrance.js?v=35"></script>
+<script src="fa/cursor.js?v=35"></script>
+<script src="fa/signal.js?v=35"></script>
+<script src="fa/lamp.js?v=35"></script>
+<script src="fa/toss.js?v=35"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1335,8 +1343,7 @@
   function expNFA() {
     return '<div class="opr"><p class="lead">Type a line of NFA and watch it split into tokens. These are the token rules from <code>lexer.c</code>, re-written in JavaScript for this page.</p>'
       + '<div class="row"><input id="nfaIn" value="let x = len([6, 7]) * 21" aria-label="A line of NFA source" spellcheck="false" autocomplete="off" maxlength="60" /><button type="button" class="mini-btn" id="nfaGo">Tokenize</button></div>'
-      + '<div class="toks" id="nfaToks" style="margin-top:.6rem"></div>'
-      + '<div class="embed" id="nfaEmbedBox"><p class="lead">The real interpreter, compiled to WebAssembly, runs in the playground.</p><button type="button" class="mini-btn" id="nfaEmbed">Load the playground here</button></div></div>';
+      + '<div class="toks" id="nfaToks" style="margin-top:.6rem"></div></div>';
   }
   function wireNFA() {
     var inp = document.getElementById('nfaIn'), go = document.getElementById('nfaGo'), out = document.getElementById('nfaToks');
@@ -1360,11 +1367,6 @@
     }
     go.addEventListener('click', lex); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') lex(); });
     lex();
-    var eb = document.getElementById('nfaEmbed');
-    if (eb) eb.addEventListener('click', function () {
-      var box = document.getElementById('nfaEmbedBox');
-      box.innerHTML = '<p class="lead">The NFA playground, live from nfa-lang.netlify.app.</p><iframe src="https://nfa-lang.netlify.app" title="NFA playground" loading="lazy"></iframe>';
-    });
   }
 
   // NFA-DB: the record format of record.cpp
@@ -1400,9 +1402,20 @@
   var feature = document.getElementById('feature'), rail = document.getElementById('rail');
   var live = { xv: null, ab: null, hard: null }, current = null;
   function hasTry(p) { return p.exp === 'nfa' || p.exp === 'gambit' || p.exp === 'nfadb'; }
+  // the ways in, at the top of the card: the first is the main one; a live link opens in a new tab,
+  // 'try' opens the Try it panel below, 'view' goes to the drawing, and 'code' brings the source links up here
+  var EXT = '<svg class="ext" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h6.5V10M12.5 3.5L4 12"/></svg>';
+  function goHtml(p) {
+    if (!p.go || !p.go.length) return '';
+    return '<div class="acts fgo">' + p.go.map(function (g, i) {
+      var cls = i === 0 ? 'run' : 'code';
+      if (g.code) return actsHtml(p);
+      if (g.live) return '<a class="' + cls + '" href="' + p.live + (g.hash || '') + '" target="_blank" rel="noopener">' + g.label + EXT + NEWTAB + '</a>';
+      return '<button type="button" class="' + cls + '" data-go="' + g.act + '" aria-controls="' + (g.act === 'try' ? 'fxTry' : 'fxView') + '">' + g.label + '</button>';
+    }).join('') + '</div>';
+  }
   function actsHtml(p) {
     var h = '';
-    if (p.live) h += '<a class="run" href="' + p.live + '" target="_blank" rel="noopener">' + (p.liveEmbed ? 'Open the playground' : 'Open the live app') + NEWTAB + '</a>';
     (p.code || []).forEach(function (c) {
       h += '<a class="code" href="' + c.url + '" target="_blank" rel="noopener">' + (p.code.length > 1 ? 'Code: ' + c.label : 'View code')
         + '<span class="sr">, ' + escapeHtml(p.name) + ' on GitHub (opens in a new tab)</span></a>';
@@ -1418,8 +1431,8 @@
     else if (p.exp === 'nfadb') { host.innerHTML = expDB(); wireDB(); }
   }
   var NOW = {
-    nfa: { h: 'Runs live in the browser.', t: 'The real interpreter, compiled to WebAssembly, in the playground.' },
-    gambit: { h: 'Plays back, first version.', t: 'A fixed four-ply search. Not yet: quiescence search, a transposition table or iterative deepening.' },
+    nfa: { h: 'Same C, compiled to WebAssembly.', t: 'The site runs the real interpreter, not a copy of it.' },
+    gambit: { h: 'Fixed four-ply search.', t: 'It always stops at the same depth, so it can miss a capture that lands one move past it.' },
     nfadb: { h: 'In progress.', t: 'The storage layer works and is tested. Putting rows into pages is the step I am on.', wip: true }
   };
   function renderFeature(p, opts) {
@@ -1432,31 +1445,35 @@
     feature.innerHTML =
       '<span class="badge">' + p.badge + '</span>'
       + '<h3 tabindex="-1">' + p.name + '</h3><div class="kind">' + p.kind + '</div>'
-      + '<p>' + p.blurb + '</p>'
+      + '<p class="does">' + (p.does || p.blurb) + '</p>'
       + (NOW[p.id] ? '<p class="fnow"><b' + (NOW[p.id].wip ? ' class="wip"' : '') + ' aria-hidden="true"></b><span><strong>' + NOW[p.id].h + '</strong> ' + NOW[p.id].t + '</span></p>' : '')
+      + goHtml(p)
       + (FA.Hard && NOW[p.id] ? '<div class="hard" id="fxHard"></div>' : '')
-      + '<div class="chips">' + p.chips.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>'
       + (tabs ? '<div class="fx-tabs" role="tablist" aria-label="' + escapeHtml(p.name) + '">'
-        + '<button type="button" role="tab" id="fxTabView" aria-controls="fxView" aria-selected="true">How it&rsquo;s built</button>'
+        + '<button type="button" role="tab" id="fxTabView" aria-controls="fxPanel" aria-selected="true">How it&rsquo;s built</button>'
         + '<button type="button" role="tab" id="fxTabTry" aria-controls="fxTry" aria-selected="false" tabindex="-1">Try it</button></div>' : '')
-      + '<div id="fxView"' + (tabs ? ' role="tabpanel" aria-labelledby="fxTabView"' : '') + '></div>'
+      + '<div id="fxPanel"' + (tabs ? ' role="tabpanel" aria-labelledby="fxTabView"' : '') + '>'
+        + (p.does ? '<p class="how">' + p.blurb + '</p>' : '')
+        + '<div class="chips">' + p.chips.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>'
+        + '<div id="fxView"></div></div>'
       + (tabs ? '<div id="fxTry" class="fx-try" role="tabpanel" aria-labelledby="fxTabTry" hidden></div>' : '')
-      + '<div class="acts">' + actsHtml(p) + '</div>';
+      + ((p.go || []).some(function (g) { return g.code; }) ? '' : '<div class="acts">' + actsHtml(p) + '</div>');
     var view = document.getElementById('fxView');
     if (FA.Hard && NOW[p.id]) live.hard = FA.Hard.mount(document.getElementById('fxHard'), p.id, { reduce: reduce });
     if (p.view && FA.Exploded) {
       live.xv = FA.Exploded.mount(view, p, { reduce: reduce, touch: touch });
       if (opts.explode) setTimeout(function () { if (current === p && live.xv) live.xv.explode(true); }, reduce ? 0 : (opts.delay || 360));
     } else {
-      view.innerHTML = '<div class="fx-none"><b>No drawing for this one yet.</b>I draw these from each project\'s own source, and I have not drawn this one. The live app and its source are linked below.</div>';
+      view.innerHTML = '<div class="fx-none"><b>No drawing for this one yet.</b>I draw these from each project\'s own source, and I have not drawn this one yet. Its source is linked below.</div>';
     }
+    var show = null;
     if (tabs) {
-      var tv = document.getElementById('fxTabView'), tt = document.getElementById('fxTabTry'), pt = document.getElementById('fxTry');
-      var show = function (which, focus) {
+      var tv = document.getElementById('fxTabView'), tt = document.getElementById('fxTabTry'), pt = document.getElementById('fxTry'), panel = document.getElementById('fxPanel');
+      show = function (which, focus) {
         var t = which === 'try';
         tv.setAttribute('aria-selected', String(!t)); tt.setAttribute('aria-selected', String(t));
         tv.tabIndex = t ? -1 : 0; tt.tabIndex = t ? 0 : -1;
-        view.hidden = t; pt.hidden = !t;
+        panel.hidden = t; pt.hidden = !t;
         if (t) buildTry(p, pt);
         if (focus) (t ? tt : tv).focus();
       };
@@ -1466,6 +1483,14 @@
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); show(b === tv ? 'try' : 'view', true); }
       }); });
     }
+    // a way in at the top opens its panel and brings it into view: Try it with the tabs just above it, or the drawing
+    [].forEach.call(feature.querySelectorAll('.fgo [data-go]'), function (b) { b.addEventListener('click', function () {
+      var t = b.getAttribute('data-go') === 'try';
+      if (show) show(t ? 'try' : 'view', true);
+      var to = t ? feature.querySelector('.fx-tabs') : view;
+      var y = to.getBoundingClientRect().top + window.scrollY - 96;
+      if (lenis) lenis.scrollTo(y, { duration: reduce ? 0 : 0.8, force: true }); else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+    }); });
     feature.classList.remove('pv-fade'); void feature.offsetWidth; feature.classList.add('pv-fade');
   }
   var ICONS = {
@@ -1484,7 +1509,7 @@
       + '<button type="button" class="item' + (i < 3 ? ' flag' : '') + '" data-id="' + p.id + '" aria-pressed="false">'
       + '<span class="ic" aria-hidden="true">' + (ICONS[p.id] || '') + '</span>'
       + '<span><span class="nm">' + p.name + '</span><br><span class="ds">' + p.kind + '</span></span>'
-      + '<span class="st" aria-hidden="true">' + p.st + '</span></button>';
+      + (p.tag ? '<span class="st go"><span class="sr">, you can </span>' + p.tag + '</span>' : '') + '</button>';
   }).join('');
   var railItems = [].slice.call(rail.querySelectorAll('.item'));
   function markRail(id) { railItems.forEach(function (it) { var on = it.getAttribute('data-id') === id; it.classList.toggle('active', on); it.setAttribute('aria-pressed', String(on)); }); }

@@ -20,8 +20,12 @@
     /* ------------------------------------------------------------------ NFA */
     { id: 'nfa', name: 'NFA', kind: 'My own programming language', badge: 'C to WebAssembly', st: 'C',
       chips: ['C', 'WASM', 'lexer', 'parser', 'tree-walking evaluator'],
-      blurb: 'A small dynamically typed language I designed and wrote in C. Source goes through a lexer and a recursive-descent parser into a syntax tree, and a recursive evaluator runs that tree. The same C compiles to WebAssembly, so it runs in a browser.',
-      live: 'https://nfa-lang.netlify.app', liveEmbed: true,
+      // does: the outcome, for anyone. blurb: how it works, shown beside the drawing. go: where to try it.
+      does: 'Write a few lines of code in it and run them in your browser, on the NFA site.',
+      blurb: 'A small dynamically typed language, written in C. Source goes through a lexer and a recursive-descent parser into a syntax tree, and a recursive evaluator walks that tree to run it. The same C compiles to WebAssembly, which is how the playground runs it with no server behind it.',
+      tag: 'run it',
+      go: [{ label: 'Visit the NFA site', live: true }, { label: 'Tokenize a line', act: 'try' }],
+      live: 'https://nfa-lang.netlify.app',
       code: [{ label: 'interpreter', url: GH + 'NFA' }, { label: 'playground', url: GH + 'NFA-frontend' }],
       exp: 'nfa',
       view: {
@@ -72,9 +76,12 @@
       } },
 
     /* ------------------------------------------------------------------ Gambit */
-    { id: 'gambit', name: "NFA's Gambit", kind: 'A chess engine that searches', badge: 'C++17', st: 'C++',
+    { id: 'gambit', name: "NFA's Gambit", kind: 'A chess engine you can play', badge: 'C++17', st: 'C++',
       chips: ['C++17', 'raylib', 'minimax', 'alpha-beta', 'piece-square tables'],
-      blurb: 'A chess engine and GUI in C++17, every line hand-written. Full legal move generation with castling, en passant and promotion, then a minimax search with alpha-beta pruning that plays Black four plies deep.',
+      does: 'Play a game against it in your browser. You take White; it looks a few moves ahead before it answers as Black.',
+      blurb: 'Engine and GUI in C++17, every line hand-written. It generates every legal move, castling, en passant and promotion included, then runs a minimax search with alpha-beta pruning four plies deep, scoring each position by material and piece-square tables.',
+      tag: 'play it',
+      go: [{ label: 'Play a game', live: true }, { label: 'See how it searches', act: 'try' }],
       live: 'https://nfa-gambit.netlify.app',
       code: [{ label: 'engine and GUI', url: GH + 'NFA-Gambit' }],
       exp: 'gambit',
@@ -120,9 +127,12 @@
       } },
 
     /* ------------------------------------------------------------------ NFA-DB */
-    { id: 'nfadb', name: 'NFA-DB', kind: 'A database that owns its bytes', badge: 'C++23', st: 'C++',
+    { id: 'nfadb', name: 'NFA-DB', kind: 'A database, built from the bytes up', badge: 'C++23', st: 'C++',
       chips: ['C++23', 'std::expected', 'pager', 'binary format', 'tests'],
-      blurb: 'A learning database in C++23, built from the storage up. So far: a pager that hands out fixed 4096-byte pages, a file header that has to check out before anything opens, and a record format I defined byte by byte, with tests for each. Putting rows into pages is the step I am on now.',
+      does: 'The part of a database that keeps rows on disk, written from scratch. Encode a row here and see every byte it becomes.',
+      blurb: 'Written in C++23 to learn how databases work. So far: a pager that hands out fixed 4096-byte pages, a file header that has to check out before anything opens, and a record format I defined byte by byte, each with its own tests. There is no SQL yet.',
+      tag: 'try it',
+      go: [{ label: 'Encode a row', act: 'try' }],
       code: [{ label: 'source', url: GH + 'nfa-db' }],
       exp: 'nfadb',
       view: {
@@ -169,7 +179,10 @@
     /* ------------------------------------------------------------------ Repo Explainer */
     { id: 'repo', name: 'Repo Explainer', kind: 'Read a codebase faster', badge: 'AI tool', st: 'tool',
       chips: ['Node', 'Express', 'GitHub API', 'Ollama', 'React'],
-      blurb: 'Give it a GitHub URL and it explains the repository: what it does, the stack, the important files, how to run it. Most of the work is plain code that decides what the model gets to read.',
+      does: 'Give it a GitHub link and it explains the repository: what it does, the stack, the files that matter and how to run it.',
+      blurb: 'Most of the work is plain code, not the model. It walks the repository and decides which files the model gets to read, and only then does a small model, ministral 3B through Ollama, write the explanation.',
+      tag: 'use it',
+      go: [{ label: 'Open the live app', live: true }],
       live: 'https://repodecode.netlify.app',
       code: [{ label: 'backend and CLI', url: GH + 'Repo-Decoder-BE' }, { label: 'frontend', url: GH + 'Repo-Decoder-FE' }],
       exp: 'none',
@@ -259,9 +272,12 @@
       } },
 
     /* ------------------------------------------------------------------ CBAM */
-    { id: 'cbam', name: 'CBAM Certify', kind: 'A compliance MVP, with a team', badge: 'Supabase', st: 'web',
+    { id: 'cbam', name: 'CBAM Certify', kind: 'Emissions reports from energy bills', badge: 'Supabase', st: 'web',
       chips: ['Python', 'FastAPI', 'React', 'Supabase', 'Vertex AI Search', 'Gemini'],
-      blurb: 'A minimum viable product around EU CBAM reporting, built with a team. A factory uploads its energy bills, Gemini on Vertex AI reads them, and plain Python turns the numbers into an emissions report per tonne of product. Supabase holds the files, the data and the accounts.',
+      does: 'A factory uploads its energy bills and gets back an emissions report per tonne of product, the figure EU CBAM reporting asks for. A minimum viable product, built with a team.',
+      tag: 'explore it',
+      go: [{ label: 'Explore the architecture', act: 'view' }, { code: true }],
+      blurb: 'Gemini on Vertex AI reads the bills, a cleaner checks what it pulled out, and plain Python does the emissions maths. Supabase holds the files, the data and the accounts.',
       code: [{ label: 'backend', url: GH + 'CBAM-BE' }, { label: 'frontend', url: GH + 'CBAM-FE' }],
       exp: 'none',
       view: {
@@ -312,9 +328,12 @@
       } },
 
     /* ------------------------------------------------------------------ Mandate */
-    { id: 'mandate', name: 'MoneyWise', kind: 'A finance agent on a leash, for a hackathon', badge: 'WeBank', st: 'agent',
+    { id: 'mandate', name: 'MoneyWise', kind: 'An AI money assistant on a leash', badge: 'WeBank', st: 'agent',
       chips: ['TypeScript', 'Express', 'React', 'policy engine', 'hash chain'],
-      blurb: 'MoneyWise, built for the 2026 WeBank FinTechathon: an AI money assistant that can pay bills, save for goals and cancel subscriptions, but only inside rules the customer signs. The AI only proposes. Plain code decides. Only the customer\'s PIN approves.',
+      does: 'It can pay bills, save toward goals and cancel subscriptions, but only inside rules the customer signs. A hackathon prototype for the 2026 WeBank FinTechathon: it runs on a sandbox bank with made-up customers, and no real money moves.',
+      blurb: 'The AI only proposes. Plain code checks every action against the signed rules, and only the customer\'s PIN approves it. Each step goes into an audit log chained by hashes, so a later edit would show.',
+      tag: 'use it',
+      go: [{ label: 'Open the live app', live: true }],
       live: 'https://moneywise-ffhs.onrender.com',
       code: [{ label: 'source', url: GH + 'mandate-finance-agent' }],
       exp: 'none',
