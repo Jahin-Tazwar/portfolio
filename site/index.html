@@ -289,6 +289,10 @@
   .feature > h3:focus { outline: none; }
   .feature .kind { font-family: var(--mono); font-size: 0.8rem; color: var(--dusk-1); }
   .feature > p { color: #d7ccb6; font-size: 0.98rem; max-width: 62ch; margin-top: 0.7rem; }
+  /* what each build shows about the engineering: a quiet list under what it does, set apart from the stack chips below */
+  .feature .focus { list-style: none; margin: -0.35rem 0 0.95rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-size: 0.86rem; font-weight: 500; line-height: 1.35; color: #d9ccb2; max-width: 44rem; }
+  .feature .focus li { display: inline-flex; align-items: baseline; gap: 0.45rem; }
+  .feature .focus li::before { content: ""; width: 0.5rem; height: 2px; border-radius: 1px; background: #c2882e; transform: translateY(-0.28em); flex: none; }
   .feature .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.8rem 0 1rem; }
   .feature .chips span { font-family: var(--mono); font-size: 0.72rem; color: #e8dcc0; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); padding: 0.24rem 0.55rem; border-radius: 6px; }
   .feature .stagebox { margin-top: auto; background: #110e09; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; min-height: 176px; position: relative; overflow: hidden; }
@@ -663,10 +667,10 @@
   footer a { color: #cbbfa8; }
   @media (max-width: 700px) { footer .wrap { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=36">
-<link rel="stylesheet" href="fa/margins.css?v=36">
-<link rel="stylesheet" href="fa/cursor.css?v=36">
-<link rel="stylesheet" href="fa/alive.css?v=36">
+<link rel="stylesheet" href="fa/exploded.css?v=38">
+<link rel="stylesheet" href="fa/margins.css?v=38">
+<link rel="stylesheet" href="fa/cursor.css?v=38">
+<link rel="stylesheet" href="fa/alive.css?v=38">
 </head>
 <body>
 
@@ -707,7 +711,7 @@
   <div class="hero-bg"></div>
   <div class="hero-inner">
     <h1 class="name" id="heroName">Jahin Tazwar</h1>
-    <p class="role">Self-taught systems developer, first-year CSE at CUET.</p>
+    <p class="role">Self-taught systems developer, first-year CSE at CUET</p>
     <p class="lede">I build compilers, engines and databases from the first byte up.</p>
     <p class="plain">When something is a black box, I open it and build a smaller, honest version of it: <a class="ink" href="#work" data-build="nfa">a language that runs in your browser</a>, <a class="ink" href="#work" data-build="gambit">a chess engine that plays back</a>, <a class="ink" href="#work" data-build="nfadb">a database that refuses a broken file</a>.</p>
     <p class="avail">I am open to internships and part-time engineering work.</p>
@@ -915,20 +919,20 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/motion.js?v=36"></script>
-<script src="fa/projects.js?v=36"></script>
-<script src="fa/hard.js?v=36"></script>
-<script src="fa/tags.js?v=36"></script>
-<script src="fa/journey.js?v=36"></script>
-<script src="fa/notebook.js?v=36"></script>
-<script src="fa/exploded.js?v=36"></script>
-<script src="fa/alphabeta.js?v=36"></script>
-<script src="fa/margins.js?v=36"></script>
-<script src="fa/entrance.js?v=36"></script>
-<script src="fa/cursor.js?v=36"></script>
-<script src="fa/signal.js?v=36"></script>
-<script src="fa/lamp.js?v=36"></script>
-<script src="fa/toss.js?v=36"></script>
+<script src="fa/motion.js?v=38"></script>
+<script src="fa/projects.js?v=38"></script>
+<script src="fa/hard.js?v=38"></script>
+<script src="fa/tags.js?v=38"></script>
+<script src="fa/journey.js?v=38"></script>
+<script src="fa/notebook.js?v=38"></script>
+<script src="fa/exploded.js?v=38"></script>
+<script src="fa/alphabeta.js?v=38"></script>
+<script src="fa/margins.js?v=38"></script>
+<script src="fa/entrance.js?v=38"></script>
+<script src="fa/cursor.js?v=38"></script>
+<script src="fa/signal.js?v=38"></script>
+<script src="fa/lamp.js?v=38"></script>
+<script src="fa/toss.js?v=38"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1446,6 +1450,7 @@
       '<span class="badge">' + p.badge + '</span>'
       + '<h3 tabindex="-1">' + p.name + '</h3><div class="kind">' + p.kind + '</div>'
       + '<p class="does">' + (p.does || p.blurb) + '</p>'
+      + (p.focus ? '<ul class="focus" aria-label="What it shows">' + p.focus.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul>' : '')
       + (NOW[p.id] ? '<p class="fnow"><b' + (NOW[p.id].wip ? ' class="wip"' : '') + ' aria-hidden="true"></b><span><strong>' + NOW[p.id].h + '</strong> ' + NOW[p.id].t + '</span></p>' : '')
       + goHtml(p)
       + (FA.Hard && NOW[p.id] ? '<div class="hard" id="fxHard"></div>' : '')
@@ -1743,7 +1748,7 @@
 
   // ---------- curiosity index ----------
   var questions = [
-    { q:'How does a language actually run?', name:'NFA', k:'a programming language, mine', body:'I wrote one in C: a lexer, a recursive-descent parser and a tree-walking evaluator, then compiled the same C to WebAssembly so it runs in a browser.', link:'https://nfa-lang.netlify.app', linkLabel:'Open the playground' },
+    { q:'How does a language actually run?', name:'NFA', k:'a programming language, mine', body:'I wrote one in C: a lexer, a recursive-descent parser and a tree-walking evaluator, then compiled the same C to WebAssembly so it runs in a browser.', link:'https://nfa-lang.netlify.app', linkLabel:'Visit the NFA site' },
     { q:'How does a machine choose a move?', name:"NFA's Gambit", k:'a chess engine, C++17', body:'A full engine: legal move generation with every special rule, a minimax search with alpha-beta pruning that tries captures first, and an evaluation built from material and piece-square tables.', link:'https://github.com/Jahin-Tazwar/NFA-Gambit', linkLabel:'Read the code' },
     { q:'How does a database not lose your bytes?', name:'NFA-DB', k:'storage, from scratch, C++23', body:'A pager that hands out fixed 4096-byte pages, a record format defined byte by byte, and a file header that has to check out before anything is read. Each piece has its own tests.', link:'https://github.com/Jahin-Tazwar/nfa-db', linkLabel:'Read the code' },
     { q:'Can I understand a strange codebase faster?', name:'Repo Explainer', k:'a CLI and a web app', body:'Give it a GitHub URL and it explains the repository. The real work is the plumbing: walking the tree and deciding which files the model gets to read before it ever speaks.', link:'https://github.com/Jahin-Tazwar/Repo-Decoder-BE', linkLabel:'Read the code' }

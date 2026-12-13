@@ -79,6 +79,8 @@
         + '<span class="n" aria-hidden="true">' + pt.n + '</span><span class="nm">' + esc(pt.name) + statusHtml(pt)
         + '<span class="fi">' + esc(pt.file) + '</span></span></button></li>';
     }).join('');
+    // the line beside the button finishes its sentence: take it apart, then pick a part. Once it is apart, it says how to turn it
+    function hintFor(s) { return s === 'exploded' ? (touch ? 'Tap a part' : 'Drag to turn it') : (touch ? 'then tap a part to see what it does' : 'then pick a part to see what it does'); }
     var label = 'How ' + strip(proj.name) + ' is built: a drawing of its ' + parts.length + ' parts';
     var keys = touch
       ? 'Take it apart with the button, then tap a part to read about it. The same parts are listed below the drawing.'
@@ -96,7 +98,7 @@
       + '</defs></svg>'
       + '<div class="xv-tags" aria-hidden="true"></div>'
       + '<div class="xv-hud"><button type="button" class="xv-go" aria-pressed="false">Take it apart</button>'
-      + '<span class="xv-hint">' + (touch ? 'Tap a part' : 'Drag to turn it') + '</span>'
+      + '<span class="xv-hint">' + hintFor('assembled') + '</span>'
       + '<button type="button" class="xv-reset" hidden>Reset view</button></div>'
       + '<div class="xv-title" aria-hidden="true"><span><b>' + esc(proj.name) + '</b></span><span>drawn from the source</span>'
       + (unbuilt ? '<span class="xv-key"><i></i>not built yet</span>' : '') + '</div>'
@@ -109,6 +111,7 @@
     var partEls = [].slice.call(root.querySelectorAll('.xv-part')), shdEls = [].slice.call(root.querySelectorAll('.xv-shd'));
     var portEls = partEls.map(function (el) { return el.querySelector('.xv-port'); });
     var svg = root.querySelector('.xv-wires'), tagsEl = root.querySelector('.xv-tags');
+    var hintEl = root.querySelector('.xv-hint');
     var goBtn = root.querySelector('.xv-go'), resetBtn = root.querySelector('.xv-reset'), info = root.querySelector('.xv-info');
     var listBtns = [].slice.call(root.querySelectorAll('.xv-list button'));
     if (narrow || touch) root.classList.add('xv-nolabels');
@@ -356,6 +359,7 @@
       state = s; root.setAttribute('data-state', s);
       goBtn.setAttribute('aria-pressed', String(s === 'exploded'));
       goBtn.textContent = s === 'exploded' ? 'Put it back together' : 'Take it apart';
+      if (hintEl) hintEl.textContent = hintFor(s);
       if (s === 'assembled') { sel = null; hover = null; paintSel(); }
       if (s === 'exploded' && !reduce) {
         // it gathers itself for a beat before it comes apart
