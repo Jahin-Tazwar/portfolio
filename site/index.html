@@ -642,7 +642,6 @@
   .skip:focus { top: 1rem; }
   @media (prefers-reduced-motion: no-preference) { .skip { transition: top 0.2s var(--out); } }
   .hero .plain { font-size: 1.02rem; line-height: 1.6; color: var(--ink-soft); max-width: 46ch; margin: 0 0 1.4rem; text-wrap: pretty; }
-  .hero .avail { font-size: 0.95rem; line-height: 1.5; color: var(--ink); margin: -0.5rem 0 0; }
   .hero .plain .ink { color: var(--ink); background-size: 100% 1px; background-image: linear-gradient(rgba(162,51,39,0.45), rgba(162,51,39,0.45)); }
   .hero .plain .ink:focus-visible { background-size: 100% 2px; background-image: linear-gradient(var(--oxblood), var(--oxblood)); color: var(--oxblood); } @media (hover: hover) { .hero .plain .ink:hover { background-size: 100% 2px; background-image: linear-gradient(var(--oxblood), var(--oxblood)); color: var(--oxblood); } }
   .btn-meta { font-family: var(--mono); font-size: 0.72rem; font-weight: 500; color: var(--ink-soft); border: 1px solid var(--rule); border-radius: 4px; padding: 0.05rem 0.3rem; }
@@ -666,11 +665,164 @@
   footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: baseline; }
   footer a { color: #cbbfa8; }
   @media (max-width: 700px) { footer .wrap { flex-direction: column; } }
+
+  /* ===== art direction pass (2026-12-19): objects rest on surfaces, wood reads as wood ===== */
+  :root {
+    /* long-grain wood: stretched noise, warm highlights only, laid over the existing wood browns */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='260' viewBox='0 0 720 260' preserveAspectRatio='none'%3E%3Cfilter id='w' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.22' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.8 0 0 0 0 0.6 0.36 0 0 0 -0.19'/%3E%3C/filter%3E%3Crect width='720' height='260' filter='url(%23w)'/%3E%3C/svg%3E");
+    --grain-size: 100% 100%;
+  }
+
+  /* --- the room: the window sits over the desk, the desk is a real top and front edge --- */
+  .window { top: 3%; right: 21%; width: 58%; height: 47%; }
+  .desk {
+    left: 0; right: -48px; bottom: 3%; height: 31%; border-radius: 10px 0 0 5px;
+    background:
+      radial-gradient(46% 70% at 50% 0%, rgba(255,214,150, calc(var(--win-glow, 0.25) * 0.55)), transparent 72%),
+      var(--grain) 0 0 / var(--grain-size),
+      linear-gradient(180deg, #2e2117 0%, #3f2d1c 64%, rgba(255,226,180,0.2) 64.5%, #2a1d12 65.4%, #1d140c 78%, #150e08 100%);
+    box-shadow: 0 26px 44px -18px rgba(30,27,22,0.55), 0 8px 18px rgba(30,27,22,0.18);
+  }
+  .desk::before { content: none; }
+  .monitor { width: 52%; bottom: 26%; }
+  /* keycaps: a bevelled cap with a short contact shadow, each turned a little as it was set down */
+  .obj .pad {
+    rotate: var(--r, 0deg);
+    background: linear-gradient(180deg, #fbf6ea, #efe5cf);
+    border-color: rgba(30,27,22,0.22);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -3px 0 rgba(120,96,60,0.22),
+      calc(var(--ox, 0px) * 0.35) calc(var(--oy, 10px) * 0.25 + 2px) 3px rgba(8,5,2,0.5),
+      calc(var(--ox, 0px) * 0.8) calc(var(--oy, 10px) * 0.6 + 3px) 12px rgba(8,5,2,0.32);
+  }
+  .obj:focus-visible .pad, .obj.near .pad {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -3px 0 rgba(120,96,60,0.22),
+      calc(var(--ox, 0px) * 1.1) calc(var(--oy, 10px) + 8px) 22px rgba(8,5,2,0.38), 0 0 22px rgba(240,193,120,0.45);
+  }
+  @media (hover: hover) { .obj:hover .pad {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -3px 0 rgba(120,96,60,0.22),
+      calc(var(--ox, 0px) * 1.1) calc(var(--oy, 10px) + 8px) 22px rgba(8,5,2,0.38), 0 0 22px rgba(240,193,120,0.45);
+  } }
+
+  /* --- hero type: masthead, byline, statement --- */
+  .hero .role { font-family: var(--body); font-weight: 500; font-size: 1.04rem; line-height: 1.45; color: var(--ink-soft); margin: -0.9rem 0 0; max-width: 46ch; text-wrap: balance; }
+  .hero .lede { font-weight: 700; font-size: clamp(1.45rem, 2.4vw, 2.05rem); line-height: 1.1; letter-spacing: -0.022em; color: var(--ink); max-width: 17ch; margin: 1.35rem 0 1.1rem; }
+  .hero .plain { max-width: 44ch; }
+
+  /* --- section heads: the heading and its intro share one line of sight, instead of stacking into an empty half --- */
+  @media (min-width: 921px) {
+    .shead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 4.5rem); align-items: end; }
+    .shead .h-xl { max-width: 20ch; }
+    .shead .sub { margin: 0; max-width: 46ch; padding-bottom: 0.2rem; }
+  }
+
+  /* --- Work: wood that reads as wood, and a rail that stays beside the long card --- */
+  .feature { background: var(--grain) 0 0 / 100% 260px, linear-gradient(160deg, var(--wood-hi), var(--wood)); }
+  @media (min-width: 921px) and (min-height: 700px) {
+    .rail { position: sticky; top: 6.4rem; }
+  }
+
+
+
+  /* ===== second pass (2026-12-19): into the machine, assembling headings, the coda ===== */
+  /* --- the dive (fa/dive.js adds html.dive on wide screens with motion allowed) --- */
+  .hero-pin { display: contents; }
+  .inside { display: none; }
+  html.dive .hero { display: block; min-height: 0; height: calc(100svh + 150svh); padding-top: 0; overflow: visible; }
+  html.dive .hero-pin { position: sticky; top: 0; height: 100svh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 1rem; padding-top: 5.5rem; overflow: hidden; z-index: 4; box-shadow: 0 34px 60px -20px rgba(30,27,22,0.5); }
+  html.dive .hero-inner { will-change: transform, opacity; }
+  .hero-pin.diving .obj, .hero-pin.diving .monitor { pointer-events: none; }
+  html.dive .inside {
+    display: grid; place-items: center; position: absolute; inset: 0; z-index: 5; opacity: 0; pointer-events: none;
+    background: radial-gradient(70% 60% at 50% 45%, rgba(240,193,120,0.07), transparent 70%), #15120c; color: #d9cfb9;
+  }
+  html.dive .inside.live { pointer-events: auto; }
+  .in-term { max-width: 86vw; font-family: var(--mono); font-size: clamp(1rem, 1.4vw, 1.4rem); line-height: 1.5; }
+  .in-bar { display: flex; gap: 0.45rem; margin-bottom: 1.6rem; }
+  .in-bar i { width: 11px; height: 11px; border-radius: 50%; background: #e0564a; } .in-bar i:nth-child(2) { background: #e0a23a; } .in-bar i:nth-child(3) { background: #58a87f; }
+  .in-cmd, .in-foot { margin: 0; color: #efe6d2; }
+  .in-ps { color: #8fe3b0; margin-right: 0.6ch; }
+  .in-ls { margin: 0.9rem 0 1.1rem; display: grid; }
+  .in-row { display: grid; grid-template-columns: 18ch 1fr; gap: 1.5ch; padding: 0.28rem 0.6rem; margin: 0 -0.6rem; border-radius: 6px; color: inherit; text-decoration: none; transition: background-color 0.15s, color 0.15s; }
+  .in-row .in-d { color: #9fd5ff; font-weight: 500; }
+  .in-row .in-k { color: #a79e8a; }
+  @media (hover: hover) { .in-row:hover { background: rgba(240,193,120,0.08); } .in-row:hover .in-d { color: var(--dusk-1); } .in-row:hover .in-k { color: #efe6d2; } }
+  .in-term [style*="--k"] { clip-path: inset(0 100% 0 0); transition: clip-path 0.36s steps(22, end); }
+  .in-term [style*="--k"].on { clip-path: inset(0 -1ch 0 0); }
+  .in-cur { display: inline-block; width: 0.6em; height: 1.05em; margin-left: 0.4ch; vertical-align: -0.18em; background: var(--brass); animation: inBlink 1.05s steps(1) infinite; }
+  @keyframes inBlink { 50% { opacity: 0; } }
+
+  /* --- headings assemble like the exploded drawings: words slide home along one axis, leaders retract --- */
+  @property --t { syntax: '<number>'; inherits: true; initial-value: 0; }
+  .h-xl .w { display: inline-block; position: relative; transform: translate(calc(var(--t) * var(--d) * 0.883px), calc(var(--t) * var(--d) * -0.469px)); }
+  .h-xl .w::before, .h-xl .w::after { content: ""; position: absolute; left: 0.04em; bottom: 0.36em; pointer-events: none; opacity: min(1, calc(var(--t) * 5)); }
+  .h-xl .w::before { height: 1px; width: calc(var(--t) * var(--d) * 1px); transform-origin: 0 50%; transform: rotate(152deg);
+    background: repeating-linear-gradient(90deg, var(--copper, #b0602a) 0 4px, transparent 4px 7px); }
+  .h-xl .w::after { width: 5px; height: 5px; margin: 0 0 -2.5px -2.5px; border-radius: 50%; border: 1px solid var(--copper, #b0602a);
+    transform: translate(calc(var(--t) * var(--d) * -0.883px), calc(var(--t) * var(--d) * 0.469px)); }
+  .reveal.in .h-xl .w { animation: wSnap 0.95s cubic-bezier(.22, 1.12, .36, 1) calc(0.06s + var(--i) * 72ms) both; }
+  @keyframes wSnap { from { --t: 1; opacity: 0; } 28% { opacity: 1; } to { --t: 0; opacity: 1; } }
+  @media (max-width: 600px) { .h-xl .w { --d: 22 !important; } }
+
+  /* --- the coda: the name, arriving as its bytes --- */
+  .coda { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; margin-top: clamp(4rem, 9vw, 7rem); color: #efe6d2; user-select: none; -webkit-user-select: none; cursor: default; }
+  .cd-row { display: inline-block; white-space: nowrap; font-family: var(--display); font-weight: 800; line-height: 0.84; letter-spacing: -0.035em; }
+  /* the row is sized by measuring it, so its size must never be tweened (the reduced-motion rule makes every property a transition) */
+  .cd-row, .cc { transition: none !important; }
+  .cc { display: inline-block; position: relative; overflow: hidden; vertical-align: top; padding: 0.02em 0 0.08em; }
+  .cc.sp { width: 0.3em; }
+  .cl { display: inline-block; transition: transform 0.75s cubic-bezier(.2,.9,.25,1); }
+  .cb { position: absolute; inset: 0; display: grid; place-items: center; font: 500 0.2em/1 var(--mono); letter-spacing: 0; white-space: nowrap; color: var(--brass); transform: translateY(105%); transition: transform 0.75s cubic-bezier(.2,.9,.25,1); }
+  .coda.raw .cl { transform: translateY(-105%); }
+  .coda.raw .cb { transform: none; }
+  .coda.raw.decoded .cl { transform: none; transition-delay: calc(0.1s + var(--i) * 60ms); }
+  .coda.raw.decoded .cb { transform: translateY(105%); transition-delay: calc(0.1s + var(--i) * 60ms); }
+  .coda.decoded.peek .cl { transform: translateY(-105%); transition-delay: calc(var(--i) * 40ms); }
+  .coda.decoded.peek .cb { transform: none; transition-delay: calc(var(--i) * 40ms); }
+  @media (hover: hover) and (pointer: fine) {
+    .coda.decoded .cc:hover .cl { transform: translateY(-105%); transition-delay: 0s; transition-duration: 0.35s; }
+    .coda.decoded .cc:hover .cb { transform: none; transition-delay: 0s; transition-duration: 0.35s; }
+  }
+
+  /* --- the rail's icons are keycaps: the open build's key stays pressed --- */
+  .rail .item .ic { box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), inset 0 -3px 0 rgba(0,0,0,0.42), 0 2px 0 rgba(30,27,22,0.3), 0 4px 8px rgba(30,27,22,0.16); transition: transform 0.18s var(--out), box-shadow 0.18s var(--out); }
+  .rail .item.active .ic { transform: translateY(2px); box-shadow: inset 0 2px 6px rgba(0,0,0,0.6), inset 0 -1px 0 rgba(0,0,0,0.3); }
+  @media (hover: hover) { .rail .item:hover .ic { transform: translateY(-1px); } .rail .item.active:hover .ic { transform: translateY(2px); } }
+  .rail .item:active .ic { transform: translateY(2px); box-shadow: inset 0 2px 6px rgba(0,0,0,0.6), inset 0 -1px 0 rgba(0,0,0,0.3); }
+
+  /* the Skills readout is a line of the instrument, not an empty card */
+  .skill-note { position: relative; background: none; border: 0; border-radius: 0; padding: 0 0 0 1.15rem; margin-top: 1.6rem; }
+  .skill-note::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--copper, #b0602a); background: var(--bone); }
+  /* touch screens never move the light, so the lit gradient sat as a muddy brown: plain ink, one short crisp shadow */
+  @media (hover: none) {
+    .hero .name { background-image: none; -webkit-text-fill-color: var(--ink); filter: drop-shadow(2px 3px 0 rgba(30,27,22,0.12)); }
+  }
+  @media (max-width: 920px) {
+    /* phones open on the room: the desk comes first, so the name visibly leaves the monitor and lands in the heading */
+    .hero { padding-top: 4.6rem; align-content: start; min-height: 0; }
+    .stage { order: 1; height: clamp(250px, 74vw, 430px); margin: 0; }
+    .hero-inner { order: 2; padding-top: 0.6rem; padding-bottom: 2.6rem; }
+    .window { top: 4%; right: 12%; width: 76%; height: 44%; }
+    .monitor { width: 60%; bottom: 25%; }
+    .monitor .screen { min-height: 0; padding: 0.5rem 0.6rem; border-width: 5px; }
+    .term { font-size: clamp(0.56rem, 2.3vw, 0.72rem); min-height: 4.6em; }
+    .obj .pad { width: clamp(34px, 9.4vw, 48px); height: clamp(34px, 9.4vw, 48px); border-radius: 10px; font-size: 0.72rem; }
+    .obj .pad svg.mark { width: 60%; height: 60%; }
+    .obj .tip { display: none; }
+    .obj .pad { width: clamp(30px, 8.4vw, 46px); height: clamp(30px, 8.4vw, 46px); }
+    #orbit .obj:nth-child(1) { left: 2% !important; top: 57% !important; }
+    #orbit .obj:nth-child(2) { left: 11% !important; top: 58.5% !important; }
+    #orbit .obj:nth-child(4) { left: 80.5% !important; top: 57.5% !important; }
+    #orbit .obj:nth-child(5) { left: 89.5% !important; top: 58.5% !important; }
+    #orbit .obj:nth-child(3) { left: 22% !important; top: 74% !important; }
+    #orbit .obj:nth-child(6) { left: 33% !important; top: 75% !important; }
+    #orbit .obj:nth-child(7) { left: 66% !important; top: 74.5% !important; }
+  }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=42">
-<link rel="stylesheet" href="fa/margins.css?v=42">
-<link rel="stylesheet" href="fa/cursor.css?v=42">
-<link rel="stylesheet" href="fa/alive.css?v=42">
+<link rel="stylesheet" href="fa/exploded.css?v=44">
+<link rel="stylesheet" href="fa/margins.css?v=44">
+<link rel="stylesheet" href="fa/cursor.css?v=44">
+<link rel="stylesheet" href="fa/alive.css?v=44">
 </head>
 <body>
 
@@ -708,13 +860,13 @@
 
 <!-- HERO -->
 <header class="hero" id="top">
+ <div class="hero-pin" id="heroPin">
   <div class="hero-bg"></div>
   <div class="hero-inner">
     <h1 class="name" id="heroName">Jahin Tazwar</h1>
     <p class="role">Self-taught systems developer, first-year CSE at CUET</p>
     <p class="lede">I build compilers, engines and databases from the first byte up.</p>
     <p class="plain">When something is a black box, I open it and build a smaller, honest version of it: <a class="ink" href="#work" data-build="nfa">a language that runs in your browser</a>, <a class="ink" href="#work" data-build="gambit">a chess engine that plays back</a>, <a class="ink" href="#work" data-build="nfadb">a database that refuses a broken file</a>.</p>
-    <p class="avail">I am open to internships and part-time engineering work.</p>
     <div class="hero-cta">
       <a href="#work" class="btn btn-pri" data-mag>Open the workbench</a>
       <a href="Jahin-Tazwar-Resume.pdf" class="btn btn-sec" data-mag>Résumé <span class="btn-meta">PDF</span></a>
@@ -748,24 +900,42 @@
           <span class="stand"></span><span class="stand2"></span>
         </button>
       </div>
-      <div class="layer orbit" data-depth="14" id="orbit">
-        <button type="button" class="obj" data-near data-go="tool:C" style="top:8%; left:10%" aria-label="C, my first language. Show the builds that use it"><span class="pad">C</span><span class="tip" aria-hidden="true">C, my first language</span></button>
-        <button type="button" class="obj" data-near data-go="tool:C++" style="top:30%; left:2%" aria-label="C++, where the engines live. Show the builds that use it"><span class="pad">C++</span><span class="tip" aria-hidden="true">C++, where the engines live</span></button>
-        <button type="button" class="obj" data-near data-go="work:gambit" style="top:60%; left:8%" aria-label="Gambit, the chess engine. Open it in Work"><span class="pad" style="color:var(--oxblood);font-size:1.2rem" aria-hidden="true">&#9822;</span><span class="tip" aria-hidden="true">Gambit, the chess engine</span></button>
-        <button type="button" class="obj" data-near data-go="work:nfa" style="top:12%; left:70%" aria-label="NFA, my language. Open it in Work"><span class="pad"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4C7 4 7.5 10 5 12c2.5 2 2 8 4.5 8"/><path d="M14.5 4c2.5 0 2 6 4.5 8-2.5 2-2 8-4.5 8"/><path d="M11 9.5l3 2.5-3 2.5z" fill="currentColor" stroke="none"/></svg></span><span class="tip" aria-hidden="true">NFA, my language</span></button>
-        <button type="button" class="obj" data-near data-go="work:nfadb" style="top:46%; left:84%" aria-label="NFA-DB, bytes on disk. Open it in Work"><span class="pad"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.6 3.1 3 7 3s7-1.4 7-3V6"/><path d="M5 12c0 1.6 3.1 3 7 3s7-1.4 7-3"/></svg></span><span class="tip" aria-hidden="true">NFA-DB, bytes on disk</span></button>
-        <a class="obj" data-near href="https://github.com/Jahin-Tazwar" target="_blank" rel="noopener" style="top:74%; left:72%" aria-label="Git, every day. My GitHub profile, opens in a new tab"><span class="pad" style="font-size:0.72rem">git</span><span class="tip" aria-hidden="true">Git, every day</span></a>
-        <button type="button" class="obj" data-near data-go="life:madrid" style="top:86%; left:40%" aria-label="Real Madrid. Go to Off the clock"><span class="pad" aria-hidden="true"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l4.2 3-1.6 4.9H9.4L7.8 10.6z"/><path d="M12 3v4.6M16.2 10.6l4.4-1.4M14.6 15.5l2.7 3.8M9.4 15.5l-2.7 3.8M7.8 10.6L3.4 9.2"/></svg></span><span class="tip" aria-hidden="true">Real Madrid, off the clock</span></button>
+      <div class="layer orbit" data-depth="3" id="orbit">
+        <button type="button" class="obj" data-near data-go="tool:C" style="top:64%; left:5%; --r:-6deg" aria-label="C, my first language. Show the builds that use it"><span class="pad">C</span><span class="tip" aria-hidden="true">C, my first language</span></button>
+        <button type="button" class="obj" data-near data-go="tool:C++" style="top:65%; left:14%; --r:4deg" aria-label="C++, where the engines live. Show the builds that use it"><span class="pad">C++</span><span class="tip" aria-hidden="true">C++, where the engines live</span></button>
+        <button type="button" class="obj" data-near data-go="work:gambit" style="top:73%; left:26%; --r:-8deg" aria-label="Gambit, the chess engine. Open it in Work"><span class="pad" style="color:var(--oxblood);font-size:1.2rem" aria-hidden="true">&#9822;</span><span class="tip" aria-hidden="true">Gambit, the chess engine</span></button>
+        <button type="button" class="obj" data-near data-go="work:nfa" style="top:64.5%; left:79%; --r:3deg" aria-label="NFA, my language. Open it in Work"><span class="pad"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4C7 4 7.5 10 5 12c2.5 2 2 8 4.5 8"/><path d="M14.5 4c2.5 0 2 6 4.5 8-2.5 2-2 8-4.5 8"/><path d="M11 9.5l3 2.5-3 2.5z" fill="currentColor" stroke="none"/></svg></span><span class="tip" aria-hidden="true">NFA, my language</span></button>
+        <button type="button" class="obj" data-near data-go="work:nfadb" style="top:65.5%; left:88%; --r:-5deg" aria-label="NFA-DB, bytes on disk. Open it in Work"><span class="pad"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.6 3.1 3 7 3s7-1.4 7-3V6"/><path d="M5 12c0 1.6 3.1 3 7 3s7-1.4 7-3"/></svg></span><span class="tip" aria-hidden="true">NFA-DB, bytes on disk</span></button>
+        <a class="obj" data-near href="https://github.com/Jahin-Tazwar" target="_blank" rel="noopener" style="top:74%; left:37%; --r:6deg" aria-label="Git, every day. My GitHub profile, opens in a new tab"><span class="pad" style="font-size:0.72rem">git</span><span class="tip" aria-hidden="true">Git, every day</span></a>
+        <button type="button" class="obj" data-near data-go="life:madrid" style="top:73.5%; left:63%; --r:0deg" aria-label="Real Madrid. Go to Off the clock"><span class="pad" aria-hidden="true"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l4.2 3-1.6 4.9H9.4L7.8 10.6z"/><path d="M12 3v4.6M16.2 10.6l4.4-1.4M14.6 15.5l2.7 3.8M9.4 15.5l-2.7 3.8M7.8 10.6L3.4 9.2"/></svg></span><span class="tip" aria-hidden="true">Real Madrid, off the clock</span></button>
       </div>
     </div>
   </div>
+  <!-- the camera goes into the monitor: inside the screen, the bench is a folder (desktop, motion allowed) -->
+  <div class="inside" id="inside" aria-hidden="true">
+    <div class="in-term">
+      <span class="in-bar"><i></i><i></i><i></i></span>
+      <p class="in-cmd" style="--k:-1"><span class="in-ps">$</span> ls ~/bench</p>
+      <div class="in-ls">
+        <a class="in-row" href="#work" data-build="nfa" tabindex="-1" style="--k:0"><span class="in-d">nfa/</span><span class="in-k">My own programming language</span></a>
+        <a class="in-row" href="#work" data-build="gambit" tabindex="-1" style="--k:1"><span class="in-d">gambit/</span><span class="in-k">A chess engine you can play</span></a>
+        <a class="in-row" href="#work" data-build="nfadb" tabindex="-1" style="--k:2"><span class="in-d">nfa-db/</span><span class="in-k">A database, built from the bytes up</span></a>
+        <a class="in-row" href="#work" data-build="drawer" tabindex="-1" style="--k:3"><span class="in-d">drawer-cloud/</span><span class="in-k">A photo cloud on an old phone</span></a>
+        <a class="in-row" href="#work" data-build="repo" tabindex="-1" style="--k:4"><span class="in-d">repo-explainer/</span><span class="in-k">Read a codebase faster</span></a>
+        <a class="in-row" href="#work" data-build="cbam" tabindex="-1" style="--k:5"><span class="in-d">cbam-certify/</span><span class="in-k">Emissions reports from energy bills</span></a>
+        <a class="in-row" href="#work" data-build="mandate" tabindex="-1" style="--k:6"><span class="in-d">moneywise/</span><span class="in-k">An AI money assistant on a leash</span></a>
+      </div>
+      <p class="in-foot" style="--k:7"><span class="in-ps">$</span> cd bench<span class="in-cur"></span></p>
+    </div>
+  </div>
+ </div>
 </header>
 
 <!-- WORK -->
 <section class="block" id="work">
   <div class="wrap">
-    <div class="reveal">
-      <h2 class="h-xl">Six builds on one bench</h2>
+    <div class="reveal shead">
+      <h2 class="h-xl">Seven builds on one bench</h2>
       <p class="sub">Pick a build to see what it does, try it where there is a demo, then take it apart. Each drawing is made from the project's own source files, and what each one hands to the next.</p>
     </div>
     <div class="rack reveal d1" data-port="work">
@@ -778,7 +948,7 @@
 <!-- CURIOSITY (was repos) -->
 <section class="block" id="build">
   <div class="wrap">
-    <div class="reveal">
+    <div class="reveal shead">
       <h2 class="h-xl">I chase a question until it runs</h2>
       <p class="sub">Every build on my GitHub started as something I could not see inside. Pick a question to meet the build that answered it.</p>
     </div>
@@ -793,7 +963,7 @@
 <!-- SKILLS -->
 <section class="block" id="skills">
   <div class="wrap">
-    <div class="reveal">
+    <div class="reveal shead">
       <h2 class="h-xl">The tools behind each build</h2>
       <p class="sub">Every build, wired to the tools it was made with. Pick a build or a tool to follow its wires; pick it again to let go.</p>
     </div>
@@ -867,7 +1037,7 @@
 <!-- LIFE -->
 <section class="block" id="life">
   <div class="wrap">
-    <div class="reveal">
+    <div class="reveal shead">
       <h2 class="h-xl">The person holding the pen</h2>
       <p class="sub">Real, and they show up in how I think.</p>
     </div>
@@ -878,9 +1048,9 @@
 <!-- SAY -->
 <section class="block" id="say">
   <div class="wrap">
-    <div class="reveal" data-port="say">
+    <div class="reveal shead" data-port="say">
       <h2 class="h-xl">Say hello, or go read the source</h2>
-      <p class="sub">Email reaches me fastest, for an internship, part-time work, or to talk through any of these builds. Or type your name below to say hi.</p>
+      <p class="sub">Email reaches me fastest, to talk through any of these builds. Or type your name below to say hi.</p>
     </div>
     <div class="cp-row reveal d1" style="margin-top:1.6rem">
       <div class="repl" id="repl">
@@ -897,6 +1067,7 @@
         <span style="display:inline-flex;gap:0.7rem"><span class="k" style="color:#8a8068">based</span> Chittagong, Bangladesh</span>
       </div>
     </div>
+    <div class="coda" id="coda" data-name="Jahin Tazwar" aria-hidden="true"></div>
 
   </div>
 </section>
@@ -919,20 +1090,22 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/motion.js?v=42"></script>
-<script src="fa/projects.js?v=42"></script>
-<script src="fa/hard.js?v=42"></script>
-<script src="fa/tags.js?v=42"></script>
-<script src="fa/journey.js?v=42"></script>
-<script src="fa/notebook.js?v=42"></script>
-<script src="fa/exploded.js?v=42"></script>
-<script src="fa/alphabeta.js?v=42"></script>
-<script src="fa/margins.js?v=42"></script>
-<script src="fa/entrance.js?v=42"></script>
-<script src="fa/cursor.js?v=42"></script>
-<script src="fa/signal.js?v=42"></script>
-<script src="fa/lamp.js?v=42"></script>
-<script src="fa/toss.js?v=42"></script>
+<script src="fa/motion.js?v=44"></script>
+<script src="fa/dive.js?v=44"></script>
+<script src="fa/flourish.js?v=44"></script>
+<script src="fa/projects.js?v=44"></script>
+<script src="fa/hard.js?v=44"></script>
+<script src="fa/tags.js?v=44"></script>
+<script src="fa/journey.js?v=44"></script>
+<script src="fa/notebook.js?v=44"></script>
+<script src="fa/exploded.js?v=44"></script>
+<script src="fa/alphabeta.js?v=44"></script>
+<script src="fa/margins.js?v=44"></script>
+<script src="fa/entrance.js?v=44"></script>
+<script src="fa/cursor.js?v=44"></script>
+<script src="fa/signal.js?v=44"></script>
+<script src="fa/lamp.js?v=44"></script>
+<script src="fa/toss.js?v=44"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1525,6 +1698,10 @@
     var p = projects.find(function (x) { return x.id === id; }); if (!p) return;
     if (current === p) { if (opts && opts.explode && live.xv) live.xv.explode(true); return; }
     renderFeature(p, opts); markRail(id); dockFeature();
+    if (!reduce) [].slice.call(feature.children, 0, 9).forEach(function (k, i) {
+      k.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 420, delay: Math.min(i, 6) * 38, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'backwards' });
+    });
   }
   // On a phone the bench is a list, and the open build's card sits right under its own row, so the next
   // build is always just below what you are reading. On a wide screen the card goes back beside the list.
@@ -2175,7 +2352,7 @@
   });
   var signal = null;
   if (window.FA && FA.Signal) signal = FA.Signal.mount({
-    reduce: reduce, start: document.getElementById('monitor'), end: document.getElementById('repl'), hero: document.getElementById('top'),
+    reduce: reduce, start: document.getElementById('monitor'), end: document.getElementById('repl'), hero: document.getElementById('top'), floor: document.getElementById('stage'), out: !!(window.FA && FA.Dive && FA.Dive.on),
     delay: intro.on ? 2600 : 500
   });
 

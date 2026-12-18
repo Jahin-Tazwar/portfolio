@@ -68,6 +68,11 @@
       var gx = cl >= 120 ? Math.round(cl - 77) : Math.max(7, Math.round(cl / 2));
       var m = rectDoc(start), hero = rectDoc(opts.hero || start.parentNode);
       var sx = m.l + m.w / 2, sy = m.b - 4, hy = hero.b - 30;
+      // when the room sits above the words (phones), the wire turns into the margin under the desk, not through the text
+      var fl = opts.floor ? rectDoc(opts.floor) : null;
+      if (fl && fl.b < hy - 120) hy = fl.b + 14;
+      // the camera dive pins the hero over the wire: the wire then leaves from under the screen's bottom edge
+      if (opts.out) { sx = hero.l + hero.w / 2; sy = hero.b - 2; hy = hero.b + 40; }
       var er = rectDoc(end), ey = er.t + Math.min(30, er.h / 2), ex = er.l - 2;
       pts = [[sx, sy], [sx, hy], [gx, hy], [gx, ey], [ex, ey]];
       var d = pathD(pts, 18);
