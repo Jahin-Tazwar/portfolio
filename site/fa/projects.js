@@ -189,7 +189,7 @@
       does: 'A private photo cloud for two people, running on a 2019 itel phone: about 4,500 photos and videos, end-to-end encrypted, so the server never sees a photo or a key. It ran 168 hours with no gap over three minutes, through two power cuts on battery.',
       blurb: 'Ente\'s open-source photo server (museum), Postgres and an S3 gateway (versitygw) run natively in Termux, with no root and no Docker. It is reachable only over Tailscale, with no ports forwarded. Each night the database and config are encrypted with age and sent to a second phone and to Google Drive. Spreading the photo files over several phones is designed, not built.',
       tag: 'explore it',
-      go: [{ label: 'Visit the Drawer Cloud site', live: true }, { label: 'Explore the architecture', act: 'view' }, { code: true }],
+      go: [{ label: 'Visit the Drawer Cloud site', live: true }, { label: 'Explore the architecture', act: 'view' }],
       live: 'https://jahin-tazwar.github.io/drawercloud/',
       code: [{ label: 'scripts and build log', url: GH + 'drawercloud' }],
       exp: 'none',
