@@ -1,0 +1,91 @@
+/* Field Alive: the camera steps back (see fa/stepback.js). After Work, each section keeps the bench's
+   materials and type but is seen from further away, with a composition of its own. */
+
+/* ---------- Curiosity: an editorial column of questions that unfolds ---------- */
+@media (min-width: 921px) { .curio { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr); gap: clamp(2rem, 4vw, 3.6rem); } }
+.q { padding: 1.15rem 0.2rem 1.2rem; }
+.q .qt { font-weight: 800; font-size: clamp(1.25rem, 2.5vw, 2.05rem); line-height: 1.06; letter-spacing: -0.012em; text-wrap: balance; }
+.sb-unfold .qlist { perspective: 900px; perspective-origin: 30% 0; }
+.sb-unfold .q { transform-origin: 50% 0; rotate: x calc((1 - var(--u, 1)) * -84deg); opacity: calc(var(--u, 1) * 1.25 - 0.25); }
+/* the rule under each question is the fold line, so it is drawn as the sheet opens */
+.sb-unfold .q { border-bottom-color: color-mix(in srgb, var(--rule) calc(var(--u, 1) * 100%), transparent); }
+@media (max-width: 920px) { .q .qt { font-size: clamp(1.2rem, 5.4vw, 1.5rem); } }
+
+/* ---------- Skills: the loom draws itself; one signal crosses it ---------- */
+.constell svg.loom path { transition: none; }
+.sb-pulse { fill: var(--oxblood); }
+@keyframes sbTick {
+  0% { box-shadow: 0 0 0 0 rgba(162,51,39,0); border-color: var(--rule); }
+  30% { box-shadow: 0 0 0 4px rgba(162,51,39,0.16); border-color: var(--oxblood); }
+  100% { box-shadow: 0 0 0 0 rgba(162,51,39,0); border-color: var(--rule); }
+}
+@keyframes sbTickDot { 0% { transform: none; } 30% { transform: scale(1.9); background: var(--oxblood); } 100% { transform: none; } }
+.wk.sb-tick, .tl.sb-tick { animation: sbTick 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.tl.sb-tick .d { animation: sbTickDot 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+/* ---------- About: the room dims around the lamp ---------- */
+#about::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(110% 80% at 68% 50%, rgba(36,28,20,0) 30%, rgba(36,28,20,0.16) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent);
+  opacity: var(--dusk, 0); mix-blend-mode: multiply;
+}
+
+/* ---------- Journey: a year column, and years that turn over as the ink reaches them ---------- */
+.sb-years .jstep .yr { overflow: hidden; }
+.sb-years .jstep .yr-in { display: inline-block; transform: translateY(105%); opacity: 0.2; transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.4s ease-out; }
+.sb-years .jstep.in .yr-in { transform: none; opacity: 1; }
+@media (min-width: 1081px) {
+  .journey { grid-template-columns: 200px 54px minmax(0, 1fr); }
+  .journey .jpath { grid-column: 2; }
+  .journey .jsteps { grid-column: 3; gap: 3.6rem; }
+  .journey.jv2::before { left: calc(200px + 27px); }
+  .sb-years .jstep .yr { position: absolute; right: calc(100% + 54px + 1.4rem); top: -0.35rem; width: 200px; text-align: right;
+    font-family: var(--display); font-weight: 800; font-size: clamp(1.25rem, 1.9vw, 1.75rem); line-height: 1.02; letter-spacing: -0.01em; color: var(--ink-faint); text-wrap: balance; padding-bottom: 0.1em; }
+  .sb-years .jstep.in .yr { color: var(--ink); transition: color 0.5s ease-out; }
+  /* the copper wire's branch to the first entry crosses the year column; the years sit over it, on paper */
+  .sb-years .jstep { z-index: 3; }
+  .sb-years .jstep .yr-in { background: var(--bone); box-shadow: 0 0 0 0.3em var(--bone); }
+  .jstep h3 { font-size: 1.4rem; }
+}
+/* forks ride out along their branches (journey.js sets --f as each branch draws) */
+.journey.jv2 .jfork { translate: calc((1 - var(--f, 1)) * -26px) calc((1 - var(--f, 1)) * -14px); opacity: calc(0.15 + var(--f, 1) * 0.85); }
+/* when every branch is back on the spine, the merge point answers once */
+.jdot::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--oxblood); opacity: 0; pointer-events: none; }
+.journey.merged .jstep:nth-child(3) .jdot::after { animation: sbMerge 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes sbMerge { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(3); } }
+
+/* ---------- Say hello: the camera pulls back out of the monitor ---------- */
+.sb-frame {
+  --sbt: 72px; --sbs: max(22px, 4vw); --sbb: clamp(78px, 13vh, 130px); --sbz: 12px;
+  position: fixed; z-index: 58; pointer-events: none; visibility: hidden;
+  top: calc(var(--sbp, 0) * var(--sbt)); left: calc(var(--sbp, 0) * var(--sbs)); right: calc(var(--sbp, 0) * var(--sbs)); bottom: calc(var(--sbp, 0) * var(--sbb));
+  border-radius: calc(var(--sbp, 0) * 14px);
+  box-shadow: 0 0 0 calc(var(--sbp, 0) * var(--sbz)) #0d0b07, 0 0 0 calc(var(--sbp, 0) * var(--sbz) + 2px) var(--wood-hi), 0 0 0 100vmax var(--bone);
+}
+.sb-frame.on { visibility: visible; }
+/* the glass: a faint warm edge, like the monitor's own glow at the top of the page */
+.sb-glass { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 0 60px rgba(240,193,120,0.07); opacity: var(--sbp, 0); }
+.sb-stand, .sb-base { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); }
+.sb-stand { width: 16%; max-width: 180px; height: calc(var(--sbp, 0) * (var(--sbb) - var(--sbz) - 26px)); margin-top: var(--sbz); background: var(--wood-hi); }
+.sb-base { width: 30%; max-width: 340px; height: 9px; border-radius: 4px; background: var(--wood); margin-top: calc(var(--sbz) + var(--sbp, 0) * (var(--sbb) - var(--sbz) - 26px)); opacity: var(--sbp, 0); }
+.sb-room { height: var(--sbb, clamp(78px, 13vh, 130px)); background: var(--bone); }
+:root { --sbb: clamp(78px, 13vh, 130px); }
+@media (max-width: 720px) {
+  .sb-frame { --sbt: 64px; --sbs: 10px; --sbb: 64px; --sbz: 7px; }
+  :root { --sbb: 64px; }
+}
+/* reduced motion: the frame does not close in; it is simply there at the end, faded in */
+.sb-frame.still { top: var(--sbt); left: var(--sbs); right: var(--sbs); bottom: var(--sbb); border-radius: 14px; opacity: var(--sbp, 0);
+  box-shadow: 0 0 0 var(--sbz) #0d0b07, 0 0 0 calc(var(--sbz) + 2px) var(--wood-hi), 0 0 0 100vmax var(--bone); }
+.sb-frame.still .sb-stand { height: calc(var(--sbb) - var(--sbz) - 26px); }
+.sb-frame.still .sb-base { margin-top: calc(var(--sbb) - 26px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-unfold .q { rotate: none; opacity: 1; }
+  .sb-years .jstep .yr-in { transform: none; opacity: 1; transition: none; }
+  .journey.jv2 .jfork { translate: none; opacity: 1; }
+  .journey.merged .jstep:nth-child(3) .jdot::after { animation: none; }
+  .wk.sb-tick, .tl.sb-tick, .tl.sb-tick .d { animation: none; }
+}

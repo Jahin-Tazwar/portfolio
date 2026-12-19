@@ -819,11 +819,12 @@
     #orbit .obj:nth-child(7) { left: 66% !important; top: 74.5% !important; }
   }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=45">
-<link rel="stylesheet" href="fa/margins.css?v=45">
-<link rel="stylesheet" href="fa/cursor.css?v=45">
-<link rel="stylesheet" href="fa/alive.css?v=45">
-<link rel="stylesheet" href="fa/bench.css?v=45">
+<link rel="stylesheet" href="fa/exploded.css?v=46">
+<link rel="stylesheet" href="fa/margins.css?v=46">
+<link rel="stylesheet" href="fa/cursor.css?v=46">
+<link rel="stylesheet" href="fa/alive.css?v=46">
+<link rel="stylesheet" href="fa/bench.css?v=46">
+<link rel="stylesheet" href="fa/stepback.css?v=46">
 </head>
 <body>
 
@@ -1089,23 +1090,24 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/motion.js?v=45"></script>
-<script src="fa/dive.js?v=45"></script>
-<script src="fa/flourish.js?v=45"></script>
-<script src="fa/bench.js?v=45"></script>
-<script src="fa/projects.js?v=45"></script>
-<script src="fa/hard.js?v=45"></script>
-<script src="fa/tags.js?v=45"></script>
-<script src="fa/journey.js?v=45"></script>
-<script src="fa/notebook.js?v=45"></script>
-<script src="fa/exploded.js?v=45"></script>
-<script src="fa/alphabeta.js?v=45"></script>
-<script src="fa/margins.js?v=45"></script>
-<script src="fa/entrance.js?v=45"></script>
-<script src="fa/cursor.js?v=45"></script>
-<script src="fa/signal.js?v=45"></script>
-<script src="fa/lamp.js?v=45"></script>
-<script src="fa/toss.js?v=45"></script>
+<script src="fa/motion.js?v=46"></script>
+<script src="fa/dive.js?v=46"></script>
+<script src="fa/flourish.js?v=46"></script>
+<script src="fa/bench.js?v=46"></script>
+<script src="fa/projects.js?v=46"></script>
+<script src="fa/hard.js?v=46"></script>
+<script src="fa/tags.js?v=46"></script>
+<script src="fa/journey.js?v=46"></script>
+<script src="fa/notebook.js?v=46"></script>
+<script src="fa/exploded.js?v=46"></script>
+<script src="fa/alphabeta.js?v=46"></script>
+<script src="fa/margins.js?v=46"></script>
+<script src="fa/entrance.js?v=46"></script>
+<script src="fa/cursor.js?v=46"></script>
+<script src="fa/signal.js?v=46"></script>
+<script src="fa/lamp.js?v=46"></script>
+<script src="fa/toss.js?v=46"></script>
+<script src="fa/stepback.js?v=46"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1752,6 +1754,7 @@
     { id:'drawer', name:'Drawer Cloud', tools:['Linux','Bash','Postgres','Git'] }
   ];
   // a line of real context, only where there is one to tell
+  window.FA = window.FA || {}; FA.SkillsWorks = works; // fa/stepback.js sends its one signal along these
   var TOOLCTX = {
     'Linux': 'Parts of NFA were written on an AWS EC2 server, the rest in WSL. Drawer Cloud runs in Termux, a Linux userland on Android.',
     'Bash': 'The scripts that boot, watch and back up the Drawer Cloud phone.'
@@ -2359,7 +2362,10 @@
     var id = e.detail.id, instant = e.detail.instant;
     if (id === 'about' && lamp) lamp.on();
     // the wires from NFA to its tools carry the signal for a moment
-    else if (id === 'skills' && !instant && !pinned) { showConstell({ type: 'w', id: 'nfa' }, true); setTimeout(function () { if (!pinned) showConstell(null); }, 2600); }
+    // every build sends one pulse to each of its tools (fa/stepback.js); where that cannot run, NFA's wires carry it
+    else if (id === 'skills' && !instant && !pinned) {
+      if (!(window.FA && FA.Stepback && FA.Stepback.skillsWave && FA.Stepback.skillsWave())) { showConstell({ type: 'w', id: 'nfa' }, true); setTimeout(function () { if (!pinned) showConstell(null); }, 2600); }
+    }
     else if (id === 'say' && !instant && replOut && !replOut.getAttribute('data-touched')) {
       replOut.innerHTML = '<span class="c-dim">// a byte came down the wire from the monitor at the top</span>\n<span class="c-dim">// tell me who is visiting</span>';
     }

@@ -70,9 +70,12 @@
         if (Math.abs(f - s.f) < 0.002) return;
         s.f = f;
         s.p.style.strokeDashoffset = (s.L * (1 - f)).toFixed(1);
-        // a build "commits" when its branch reaches it
-        if (s.fork && s.end === 'in') s.fork.classList.toggle('on', f >= 1);
+        // a build "commits" when its branch reaches it, and rides out along the branch as it draws
+        if (s.fork && s.end === 'in') { s.fork.classList.toggle('on', f >= 1); s.fork.style.setProperty('--f', f.toFixed(3)); }
       });
+      // every branch back on the spine: the merge point answers (stepback.css)
+      var outs = strokes.filter(function (s) { return s.end === 'out'; });
+      if (outs.length) root.classList.toggle('merged', outs.every(function (s) { return s.f >= 1; }));
     }
     function queue() { if (!raf) raf = requestAnimationFrame(draw); }
     window.addEventListener('scroll', queue, { passive: true });
