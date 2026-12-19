@@ -1,0 +1,170 @@
+/* Field Alive: Off the clock, the pop-up notebook (fa/life.js). The book is real 3D: leaves turn about the
+   spine (a top binding on phones), and the scenes on the right-hand pages stand up out of the paper by --up,
+   which life.js sets on each page from where the leaves are. */
+#life.lf-on { padding: 0; }
+.lf { position: relative; }
+.lf-m-book, .lf-m-pad { width: 100vw; margin-left: calc(50% - 50vw); }
+.lf-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+  background:
+    radial-gradient(70% 60% at 50% 62%, rgba(255, 240, 205, 0.7), transparent 70%),
+    linear-gradient(180deg, var(--bone), #e8dcc2 58%, #dccdae); }
+.lf-hud { position: absolute; left: 0; right: 0; top: clamp(4.8rem, 10vh, 6.4rem); z-index: 3; pointer-events: none; }
+.lf-hud .shead { margin: 0; }
+.lf-hud a, .lf-hud button { pointer-events: auto; }
+.lf-stage { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start;
+  perspective: 1800px; perspective-origin: 50% 20%; }
+.lf-m-pad .lf-stage { perspective: 1300px; }
+.lf-book { position: relative; transform-style: preserve-3d; transform-origin: 50% 60%; }
+.lf-board { position: absolute; top: -8px; bottom: -8px; border-radius: 4px 10px 10px 4px; background: #6b2a21;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25), 0 34px 50px -22px rgba(40, 26, 14, 0.55); transform: translateZ(-3px); }
+.lf-board.lf-left { display: none; }
+.lf-m-book .lf-board.lf-right { left: var(--pw); width: calc(var(--pw) + 8px); }
+.lf-m-pad .lf-board.lf-right { left: -6px; right: -6px; top: -10px; border-radius: 10px; }
+.lf-block { position: absolute; top: 2px; bottom: -3px; background: repeating-linear-gradient(90deg, #efe6d0 0 1px, #d9ccad 1px 2px);
+  transform: translateZ(-1.5px); border-radius: 0 3px 3px 0; }
+.lf-m-book .lf-block { left: var(--pw); width: calc(var(--pw) + 3px); }
+.lf-m-pad .lf-block { left: 0; right: -2px; background: repeating-linear-gradient(180deg, #efe6d0 0 1px, #d9ccad 1px 2px); }
+
+/* the leaves */
+.lf-leaf { position: absolute; top: 0; height: 100%; width: var(--pw); transform-style: preserve-3d; }
+.lf-m-book .lf-leaf { left: var(--pw); transform-origin: 0 50%; }
+.lf-m-pad .lf-leaf { left: 0; transform-origin: 50% 0; }
+.lf-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform-style: preserve-3d;
+  background-color: var(--paper-hi);
+  background-image: linear-gradient(90deg, transparent calc(2.4rem - 1px), rgba(162, 51, 39, 0.22) calc(2.4rem - 1px), rgba(162, 51, 39, 0.22) 2.4rem, transparent 2.4rem),
+                    repeating-linear-gradient(180deg, transparent 0 1.6rem, rgba(84, 110, 140, 0.13) 1.6rem calc(1.6rem + 1px));
+  border-radius: 2px 6px 6px 2px; box-shadow: inset 10px 0 18px -14px rgba(60, 40, 20, 0.45);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.8rem; padding: 1.4rem 1.4rem 1.2rem 2.9rem; }
+.lf-m-book .lf-back { transform: rotateY(180deg); border-radius: 6px 2px 2px 6px; box-shadow: inset -10px 0 18px -14px rgba(60, 40, 20, 0.45); }
+.lf-m-pad .lf-back { transform: rotateX(180deg); }
+.lf-m-pad .lf-face { justify-content: flex-start; padding: 1.1rem 1rem 1rem 2.4rem; border-radius: 4px; box-shadow: inset 0 10px 16px -14px rgba(60, 40, 20, 0.45); }
+.lf-m-book .lf-front:not(.lf-cover) { background-image: repeating-linear-gradient(180deg, transparent 0 1.6rem, rgba(84, 110, 140, 0.1) 1.6rem calc(1.6rem + 1px)); padding-left: 1.4rem; }
+/* a page darkens a little as it lifts */
+.lf-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, rgba(40, 26, 14, 0.4), transparent 70%); opacity: calc(var(--bend, 0) * 0.55); }
+.lf-m-pad .lf-face::after { background: linear-gradient(180deg, rgba(40, 26, 14, 0.4), transparent 70%); }
+
+/* the cover */
+.lf-face.lf-cover { background: #7a2f25; background-image: radial-gradient(120% 90% at 30% 20%, rgba(255, 220, 180, 0.16), transparent 60%),
+  repeating-linear-gradient(35deg, rgba(0, 0, 0, 0.04) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3), inset 0 0 40px rgba(0, 0, 0, 0.25); }
+.lf-cover-art { position: absolute; inset: 0; display: grid; place-items: center; }
+.lf-band { position: absolute; top: -8px; bottom: -8px; right: 14%; width: 12px; background: #1d1713; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3); border-radius: 2px; }
+.lf-m-pad .lf-band { top: auto; bottom: 12%; left: -6px; right: -6px; width: auto; height: 12px; }
+.lf-label { margin: 0; padding: 0.7rem 1.3rem; background: var(--paper-hi); color: var(--ink); border-radius: 3px; transform: rotate(-3deg);
+  font-family: var(--display); font-weight: 700; font-size: clamp(1.1rem, 2vw, 1.5rem); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18); }
+
+/* the written pages */
+.lf-text { width: 100%; max-width: 30ch; color: var(--ink); }
+.lf-text h3 { margin: 0 0 0.7rem; font-family: var(--display); font-weight: 700; font-size: clamp(1.5rem, 2.6vw, 2.25rem); line-height: 1.05; letter-spacing: -0.015em; }
+.lf-text p, .lf-list li { margin: 0; font-size: clamp(0.98rem, 1.3vw, 1.12rem); line-height: 1.6; color: var(--ink-soft); text-wrap: pretty; }
+.lf-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.55rem; }
+.lf-list b { color: var(--ink); }
+.lf-note { margin-top: 0.9rem !important; min-height: 1.4em; font-family: var(--mono); font-size: 0.8rem !important; line-height: 1.5 !important; color: var(--oxblood) !important; }
+.lf-m-pad .lf-text { max-width: none; }
+.lf-m-pad .lf-text h3 { font-size: 1.35rem; margin-bottom: 0.35rem; }
+.lf-m-pad .lf-text p, .lf-m-pad .lf-list li { font-size: 0.88rem; line-height: 1.5; }
+.lf-m-pad .lf-list { gap: 0.3rem; }
+.lf-m-pad .lf-note { margin-top: 0.4rem !important; font-size: 0.72rem !important; }
+
+/* the scenes */
+.lf-scene { position: relative; width: min(100%, calc(var(--ph, 600px) * 0.7)); aspect-ratio: 1; transform-style: preserve-3d; flex: none; color: var(--ink); }
+.lf-m-pad .lf-scene { width: min(100%, calc(var(--ph, 600px) * 0.44)); margin-top: auto; }
+.lf-flat { position: absolute; overflow: visible; }
+.lf-pop { position: absolute; transform-origin: 50% 100%; transform-style: preserve-3d;
+  transform: rotateX(calc(var(--v, clamp(0, (var(--up, 0) - var(--d, 0)) / (1 - var(--d, 0)), 1)) * var(--a, -70deg))); }
+.lf-pop > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lf-toy { margin: 0; flex: none; background: none; border: 0; padding: 0.3rem 0.2rem; cursor: pointer;
+  font-family: var(--mono); font-size: 0.8rem; color: var(--oxblood); text-decoration: underline; text-decoration-style: dashed; text-underline-offset: 4px; }
+.lf-toy:focus-visible, .lf-again:focus-visible, .lf-frame:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 3px; }
+.lf-hint { cursor: default; text-decoration: none; color: var(--ink-faint, #8a8070); }
+.lf-again { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--oxblood); text-decoration: underline; text-decoration-style: dashed; text-underline-offset: 4px; }
+.lf-scene .pen, .lf-scene .pen2 { fill: none; stroke: rgba(30, 27, 22, 0.55); stroke-width: 1.1; stroke-linejoin: round; }
+.lf-scene .lbl { font-family: var(--mono); font-size: 9px; fill: rgba(30, 27, 22, 0.6); text-anchor: middle; stroke: none; }
+
+/* football */
+.lf-scene .plan path { fill: none; stroke: none; }
+.lf-scene .inked path { fill: none; stroke-linecap: round; }
+.lf-scene .inked .pass { stroke: var(--oxblood); stroke-width: 2; }
+.lf-scene .inked .run { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 3 4; }
+.lf-scene .pl { fill: var(--ink); }
+.lf-scene .ball { fill: #fff; stroke: var(--ink); stroke-width: 1.2; }
+.lf-scene .x { stroke: rgba(30, 27, 22, 0.4); }
+.goal .post { fill: none; stroke: #f8f2e3; stroke-width: 2.6; filter: drop-shadow(0 0 0.6px rgba(0, 0, 0, 0.8)); }
+.goal .net { fill: none; stroke: rgba(30, 27, 22, 0.35); stroke-width: 0.7; }
+[data-s="madrid"].scored .goal .net { stroke: var(--oxblood); }
+.flag i { position: absolute; left: 50%; bottom: 0; width: 1.5px; height: 100%; background: var(--ink); }
+.flag i::after { content: ""; position: absolute; left: 1.5px; top: 0; width: 7px; height: 5px; background: var(--oxblood); }
+.shirt svg path { fill: #fbf8f0; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+.shirt svg text { font-family: var(--display); font-weight: 800; font-size: 15px; fill: var(--brass); text-anchor: middle; }
+
+/* recon */
+.lf-scene .site { fill: rgba(162, 51, 39, 0.07); }
+.lf-scene .me { fill: var(--ink); stroke: none; }
+.lf-scene .dart { fill: none; stroke: var(--brass); stroke-width: 1.8; stroke-linecap: round; }
+.lf-scene .ring { fill: rgba(194, 136, 46, 0.06); stroke: var(--brass); stroke-width: 1.4; }
+.lf-scene .mk { fill: var(--oxblood); opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.4); transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.lf-scene .mk.on { opacity: 1; transform: scale(1); }
+.lf-scene .call { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 2 4; opacity: 0; transition: opacity 0.4s ease; }
+[data-s="val"].called .call { opacity: 0.7; }
+.crate { background: #b98c55; border: 1.2px solid var(--ink); background-image: linear-gradient(45deg, transparent 47%, rgba(30, 27, 22, 0.5) 48% 52%, transparent 53%); }
+.wall { background: #8c8577; border: 1.2px solid var(--ink); background-image: repeating-linear-gradient(90deg, transparent 0 9px, rgba(30, 27, 22, 0.25) 9px 10px); }
+
+/* films */
+.strip { transform-style: flat; }
+.lf-roll { position: absolute; inset: 0; }
+.lf-reel { position: absolute; inset: 0; display: flex; gap: 2%; padding: 6% 2%; background: #1e1b16; border-radius: 3px;
+  background-image: radial-gradient(circle, #f3ecda 1.6px, transparent 2px), radial-gradient(circle, #f3ecda 1.6px, transparent 2px);
+  background-size: 11px 9px, 11px 9px; background-position: 0 2px, 0 calc(100% - 2px); background-repeat: repeat-x; }
+.lf-frame { position: relative; flex: 1; min-width: 0; background: #2c2620; border: 1.5px solid transparent; border-radius: 2px; padding: 0; cursor: pointer; color: #efe4cc; }
+.lf-frame svg { position: absolute; inset: 8% 6%; width: 88%; height: 84%; }
+.lf-frame[aria-pressed="true"] { border-color: var(--brass); background: #3a3127; }
+.lf-fn { position: absolute; left: 3px; top: 1px; font-family: var(--mono); font-size: 8px; color: rgba(239, 228, 204, 0.55); }
+.lf-reel.solved .lf-frame { cursor: default; color: #ffd08a; }
+.lf-reel.solved { gap: 0; }
+.spool svg { fill: #2c2620; stroke: #f3ecda; stroke-width: 1.4; }
+.spool { transform-style: flat; }
+
+/* the home lab */
+.lf-scene .tail { fill: none; stroke: var(--copper); stroke-width: 1.6; stroke-dasharray: 4 4; }
+.lf-scene .stream { fill: none; stroke: var(--brass); stroke-width: 2.2; stroke-linecap: round; }
+.lf-scene .pkt rect { fill: var(--oxblood); }
+.lf-scene .pkt text { font-family: var(--mono); font-size: 8px; fill: #f8f2e3; text-anchor: middle; }
+.house svg .wallp { fill: var(--paper-hi); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+.house svg .mon { fill: #2c2620; }
+.house svg .scrn { fill: #3d362d; transition: fill 0.3s ease; }
+.house svg .old rect { fill: #d8cdb4; stroke: var(--ink); stroke-width: 1; }
+.house svg .zz { font-family: var(--mono); font-size: 9px; fill: rgba(30, 27, 22, 0.6); transition: opacity 0.3s ease; }
+[data-s="lab"].awake .house .scrn { fill: #cfe6f2; }
+[data-s="lab"].awake .house .zz { opacity: 0; }
+.phone { transform-style: preserve-3d; }
+.phone .ly { position: absolute; inset: 0; border-radius: 5px; transform: translateZ(calc(var(--ex, 0) * var(--i) * 15px)); }
+.phone .back { --i: 0; background: #2c2620; }
+.phone .batt { --i: 1; inset: 18% 14% 30% 14%; background: #6a7f58; border-radius: 2px; }
+.phone .board { --i: 2; inset: 6% 8%; background: #2f5b48; border-radius: 2px; background-image: radial-gradient(circle, var(--brass) 1px, transparent 1.4px); background-size: 6px 6px; }
+.phone .scr { --i: 3; inset: 4% 6%; background: #3d362d; border-radius: 3px; }
+.phone .glass { --i: 4; background: rgba(220, 236, 245, 0.18); border: 1.5px solid #1e1b16; }
+[data-s="lab"].awake .phone .scr { background: #cfe6f2; }
+.phone .ly span { position: absolute; left: calc(100% + 6px); top: 40%; font-family: var(--mono); font-size: 8px; color: var(--ink); white-space: nowrap; opacity: 0; transition: opacity 0.3s ease; }
+[data-s="lab"].open .phone .ly span { opacity: 0.8; }
+
+/* what rides over the turning page */
+.lf-fly { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; pointer-events: none; }
+.lf-fly i { display: none; position: absolute; transform: translate(-50%, -50%); }
+.lf-fly.c-ball:not(.late) .ball, .lf-fly.c-ball.late .dart, .lf-fly.c-ring:not(.late) .ring, .lf-fly.c-ring.late .spool,
+.lf-fly.c-frame:not(.late) .frame, .lf-fly.c-frame.late .scr { display: block; }
+.lf-fly .ball { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ink); box-shadow: 0 8px 14px -6px rgba(30, 20, 10, 0.5); }
+.lf-fly .dart { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 18px solid var(--brass); filter: drop-shadow(0 6px 6px rgba(30, 20, 10, 0.4)); }
+.lf-fly .ring { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--brass); background: rgba(194, 136, 46, 0.08); }
+.lf-fly .spool { width: 44px; height: 44px; border-radius: 50%; background: #2c2620; border: 2px solid #f3ecda; box-shadow: 0 8px 14px -6px rgba(30, 20, 10, 0.5); }
+.lf-fly .frame { width: 34px; height: 54px; background: #2c2620; border: 2px solid #1e1b16; border-radius: 2px; box-shadow: 0 8px 14px -6px rgba(30, 20, 10, 0.5); }
+.lf-fly .scr { width: 30px; height: 50px; background: #cfe6f2; border: 2px solid #1e1b16; border-radius: 4px; box-shadow: 0 8px 14px -6px rgba(30, 20, 10, 0.5); }
+
+/* reduced motion, or a screen too short for the book: every spread open at once, scenes standing */
+.lf-m-flat { display: grid; gap: clamp(1.2rem, 3vw, 2rem); margin-top: 2rem; }
+.lf-spread { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.4rem); align-items: center;
+  background: var(--paper-hi); border-radius: 6px; padding: clamp(1rem, 3vw, 2rem); box-shadow: 0 1px 0 rgba(30, 27, 22, 0.08), 0 14px 30px -24px rgba(30, 20, 10, 0.5); }
+.lf-sc { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; perspective: 900px; }
+.lf-m-flat .lf-scene { --up: 1; width: min(100%, 340px); transform: rotateX(24deg); }
+@media (max-width: 700px) { .lf-spread { grid-template-columns: 1fr; } }
+
+.lf-m-book .lf-inside { box-shadow: inset -10px 0 18px -14px rgba(60, 40, 20, 0.45), 0 34px 50px -24px rgba(40, 26, 14, 0.5); }

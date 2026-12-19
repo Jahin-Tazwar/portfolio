@@ -828,13 +828,15 @@
     #orbit .obj:nth-child(7) { left: 66% !important; top: 74.5% !important; }
   }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=54">
-<link rel="stylesheet" href="fa/margins.css?v=54">
-<link rel="stylesheet" href="fa/cursor.css?v=54">
-<link rel="stylesheet" href="fa/alive.css?v=54">
-<link rel="stylesheet" href="fa/bench.css?v=54">
-<link rel="stylesheet" href="fa/stepback.css?v=54">
-<link rel="stylesheet" href="fa/reel.css?v=54">
+<link rel="stylesheet" href="fa/exploded.css?v=55">
+<link rel="stylesheet" href="fa/life.css?v=55">
+<link rel="stylesheet" href="fa/cursor.css?v=55">
+<link rel="stylesheet" href="fa/alive.css?v=55">
+<link rel="stylesheet" href="fa/bench.css?v=55">
+<link rel="stylesheet" href="fa/stepback.css?v=55">
+<link rel="stylesheet" href="fa/reel.css?v=55">
+<link rel="stylesheet" href="fa/travel.css?v=55">
+<link rel="stylesheet" href="fa/about.css?v=55">
 </head>
 <body>
 
@@ -1051,7 +1053,7 @@
       <h2 class="h-xl">The person holding the pen</h2>
       <p class="sub">Real, and they show up in how I think.</p>
     </div>
-    <div class="reveal d1" id="margins" data-port="life"></div>
+    <div id="lifeBook" data-port="life"></div>
   </div>
 </section>
 
@@ -1100,28 +1102,30 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/motion.js?v=54"></script>
-<script src="fa/dive.js?v=54"></script>
-<script src="fa/flourish.js?v=54"></script>
-<script src="fa/stage.js?v=54"></script>
-<script src="fa/bench.js?v=54"></script>
-<script src="fa/projects.js?v=54"></script>
-<script src="fa/hard.js?v=54"></script>
-<script src="fa/tags.js?v=54"></script>
-<script src="fa/journey.js?v=54"></script>
-<script src="fa/notebook.js?v=54"></script>
-<script src="fa/reel.js?v=54"></script>
-<script src="fa/exploded.js?v=54"></script>
-<script src="fa/alsorun.js?v=54"></script>
-<script src="fa/alphabeta.js?v=54"></script>
-<script src="fa/margins.js?v=54"></script>
-<script src="fa/entrance.js?v=54"></script>
-<script src="fa/cursor.js?v=54"></script>
-<script src="fa/signal.js?v=54"></script>
-<script src="fa/lamp.js?v=54"></script>
-<script src="fa/toss.js?v=54"></script>
-<script src="fa/stepback.js?v=54"></script>
-<script src="fa/scenes.js?v=54"></script>
+<script src="fa/motion.js?v=55"></script>
+<script src="fa/dive.js?v=55"></script>
+<script src="fa/flourish.js?v=55"></script>
+<script src="fa/stage.js?v=55"></script>
+<script src="fa/bench.js?v=55"></script>
+<script src="fa/projects.js?v=55"></script>
+<script src="fa/hard.js?v=55"></script>
+<script src="fa/tags.js?v=55"></script>
+<script src="fa/journey.js?v=55"></script>
+<script src="fa/travel.js?v=55"></script>
+<script src="fa/notebook.js?v=55"></script>
+<script src="fa/reel.js?v=55"></script>
+<script src="fa/exploded.js?v=55"></script>
+<script src="fa/alsorun.js?v=55"></script>
+<script src="fa/alphabeta.js?v=55"></script>
+<script src="fa/life.js?v=55"></script>
+<script src="fa/entrance.js?v=55"></script>
+<script src="fa/cursor.js?v=55"></script>
+<script src="fa/signal.js?v=55"></script>
+<script src="fa/lamp.js?v=55"></script>
+<script src="fa/about.js?v=55"></script>
+<script src="fa/toss.js?v=55"></script>
+<script src="fa/stepback.js?v=55"></script>
+<script src="fa/scenes.js?v=55"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2471,9 +2475,10 @@
   }
   function onScroll() { drawJourney(); }
   // the line itself is a branch graph now (see fa/journey.js); drawJourney still marks which entries are in
-  if (window.FA && FA.Journey) FA.Journey.mount(document.querySelector('.journey'), { reduce: reduce });
-  window.addEventListener('scroll', drawJourney, { passive: true });
-  drawJourney();
+  // where there is room and motion, the log is travelled instead (fa/travel.js); the flat log stays otherwise
+  var travel = (window.FA && FA.Travel) ? FA.Travel.mount(document.getElementById('journey'), { reduce: reduce, go: function (y) { if (lenis) lenis.scrollTo(y); else window.scrollTo({ top: y, behavior: 'smooth' }); } }) : null;
+  if (!travel && window.FA && FA.Journey) FA.Journey.mount(document.querySelector('.journey'), { reduce: reduce });
+  if (!travel) { window.addEventListener('scroll', drawJourney, { passive: true }); drawJourney(); }
 
   // ---------- things a build taught me: an engineering notebook (see fa/notebook.js) ----------
   if (window.FA && FA.Notebook) FA.Notebook.mount(document.getElementById('notes'), { reduce: reduce });
@@ -2486,7 +2491,8 @@
   });
 
   // ---------- off the clock: the notebook margin ----------
-  var margins = (window.FA && FA.Margins && document.getElementById('margins')) ? FA.Margins.mount(document.getElementById('margins'), { reduce: reduce }) : null;
+  // Off the clock: a pop-up notebook whose leaves turn with the scroll (fa/life.js)
+  var life = (window.FA && FA.Life) ? FA.Life.mount(document.getElementById('life'), { reduce: reduce, go: function (y) { if (lenis) lenis.scrollTo(y); else window.scrollTo({ top: y, behavior: 'smooth' }); } }) : null;
 
   // ---------- contact repl ----------
   var replIn = document.getElementById('replIn'), replOut = document.getElementById('replOut');
@@ -2785,9 +2791,7 @@
 
   // ---------- the desk lamp: a jointed arm, a real cone of light, and notes on the wall (see fa/lamp.js) ----------
   var lamp = null, lampWrap = document.getElementById('lampWrap');
-  if (window.FA && FA.Lamp && lampWrap) lamp = FA.Lamp.mount({
-    wrap: lampWrap, room: document.getElementById('about'), reduce: reduce, touch: touch,
-    notes: [
+  var lampNotes = [
       { x: 18, y: 5, t: 'a database is a file with trust issues.' },
       { x: 56, y: 4, t: 'works on my machine. I built the machine.' },
       { x: 87, y: 14, t: 'a lexer is just reading slowly, on purpose.' },
@@ -2798,11 +2802,14 @@
       { x: 86, y: 61, t: 'every black box has a seam somewhere.' },
       { x: 86, y: 78, t: 'alpha-beta is mostly knowing what not to read.' },
       { x: 68, y: 93, t: 'psst... type <b>nfa</b>. on a phone, in the shell at the bottom.' }
-    ]
-  });
+    ];
+  // after hours: the room goes dark, the lamp reads the desk, the shadows add up to the person (fa/about.js)
+  var afterHours = (window.FA && FA.About) ? FA.About.mount(document.getElementById('about'), { reduce: reduce, touch: touch, notes: lampNotes }) : null;
+  if (afterHours) lamp = afterHours;
+  else if (window.FA && FA.Lamp && lampWrap) lamp = FA.Lamp.mount({ wrap: lampWrap, room: document.getElementById('about'), reduce: reduce, touch: touch, notes: lampNotes });
 
   // the light reads the wall as the room scrolls by: down the wall as the page goes down (fa/lamp.js sweep)
-  if (lamp && lamp.sweep && window.FA && FA.Reel && !reduce) FA.Reel.add(lampWrap, { start: [0, 0.8], end: [1, 0.3], update: lamp.sweep });
+  if (!afterHours && lamp && lamp.sweep && window.FA && FA.Reel && !reduce) FA.Reel.add(lampWrap, { start: [0, 0.8], end: [1, 0.3], update: lamp.sweep });
 
   // ---------- About: the facts hang on a rail and swing when brushed (see fa/tags.js) ----------
   if (window.FA && FA.Tags) FA.Tags.mount(document.getElementById('aboutTags'), { reduce: reduce });
@@ -2923,8 +2930,7 @@
         goTo('skills');
         setTimeout(function () { pinTool(what); var t = toolsEl.querySelector('[data-t="' + what + '"]'); if (t) t.focus({ preventScroll: true }); }, ARRIVE);
       } else if (kind === 'life') {
-        goTo('life');
-        setTimeout(function () { if (margins) { margins.pitch.focus({ preventScroll: true }); margins.playMadrid(); } }, ARRIVE);
+        if (life && life.showMadrid) life.showMadrid(); else goTo('life');
       }
     });
   });

@@ -1,0 +1,139 @@
+/* Field Alive: About, after hours (fa/about.js). A room at night: the wall, the desk, the lamp, what the light
+   falls on and the shadows it throws. Everything that moves is driven from about.js through a few custom
+   properties on the pinned stage: --dk (how dark the room is), --bx/--by (the bulb), --ba/--cw (the cone),
+   --sh and --mo (the shadows and how far they have gathered into the figure). */
+#about.ab-on { padding: 0; overflow: visible; }
+#about.ab-on::before, #about.ab-on::after { display: none; }
+
+.ab { position: relative; width: 100vw; margin-left: calc(50% - 50vw); }
+.ab-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate;
+  --dk: 0; --bx: 70%; --by: 30%; --ba: 180deg; --cw: 48deg; --sh: 0; --mo: 0; --desk: 72%; }
+.ab.still .ab-pin { position: relative; height: clamp(560px, 100svh, 820px); }
+
+/* the wall and the desk */
+.ab-wall { position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(120% 90% at 30% 20%, var(--paper-hi), transparent 70%),
+    linear-gradient(180deg, var(--bone), var(--paper) 60%, #e6dac0); }
+.ab-wall::after { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--desk) - 14px); height: 14px;
+  background: linear-gradient(180deg, transparent, rgba(30, 22, 14, 0.12)); }
+.ab-band { position: absolute; left: 0; right: 0; top: var(--desk); bottom: 0; z-index: 3;
+  background: linear-gradient(180deg, var(--wood-hi), var(--wood) 30%, #1b140e); box-shadow: inset 0 1px 0 rgba(255, 220, 170, 0.16); }
+.ab-band::before { content: ""; position: absolute; inset: 0; opacity: 0.35;
+  background: repeating-linear-gradient(90deg, transparent 0 140px, rgba(0, 0, 0, 0.18) 140px 141px, transparent 141px 310px); }
+
+/* the shadows on the wall */
+.ab-shade { position: absolute; left: 0; top: 0; z-index: 2; overflow: visible; opacity: var(--sh); transition: opacity 0.5s var(--out, ease); }
+.ab-shade .sd { fill: rgba(34, 24, 15, 0.42); }
+.ab.fig .ab-shade .sd { fill: rgba(30, 21, 13, 0.62); transition: fill 0.6s ease; }
+
+/* the desk drawing */
+.ab-desk { position: absolute; z-index: 4; overflow: visible; }
+.ab-desk .ob { opacity: calc(0.82 + var(--lit, 0) * 0.18); }
+.ab-desk .sh { fill: var(--paper-hi); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.ab-desk .ob[data-i="0"] .sh { fill: #3b5a4a; }
+.ab-desk .ob[data-i="1"] .sh { fill: #8a3a2c; }
+.ab-desk .ob[data-i="2"] .sh { fill: #f8f2e3; }
+.ab-desk .ob[data-i="3"] .sh { fill: #fbf7ec; }
+.ab-desk .ob[data-i="4"] .sh { fill: #2c2620; }
+.ab-desk .dt { fill: none; stroke: rgba(30, 27, 22, 0.45); stroke-width: 1.2; }
+.ab-desk .ob[data-i="0"] .dt, .ab-desk .ob[data-i="1"] .dt, .ab-desk .ob[data-i="4"] .dt { stroke: rgba(248, 242, 227, 0.35); }
+.ab-desk .ring { fill: none; stroke: #c9bfa6; stroke-width: 2; stroke-linecap: round; }
+.ab-desk .lan { fill: none; stroke: var(--oxblood); stroke-width: 3; }
+.ab-desk .ph { fill: #cfc3a6; stroke: var(--ink); stroke-width: 1; }
+.ab-desk text { font-family: var(--mono); font-size: 12px; fill: var(--paper-hi); text-anchor: middle; font-weight: 500; }
+.ab-desk text.sm { font-size: 9px; }
+.ab-desk .ob[data-i="2"] text, .ab-desk .ob[data-i="3"] text { fill: var(--ink); }
+.ab-desk .ob[data-i="4"] text { fill: var(--brass); }
+.ab-desk .l-base, .ab-desk .l-neck, .ab-desk .l-head path { fill: #2a221a; stroke: #120d09; stroke-width: 1.2; }
+.ab-desk .l-a1, .ab-desk .l-a2 { stroke: #2a221a; stroke-width: 6; stroke-linecap: round; }
+.ab-desk .l-j, .ab-desk .l-j0 { fill: var(--brass); stroke: #120d09; stroke-width: 1; }
+.ab-desk .l-head .l-rim { fill: none; stroke: var(--brass); stroke-width: 2; }
+.ab-desk .l-bulb { fill: #6a5b45; }
+.ab.on .ab-desk .l-bulb { fill: #fff3d0; }
+.ab-desk .l-cap { fill: var(--brass); }
+
+/* the dark, and the light cut through it */
+.ab-dark { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: #120d08; opacity: calc(var(--dk) * 0.8); }
+.ab.on .ab-dark {
+  -webkit-mask-image: conic-gradient(from calc(var(--ba) - 8deg) at var(--bx) var(--by), #000 0deg, transparent 9deg, transparent calc(var(--cw) + 7deg), #000 calc(var(--cw) + 16deg));
+          mask-image: conic-gradient(from calc(var(--ba) - 8deg) at var(--bx) var(--by), #000 0deg, transparent 9deg, transparent calc(var(--cw) + 7deg), #000 calc(var(--cw) + 16deg)); }
+.ab-glow { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at var(--bx) var(--by), rgba(255, 226, 168, 0.5), rgba(255, 210, 140, 0.16) 30%, transparent 62%);
+  -webkit-mask-image: conic-gradient(from calc(var(--ba) - 8deg) at var(--bx) var(--by), transparent 0deg, #000 9deg, #000 calc(var(--cw) + 7deg), transparent calc(var(--cw) + 16deg));
+          mask-image: conic-gradient(from calc(var(--ba) - 8deg) at var(--bx) var(--by), transparent 0deg, #000 9deg, #000 calc(var(--cw) + 7deg), transparent calc(var(--cw) + 16deg));
+  mix-blend-mode: soft-light; transition: opacity 0.4s ease; }
+.ab.on .ab-glow { opacity: calc(0.4 + var(--dk) * 0.6); }
+.ab-pin::after { content: ""; position: absolute; z-index: 6; left: var(--bx); top: var(--by); width: 70px; height: 70px; margin: -35px 0 0 -35px;
+  border-radius: 50%; background: radial-gradient(circle, rgba(255, 240, 200, 0.85), rgba(255, 220, 150, 0.25) 35%, transparent 70%);
+  opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+.ab.on .ab-pin::after { opacity: 1; }
+.ab.warm .ab-glow, .ab.warm .ab-pin::after { animation: abWarm 0.7s linear; }
+@keyframes abWarm { 0% { opacity: 0; } 12% { opacity: 0.9; } 20% { opacity: 0.15; } 34% { opacity: 1; } 44% { opacity: 0.5; } 100% { opacity: 1; } }
+
+/* the notes on the wall: a faint trace everywhere, the words only where the light is */
+.ab-trace, .ab-lit { position: absolute; left: 0; right: 0; top: 0; height: var(--desk); pointer-events: none; }
+.ab-trace { z-index: 1; }
+.ab-lit { z-index: 7;
+  -webkit-mask-image: conic-gradient(from calc(var(--ba) - 4deg) at var(--bx) var(--by), transparent 0deg, #000 6deg, #000 calc(var(--cw) - 2deg), transparent calc(var(--cw) + 4deg));
+          mask-image: conic-gradient(from calc(var(--ba) - 4deg) at var(--bx) var(--by), transparent 0deg, #000 6deg, #000 calc(var(--cw) - 2deg), transparent calc(var(--cw) + 4deg));
+  opacity: 0; transition: opacity 0.4s ease; }
+.ab.on .ab-lit { opacity: 1; }
+.ab-trace span, .ab-lit span { position: absolute; transform: translate(-50%, -50%) rotate(-2deg); white-space: nowrap;
+  font-family: var(--mono); font-size: clamp(0.74rem, 1.05vw, 0.9rem); }
+.ab-trace span { color: rgba(30, 27, 22, 0.08); }
+.ab-trace span.found { color: rgba(30, 27, 22, 0.22); }
+.ab-lit span { color: #2c1f12; text-shadow: 0 0 14px rgba(255, 228, 170, 0.6); }
+.ab-lit span b, .ab-trace span b { color: var(--oxblood); }
+
+/* the words of the section */
+.ab-copy { position: absolute; z-index: 8; left: 0; right: 0; top: clamp(5.2rem, 12vh, 7.5rem); pointer-events: none;
+  color: var(--ink); transition: color 0.45s ease; }
+.ab.night .ab-copy, .ab.night .ab-label { color: #efe4cc; }
+.ab-copy h2 { margin: 0; color: inherit; }
+.ab-copy .sub { max-width: 44ch; margin-top: 0.8rem; color: inherit; opacity: 0.82; }
+.ab-copy a { pointer-events: auto; }
+
+/* what each thing on the desk is, written on the wall above it */
+.ab-labels { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+.ab-label { position: absolute; transform: translateX(-50%); text-align: center; width: max-content; max-width: 11rem;
+  clip-path: inset(0 100% -40px 0); transition: clip-path 0.7s cubic-bezier(0.65, 0, 0.35, 1), color 0.45s ease;
+  color: var(--ink); }
+.ab-label.show { clip-path: inset(-10px -10px -400px -10px); }
+.ab-label b { display: block; font-family: var(--display); font-weight: 700; font-size: clamp(1.05rem, 1.6vw, 1.35rem); line-height: 1; }
+.ab-label span { display: block; margin-top: 0.25rem; font-family: var(--mono); font-size: 0.74rem; line-height: 1.35; opacity: 0.85; }
+.ab-label::after { content: ""; position: absolute; left: 50%; top: calc(100% + 6px); width: 1px; height: var(--lead, 40px);
+  background: currentColor; opacity: 0.3; transform-origin: top; transform: scaleY(0); transition: transform 0.5s 0.35s ease; }
+.ab-label.show::after { transform: scaleY(1); }
+.ab-label.now b { color: var(--oxblood); }
+.ab.night .ab-label.now b { color: #ffd08a; }
+.ab-label .cp { pointer-events: auto; }
+.ab-label .cp a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.ab-label .cp a:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.ab.fig .ab-label { opacity: 0.35; transition: clip-path 0.7s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.5s ease; }
+.ab.fig .ab-label:focus-within { opacity: 1; }
+
+/* the caption under the figure */
+.ab-cap { position: absolute; z-index: 8; margin: 0; transform: translate(-50%, 8px); text-align: center;
+  font-family: var(--display); font-weight: 600; font-size: clamp(1rem, 1.6vw, 1.3rem); line-height: 1.2; color: #f1e7d0;
+  opacity: 0; transition: opacity 0.6s ease, transform 0.6s ease; pointer-events: none; text-wrap: balance; }
+.ab.fig .ab-cap { opacity: 1; transform: translate(-50%, 0); }
+
+/* keyboard and touch */
+.ab-hits { position: absolute; inset: 0; z-index: 9; pointer-events: none; }
+.ab-hit { position: absolute; pointer-events: auto; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 6px; }
+.ab-hit:focus-visible { outline: 2px solid var(--brass); outline-offset: 4px; }
+.ab-count { position: absolute; z-index: 9; right: clamp(1rem, 3vw, 2rem); bottom: 1rem; margin: 0;
+  font-family: var(--mono); font-size: 0.72rem; color: rgba(239, 228, 204, 0.6); opacity: 0; transition: opacity 0.4s ease; }
+.ab.on .ab-count { opacity: 1; }
+.ab.complete .ab-count { color: var(--brass); }
+
+@media (max-width: 760px) {
+  .ab-copy .sub { font-size: 0.95rem; max-width: 34ch; }
+  .ab-label { max-width: 9rem; }
+  .ab-label span { font-size: 0.66rem; }
+  .ab-count { left: 1rem; right: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-label, .ab-label::after, .ab-cap, .ab-shade, .ab-glow, .ab-lit { transition: none !important; }
+}
