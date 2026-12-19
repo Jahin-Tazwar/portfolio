@@ -50,7 +50,9 @@
   // the card comes on inside it, top down. The overlay is then gone: the card is just the card again.
   // Where the card sits under the list (phones, tablets, short windows) the question is sketched after the
   // heading and unbends into a copper wire under it instead. All of it is scrubbed by scroll, so it plays
-  // back in reverse; it finishes before the reading line reaches the second question.
+  // back in reverse. It plays while the card is in the middle of the screen. The trail pencil on the left waits
+  // at the first question until the card is fully on (index.html: the trail starts at 8.5%, which is where
+  // the reveal below ends: 0.74 - 0.91 * 0.72), so the two never run out of step.
   function question() {
     var curio = document.querySelector('.curio'), answer = document.getElementById('answer'), qlist = document.getElementById('qlist');
     var head = document.querySelector('#build .shead'), h2 = head && head.querySelector('h2');
@@ -61,6 +63,7 @@
     function mk(tag, cls) { var e = document.createElementNS(NS, tag); e.setAttribute('class', cls); svg.appendChild(e); return e; }
     var ghost = mk('path', 'qs-ghost'), main = mk('path', 'qs-main'), pulse = mk('path', 'qs-pulse'), tip = mk('circle', 'qs-tip'), dot = mk('circle', 'qs-dot');
     tip.setAttribute('r', 2.6);
+    var F0 = 0, F1 = 0, restTop = 0;
     var mode = '', Q = [], R = [], qDot = [0, 0], rDot = [0, 0], dotR = 7, L = 1, W = 0, H = 0, last = -1, scene = null;
     var probe = document.createElementNS(NS, 'path');
     function sample(d) {
@@ -85,16 +88,22 @@
       mode = want;
       var host = mode === 'card' ? curio : head;
       if (svg.parentNode !== host) host.appendChild(svg);
+      svg.style.transform = '';
       if (mode === 'card') {
         // where the card rests before it sticks: the top of its grid row, beside the list
         W = answer.offsetWidth; H = answer.offsetHeight;
         svg.style.left = answer.offsetLeft + 'px'; svg.style.top = qlist.offsetTop + 'px';
-        var s = Math.min(H * 0.62 / 160, W * 0.42 / 100);
-        Q = sample(qPath(W / 2, Math.min(H * 0.44, 30 + 80 * s), s));
+        restTop = qlist.offsetTop; // the card rests at the top of the same grid row as the list
+        // sized from the card's width only, so a new answer (a slightly taller card) never resizes the mark
+        var s = Math.min(1.3, W * 0.42 / 100);
+        Q = sample(qPath(W / 2, 30 + 80 * s, s));
         var r = 16, y0 = H * 0.42;
         R = sample('M0 ' + y0 + 'V' + r + 'Q0 0 ' + r + ' 0H' + (W - r) + 'Q' + W + ' 0 ' + W + ' ' + r + 'V' + (H - r) + 'Q' + W + ' ' + H + ' ' + (W - r) + ' ' + H + 'H' + r + 'Q0 ' + H + ' 0 ' + (H - r) + 'V' + (y0 - 0.5));
         rDot = [W - 22, 22];
-        scene = FA.Reel.add(qlist, { start: [0, 0.92], end: [0, 0.36], update: paint });
+        // the list's top runs from 74% of the screen to 2%: the pencil gets the longest stretch, and the card
+        // is fully on at 8.5%, where the trail on the left starts (keep the two in step if this changes)
+        F0 = 0.74; F1 = 0.02;
+        scene = FA.Reel.add(qlist, { start: [0, F0], end: [0, F1], update: paint });
       } else {
         // after the heading: the question at the end of its last line, the wire under the whole heading
         // layout offsets, not client rects: the heading's words are still mid-reveal (translated) when this runs
@@ -107,7 +116,7 @@
         var ly = hb + 10;
         R = sample('M' + hl + ' ' + ly + 'H' + Math.max(qx + 20, hl + 160));
         rDot = R[N - 1];
-        scene = FA.Reel.add(h2, { start: [0, 0.9], end: [1, 0.32], update: paint });
+        scene = FA.Reel.add(h2, { start: [0, 0.78], end: [1, 0.12], update: paint });
       }
       svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       // the sketch line, a hair off the main one, the way a pencil goes over a mark twice
@@ -122,7 +131,7 @@
     function paint(p) {
       if (Math.abs(p - last) < 0.0008) return;
       last = p;
-      var draw = clamp(p / 0.3), morph = ease(clamp((p - 0.32) / 0.3)), run = clamp((p - 0.62) / 0.22), fade = clamp((p - 0.84) / 0.16);
+      var draw = clamp(p / 0.375), morph = ease(clamp((p - 0.39) / 0.285)), run = clamp((p - 0.7) / 0.21), fade = clamp((p - 0.91) / 0.09);
       var done = p >= 1, card = mode === 'card';
       svg.style.display = done || p <= 0 ? 'none' : 'block';
       // the card waits behind the drawing and comes on from the top as the pulse goes round
@@ -165,6 +174,8 @@
         pulse.style.opacity = '1';
       } else pulse.style.opacity = '0';
       svg.style.opacity = (1 - fade).toFixed(3);
+      // the card sticks under the nav near the end; the drawing goes with it (offsetTop includes the sticky shift)
+      if (card) { var dy = answer.offsetTop - restTop; svg.style.transform = dy > 0.5 ? 'translateY(' + dy.toFixed(1) + 'px)' : ''; }
     }
     layout();
     var lay = 0;
@@ -172,7 +183,7 @@
     window.addEventListener('resize', relayout);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
     // the card's height follows its answer: keep the frame the size of the card it becomes
-    if (window.ResizeObserver) { var lh = 0; new ResizeObserver(function () { var h = answer.offsetHeight; if (Math.abs(h - lh) > 2 && mode === 'card' && last < 0.62) { lh = h; relayout(); } }).observe(answer); }
+    if (window.ResizeObserver) { var lh = 0; new ResizeObserver(function () { var h = answer.offsetHeight; if (Math.abs(h - lh) > 2 && mode === 'card' && last < 1) { lh = h; relayout(); } }).observe(answer); }
   }
 
   // ---------- Off the clock: a pop-up book ----------
@@ -185,14 +196,14 @@
     var rows = [].slice.call(host.querySelectorAll('.mg-row')); if (!rows.length) return;
     var narrow = matchMedia('(max-width: 860px)');
     // the pass runs from the row's middle at 108% of the screen to -8%. It stands while that middle rises from
-    // 95% to 60% (rising a few degrees past upright and settling back, the way a paper hinge springs), stays
-    // flat on the screen through the reading band, and folds back into the page from 30% to 0%
+    // 86% to 52% (rising a few degrees past upright and settling back, the way a paper hinge springs), stays
+    // flat on the screen through the reading band, and folds back into the page from 26% to 0%
     function fold(p) {
       var c = 1.08 - p * 1.16;
-      if (c >= 0.95) return 0;
-      if (c > 0.6) { var u = (0.95 - c) / 0.35; return u < 0.78 ? 1.05 * sm(u / 0.78) : 1.05 - 0.05 * sm((u - 0.78) / 0.22); }
-      if (c >= 0.3) return 1;
-      var v = clamp((0.3 - c) / 0.3); return 1 - v * v;
+      if (c >= 0.86) return 0;
+      if (c > 0.52) { var u = (0.86 - c) / 0.34; return u < 0.78 ? 1.05 * sm(u / 0.78) : 1.05 - 0.05 * sm((u - 0.78) / 0.22); }
+      if (c >= 0.26) return 1;
+      var v = clamp((0.26 - c) / 0.26); return 1 - v * v;
     }
     rows.forEach(function (row) {
       var m = row.querySelector('.mg-margin'); if (!m) return;

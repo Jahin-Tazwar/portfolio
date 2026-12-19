@@ -172,3 +172,6 @@
 #build .shead { position: relative; }
 .curio.qs #answer { clip-path: inset(0 0 calc((1 - var(--qa, 1)) * 100%) 0 round 16px); }
 .curio.qs .thread { opacity: var(--qa, 1); }
+
+/* Curiosity trail: room under the last question, so its answer is held as long as the others (index.html) */
+.curio.trail-live .qlist { padding-bottom: 9rem; }

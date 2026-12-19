@@ -828,13 +828,13 @@
     #orbit .obj:nth-child(7) { left: 66% !important; top: 74.5% !important; }
   }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=50">
-<link rel="stylesheet" href="fa/margins.css?v=50">
-<link rel="stylesheet" href="fa/cursor.css?v=50">
-<link rel="stylesheet" href="fa/alive.css?v=50">
-<link rel="stylesheet" href="fa/bench.css?v=50">
-<link rel="stylesheet" href="fa/stepback.css?v=50">
-<link rel="stylesheet" href="fa/reel.css?v=50">
+<link rel="stylesheet" href="fa/exploded.css?v=54">
+<link rel="stylesheet" href="fa/margins.css?v=54">
+<link rel="stylesheet" href="fa/cursor.css?v=54">
+<link rel="stylesheet" href="fa/alive.css?v=54">
+<link rel="stylesheet" href="fa/bench.css?v=54">
+<link rel="stylesheet" href="fa/stepback.css?v=54">
+<link rel="stylesheet" href="fa/reel.css?v=54">
 </head>
 <body>
 
@@ -1100,28 +1100,28 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/motion.js?v=50"></script>
-<script src="fa/dive.js?v=50"></script>
-<script src="fa/flourish.js?v=50"></script>
-<script src="fa/stage.js?v=50"></script>
-<script src="fa/bench.js?v=50"></script>
-<script src="fa/projects.js?v=50"></script>
-<script src="fa/hard.js?v=50"></script>
-<script src="fa/tags.js?v=50"></script>
-<script src="fa/journey.js?v=50"></script>
-<script src="fa/notebook.js?v=50"></script>
-<script src="fa/reel.js?v=50"></script>
-<script src="fa/exploded.js?v=50"></script>
-<script src="fa/alsorun.js?v=50"></script>
-<script src="fa/alphabeta.js?v=50"></script>
-<script src="fa/margins.js?v=50"></script>
-<script src="fa/entrance.js?v=50"></script>
-<script src="fa/cursor.js?v=50"></script>
-<script src="fa/signal.js?v=50"></script>
-<script src="fa/lamp.js?v=50"></script>
-<script src="fa/toss.js?v=50"></script>
-<script src="fa/stepback.js?v=50"></script>
-<script src="fa/scenes.js?v=50"></script>
+<script src="fa/motion.js?v=54"></script>
+<script src="fa/dive.js?v=54"></script>
+<script src="fa/flourish.js?v=54"></script>
+<script src="fa/stage.js?v=54"></script>
+<script src="fa/bench.js?v=54"></script>
+<script src="fa/projects.js?v=54"></script>
+<script src="fa/hard.js?v=54"></script>
+<script src="fa/tags.js?v=54"></script>
+<script src="fa/journey.js?v=54"></script>
+<script src="fa/notebook.js?v=54"></script>
+<script src="fa/reel.js?v=54"></script>
+<script src="fa/exploded.js?v=54"></script>
+<script src="fa/alsorun.js?v=54"></script>
+<script src="fa/alphabeta.js?v=54"></script>
+<script src="fa/margins.js?v=54"></script>
+<script src="fa/entrance.js?v=54"></script>
+<script src="fa/cursor.js?v=54"></script>
+<script src="fa/signal.js?v=54"></script>
+<script src="fa/lamp.js?v=54"></script>
+<script src="fa/toss.js?v=54"></script>
+<script src="fa/stepback.js?v=54"></script>
+<script src="fa/scenes.js?v=54"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2208,9 +2208,12 @@
       lexAnims.push(lv);
     }
     // each word of the question flies into the card and lands as a token; then the answer is read out
-    var src = [].slice.call(qlist.querySelectorAll('.q[data-i="' + i + '"] .w')), dst = [].slice.call(answer.querySelectorAll('.tk'));
-    var rest = [].slice.call(answer.querySelectorAll('.tk-n, h4, .akind, .swap > p:not(.lexed), .alink'));
-    answer.querySelector('.swap').classList.add('lexing');
+    // only the new answer: the old one is still in the card while it fades, and counting its tokens and lines
+    // too used to double the wait before the new text came in
+    var sw = answer.querySelector('.swap:not(.leaving)');
+    var src = [].slice.call(qlist.querySelectorAll('.q[data-i="' + i + '"] .w')), dst = [].slice.call(sw.querySelectorAll('.tk'));
+    var rest = [].slice.call(sw.querySelectorAll('.tk-n, h4, .akind, .swap > p:not(.lexed), .alink'));
+    sw.classList.add('lexing');
     dst.forEach(function (d, j) {
       var a = src[j]; if (!a) return;
       var ar = a.getBoundingClientRect(), dr = d.getBoundingClientRect(), cs = getComputedStyle(a);
@@ -2223,14 +2226,14 @@
         { transform: 'translate(0,0) scale(1)', opacity: 1 },
         { transform: 'translate(' + dx * 0.55 + 'px,' + (dy * 0.55 + lift) + 'px) scale(' + (1 + (sc - 1) * 0.6) + ')', opacity: 1, offset: 0.6 },
         { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')', opacity: 0 }
-      ], { duration: 560, delay: lead + j * 34, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'both' });
+      ], { duration: 420, delay: lead + j * 24, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'both' });
       fl.onfinish = function () { c.remove(); };
       lexAnims.push(fl);
-      lexAnims.push(d.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: lead + j * 34 + 420, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'backwards' }));
+      lexAnims.push(d.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 160, delay: lead + j * 24 + 300, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'backwards' }));
     });
-    var t0 = lead + dst.length * 34 + 520;
+    var t0 = lead + dst.length * 24 + 180;
     rest.forEach(function (n, k) {
-      lexAnims.push(n.animate([{ opacity: 0, transform: 'translateY(8px)', filter: 'blur(3px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 380, delay: t0 + k * 70, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'backwards' }));
+      lexAnims.push(n.animate([{ opacity: 0, transform: 'translateY(8px)', filter: 'blur(3px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 280, delay: t0 + k * 45, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'backwards' }));
     });
   }
   // ---------- the thread: the question you are on is tied to the build that answered it ----------
@@ -2386,6 +2389,7 @@
     var L = 1, marks = [], idx = -1, auto = false, lastP = -1;
     function live() { return !reduce && !stacked() && window.innerHeight >= 560; }
     function layout() {
+      arm();
       curio.classList.toggle('trail-live', live());
       var H = qlist.offsetHeight, x = 9, d = 'M' + x + ' 0';
       marks = qs.map(function (q, i) {
@@ -2405,28 +2409,49 @@
       L = line.getTotalLength(); line.style.strokeDasharray = L + ' ' + L;
       lastP = -1; scene.refresh();
     }
+    var curioEl = document.querySelector('.curio');
     function paint(p) {
-      // the pencil is at the reading line: how far down the list the line has got
-      var y = p * qlist.offsetHeight;
+      // every question gets an equal share of the scroll: the pencil reaches dot i at p = i / n and runs off the
+      // end of the list over the last share, so the last answer is held as long as the others
+      var n = marks.length, H = qlist.offsetHeight, seg = Math.min(n - 1, Math.floor(p * n)), t = p * n - seg;
+      var y = n ? marks[seg] + ((seg < n - 1 ? marks[seg + 1] : H) - marks[seg]) * t : p * H;
       if (Math.abs(p - lastP) > 0.0005) {
         lastP = p;
-        var f = reduce ? 1 : p;
+        var f = reduce ? 1 : Math.min(1, y / H);
         line.style.strokeDashoffset = (L * (1 - f)).toFixed(1);
         var pt = line.getPointAtLength(L * f); tip.setAttribute('cx', pt.x.toFixed(1)); tip.setAttribute('cy', pt.y.toFixed(1));
         tip.style.opacity = f > 0.002 && f < 0.998 ? '1' : '0';
         dots.forEach(function (c, i) { c.classList.toggle('on', reduce || marks[i] <= y + 1); });
       }
       if (!live()) return;
+      // while the question mark is turning into the card and the card is coming on, hold the answer: it
+      // changes once the card is fully on (fa/scenes.js sets .qs and --qa on .curio)
+      if (curioEl && curioEl.classList.contains('qs') && (function (q) { return q > 0 && q < 1; })(parseFloat(curioEl.style.getPropertyValue('--qa')))) return;
       var k = -1;
       marks.forEach(function (m, i) { if (m <= y + 1) k = i; });
       // above the first question, the first question is the one being read
       k = Math.max(0, k);
+      // a little give on the way back: nudging up a few pixels does not drop you onto the previous answer
+      if (idx > 0 && k === idx - 1 && y > marks[idx] - 36) k = idx;
       if (k === idx) return;
       idx = k;
       if (k !== shown) { auto = true; pick(k, 'scroll'); auto = false; }
     }
-    // the reading line is 45% down the screen
-    var scene = FA.Reel.add(qlist, { start: [0, 0.45], end: [1, 0.45], update: paint });
+    // the pencil reaches the end of the list when the list's bottom is 45% down the screen. On a wide screen
+    // it waits at the first dot until the answer card has finished coming on (fa/scenes.js question(): the
+    // card is fully on when the list's top is 8.5% down), so the line never runs ahead of the card; elsewhere
+    // it starts with the list's top at 45%
+    // On a wide screen the pencil finishes as the card stops being sticky (the list's bottom reaches the
+    // card's bottom under the nav), so every answer is read while its card is fully in view; the list gets
+    // extra room underneath (reel.css) so each share is a comfortable length
+    var scene = null, s0 = -1, e0 = -1;
+    function arm() {
+      var vh = window.innerHeight, want = live() ? 0.085 : 0.45;
+      var end = live() ? Math.min(0.95, ((parseFloat(getComputedStyle(answer).top) || 96) + Math.max(answer.offsetHeight, 300) + 40) / vh) : 0.45;
+      if (want === s0 && Math.abs(end - e0) < 0.01 && scene) return;
+      s0 = want; e0 = end; if (scene) scene.remove();
+      scene = FA.Reel.add(qlist, { start: [0, s0], end: [1, e0], update: paint });
+    }
     // a click holds its question until the reading line reaches another one (paint only acts when that index changes)
     window.addEventListener('resize', layout);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
