@@ -51,9 +51,11 @@
     var worksEl = document.getElementById('works'), toolsEl = document.getElementById('tools');
     if (!constell || !loomSvg || !worksEl || !toolsEl) return;
     var works = (window.FA && FA.SkillsWorks) || [];
-    var paths = [], waved = false, pDraw = reduce ? 1 : 0, waveRaf = 0, waveDots = [];
+    var paths = [], pDraw = reduce ? 1 : 0, waveDots = [];
     function stacked() { return getComputedStyle(constell).gridTemplateColumns.split(' ').length < 2; }
     function prep() {
+      // the page redrew the loom: any pulses riding it went with it
+      if (waveDots.length && !waveDots[0].isConnected) { waveDots = []; routes = null; }
       paths = [].slice.call(loomSvg.querySelectorAll('path')).map(function (el) { var L = el.getTotalLength(); if (!reduce) el.style.strokeDasharray = L + ' ' + L; return { el: el, L: L, f: -1 }; });
       draw();
     }
@@ -79,73 +81,93 @@
     }
     toolsEl.addEventListener('animationend', function (e) { if (e.animationName === 'sbTick') e.target.classList.remove('sb-tick'); });
     worksEl.addEventListener('animationend', function (e) { if (e.animationName === 'sbTick') e.target.classList.remove('sb-tick'); });
-    function stopWave() { if (waveRaf) cancelAnimationFrame(waveRaf); waveRaf = 0; waveDots.forEach(function (d) { d.remove(); }); waveDots = []; }
-    constell.addEventListener('pointerover', stopWave);
-    constell.addEventListener('focusin', stopWave);
-    // one pass, build by build: a pulse leaves each build for every tool it was made with, and the tool
-    // answers when its pulse lands. On a phone the column is stacked and there is no gutter to cross,
-    // so each build blinks and its tools answer in turn.
-    // the byte arriving on the copper wire starts it (index.html, signal:port 'skills'); if the loom is
-    // still drawing, the wave waits for it. Returns false when it will not run, so the caller can fall back.
-    var pending = false;
-    function request() {
-      if (waved || reduce || busy() || !works.length) return false;
-      if (!stacked() && pDraw < 0.98) { pending = true; return true; }
-      wave(); return true;
-    }
-    api.skillsWave = request;
-    function wave() {
-      pending = false;
-      if (waved || reduce || busy() || !works.length) return;
-      waved = true;
-      if (stacked()) {
-        works.forEach(function (w, i) {
-          var t0 = 120 + i * 150 - i * i * 6;
-          answer(worksEl.querySelector('[data-w="' + w.id + '"]'), t0);
-          w.tools.forEach(function (tn, k) { answer(toolEl(tn), t0 + 160 + k * 40); });
-        });
-        return;
-      }
+    // The current. Once the loom has drawn, scrolling on sends a current across it, build by build: a pulse
+    // leaves each build for every tool it was made with, rides the loom's own thread and lands, and the
+    // tool answers. Where each pulse sits is set by the scroll position, not by a clock, so scrolling back
+    // walks the pulses home. On a phone the column is stacked and there is no gutter to cross, so the build
+    // at the reading line lights, with its tools. A visitor's own pick (constell.active) stills it all.
+    // The board rises from a tilt while the loom draws, and leans back a little as it leaves.
+    var routes = null, cur = [], lastLit = -1;
+    api.skillsWave = function () { return !reduce && works.length > 0; };
+    function buildRoutes() {
+      stopWave();
+      // measured flat, whatever tilt the board is in this frame
+      var tf = constell.style.transform; constell.style.transform = 'none';
       var cr = constell.getBoundingClientRect(), tr = toolsEl.getBoundingClientRect();
-      var chips = [].slice.call(worksEl.querySelectorAll('.wk')), runs = [];
-      works.forEach(function (w, i) {
-        var a = worksEl.querySelector('[data-w="' + w.id + '"]'); if (!a) return;
+      var chips = [].slice.call(worksEl.querySelectorAll('.wk'));
+      routes = works.map(function (w, i) {
+        var a = worksEl.querySelector('[data-w="' + w.id + '"]'); if (!a) return null;
         var ar = a.getBoundingClientRect();
         var rowEnd = Math.max.apply(null, chips.filter(function (c) { return Math.abs(c.getBoundingClientRect().top - ar.top) < 4; }).map(function (c) { return c.getBoundingClientRect().right; }));
-        w.tools.forEach(function (tn) {
-          var b = toolEl(tn); if (!b) return;
+        return { a: a, runs: w.tools.map(function (tn) {
+          var b = toolEl(tn); if (!b) return null;
           var br = b.getBoundingClientRect();
-          // the same route the loom takes, so the pulse rides an existing thread
           var X1 = rowEnd - cr.left + 4, Y1 = ar.top + ar.height / 2 - cr.top, X2 = tr.left - cr.left - 4, Y2 = br.top + br.height / 2 - cr.top, turn = Math.min(56, (X2 - X1) * 0.6);
-          var d = 'M' + X1 + ' ' + Y1 + 'L' + (X2 - turn) + ' ' + Y1 + 'C' + (X2 - turn * 0.35) + ' ' + Y1 + ' ' + (X2 - turn * 0.65) + ' ' + Y2 + ' ' + X2 + ' ' + Y2;
-          var p = document.createElementNS(NS, 'path'); p.setAttribute('d', d);
-          var c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 2.6); c.setAttribute('class', 'sb-pulse');
+          var path = document.createElementNS(NS, 'path');
+          path.setAttribute('d', 'M' + X1 + ' ' + Y1 + 'L' + (X2 - turn) + ' ' + Y1 + 'C' + (X2 - turn * 0.35) + ' ' + Y1 + ' ' + (X2 - turn * 0.65) + ' ' + Y2 + ' ' + X2 + ' ' + Y2);
+          var c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 2.8); c.setAttribute('class', 'sb-pulse'); c.style.opacity = '0';
           loomSvg.appendChild(c); waveDots.push(c);
-          // builds leave in turn, the gaps shrinking as the wave gets going
-          runs.push({ p: p, L: p.getTotalLength(), c: c, t0: 60 + i * 130 - i * i * 5, a: a, b: b, left: false, landed: false });
+          return { path: path, L: path.getTotalLength(), c: c, b: b, landed: false, s: -1 };
+        }).filter(Boolean), left: false };
+      }).filter(Boolean);
+      constell.style.transform = tf;
+    }
+    function stopWave() { waveDots.forEach(function (d) { d.remove(); }); waveDots = []; routes = null; }
+    function current(q) {
+      if (busy()) { if (routes) routes.forEach(function (r) { r.runs.forEach(function (x) { x.c.style.opacity = '0'; }); }); return; }
+      if (stacked()) {
+        var k = q <= 0 || q >= 1 ? -1 : Math.min(works.length - 1, Math.floor(q * works.length));
+        if (k === lastLit) return;
+        lastLit = k;
+        works.forEach(function (w, i) {
+          var a = worksEl.querySelector('[data-w="' + w.id + '"]'); if (a) a.classList.toggle('sb-lit', i === k);
+        });
+        [].forEach.call(toolsEl.querySelectorAll('.tl'), function (t) { t.classList.remove('sb-lit'); });
+        if (k >= 0) works[k].tools.forEach(function (tn) { var t = toolEl(tn); if (t) t.classList.add('sb-lit'); });
+        return;
+      }
+      if (lastLit !== -1) { lastLit = -1; [].forEach.call(constell.querySelectorAll('.sb-lit'), function (e) { e.classList.remove('sb-lit'); }); }
+      if (q <= 0 || q >= 1) { if (routes) routes.forEach(function (r) { r.runs.forEach(function (x) { x.c.style.opacity = '0'; x.landed = false; }); }); return; }
+      if (!routes) buildRoutes();
+      var n = routes.length;
+      routes.forEach(function (r, i) {
+        // each build's pulses travel over their own stretch of the scroll; neighbours overlap, so it reads as one wave
+        var w0 = i / (n + 1.2), u = clamp((q - w0) / (2.2 / (n + 1.2)), 0, 1);
+        var e = u * u * (3 - 2 * u), on = u > 0 && u < 1;
+        if (u > 0 && !r.left) { r.left = true; answer(r.a, 0); }
+        if (u <= 0) r.left = false;
+        r.runs.forEach(function (x) {
+          if (Math.abs(e - x.s) < 0.002 && on === (x.c.style.opacity !== '0')) return;
+          x.s = e;
+          var pt = x.path.getPointAtLength(x.L * e);
+          x.c.setAttribute('cx', pt.x.toFixed(1)); x.c.setAttribute('cy', pt.y.toFixed(1));
+          x.c.style.opacity = on ? '1' : '0';
+          if (u >= 1 && !x.landed) { x.landed = true; answer(x.b, 0); }
+          if (u < 1) x.landed = false;
         });
       });
-      var SPEED = 1.1, start = performance.now();
-      (function step(now) {
-        var el = now - start, any = false;
-        runs.forEach(function (r) {
-          if (r.landed) return;
-          var t = el - r.t0;
-          if (t < 0) { any = true; return; }
-          if (!r.left) { r.left = true; answer(r.a, 0); }
-          var s = Math.min(r.L, t * SPEED), q = r.p.getPointAtLength(s);
-          r.c.setAttribute('cx', q.x.toFixed(1)); r.c.setAttribute('cy', q.y.toFixed(1));
-          if (s >= r.L) { r.landed = true; r.c.remove(); answer(r.b, 0); } else any = true;
-        });
-        waveRaf = any ? requestAnimationFrame(step) : 0;
-        if (!any) waveDots = [];
-      })(start);
     }
+    var lastTilt = '';
+    // the tilt is set every frame from the scroll position, so the reveal's eased transform must not chase it
+    if (!reduce) constell.style.transition = 'opacity 0.6s var(--out)';
+    function tilt(t) {
+      if (busy()) t = '';
+      if (t === lastTilt) return;
+      lastTilt = t; constell.style.transform = t;
+    }
+    window.addEventListener('resize', function () { routes && stopWave(); });
+    constell.addEventListener('pointerdown', function () { tilt(''); });
+    if (reduce) return;
     part(constell, function (vh) {
       var r = constell.getBoundingClientRect();
       pDraw = clamp((vh * 0.95 - r.top) / (vh * 0.5), 0, 1);
       draw();
-      if (pending && pDraw >= 0.98) wave();
+      var q = clamp((vh * 0.6 - r.top) / (r.height + vh * 0.3), 0, 1);
+      current(q);
+      // rising out of the desk while it draws, leaning back as it goes off the top
+      var rise = 1 - pDraw, away = clamp((-r.top - r.height * 0.35) / (vh * 0.5), 0, 1);
+      var e1 = rise * rise, e2 = away * away;
+      tilt(e1 > 0.001 || e2 > 0.001 ? 'perspective(1400px) translateY(' + (e1 * 36).toFixed(1) + 'px) rotateX(' + (e1 * 22 - e2 * 8).toFixed(2) + 'deg)' : '');
     });
   }
 

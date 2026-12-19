@@ -161,8 +161,8 @@
         fit[k] = { s: s, cx: (now[0] + now[2]) / 2, cy: (now[1] + now[3]) / 2 };
       });
     }
-    function camTransform() {
-      var f = fit[state];
+    function camTransform(fo) {
+      var f = fo || fit[state === 'exploded' ? 'exploded' : 'assembled'];
       var lift = narrow ? 10 : 18; // leave room for the HUD row
       return 'translate(' + (-f.cx * f.s).toFixed(1) + 'px,' + (-f.cy * f.s + lift).toFixed(1) + 'px) scale(' + f.s.toFixed(3) + ') rotateX(' + pitch.toFixed(1) + 'deg) rotateZ(' + yaw.toFixed(1) + 'deg)';
     }
@@ -171,7 +171,7 @@
     // parts carry weight: they spring out with a little overshoot and snap home with a short settle.
     // The stagger runs from the base up when it comes apart and from the top down when it goes back,
     // with gaps that shrink as it goes, so it reads as one motion rather than a queue.
-    var settle = 900;
+    var settle = 900, prog = -1, manual = null;
     function place(animate) {
       var n = parts.length, M = window.FA && FA.M;
       var sp = (animate && !reduce && M) ? (state === 'exploded' ? M.spring({ stiffness: 110, damping: 12.5 }) : M.spring({ stiffness: 240, damping: 21 })) : null;
@@ -356,6 +356,8 @@
     // ---------- explode / reassemble ----------
     function setState(s) {
       if (s === state) return;
+      // every call here is somebody's choice (a click, a key, a jump to this build), so scroll leaves it be
+      manual = s; root.classList.remove('scrub', 'scrolled'); scrubClear(); prog = -1;
       state = s; root.setAttribute('data-state', s);
       goBtn.setAttribute('aria-pressed', String(s === 'exploded'));
       goBtn.textContent = s === 'exploded' ? 'Put it back together' : 'Take it apart';
@@ -456,12 +458,92 @@
     var ro = window.ResizeObserver ? new ResizeObserver(function () { relayout(); }) : null;
     if (ro) ro.observe(stage); else window.addEventListener('resize', relayout);
 
+    // ---------- scroll: the page's scroll can take it apart ----------
+    // progress(p), 0..1, comes from the page as the drawing travels up to its viewing position. Nothing is
+    // timed: every part sits wherever p puts it, so scrolling back puts it together again. Parts leave from
+    // the base up, each lifting as it separates and settling at its place, so they read as having weight.
+    // The camera eases from the assembled fit to the exploded one, the wires draw once the parts are apart,
+    // and the numbered balloons arrive last. At p = 1 it is the ordinary exploded drawing, fully usable.
+    // A visitor's own choice wins: once they put it back together (or take it apart) by hand, scroll leaves
+    // it alone until it has scrolled away above its start, so the next arrival plays again.
+    function sm(t) { return t * t * (3 - 2 * t); }
+    function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    function scrubPaint(p) {
+      var n = parts.length;
+      parts.forEach(function (pt, i) {
+        var k = i / Math.max(1, n - 1), s0 = 0.04 + 0.42 * Math.pow(k, 0.85), u = clamp01((p - s0) / 0.46), e = sm(u);
+        var x = pt.a[0] + (pt.e[0] - pt.a[0]) * e, y = pt.a[1] + (pt.e[1] - pt.a[1]) * e;
+        var z = pt.a[2] + (pt.e[2] - pt.a[2]) * e + Math.sin(Math.PI * u) * (18 + 10 * k);
+        partEls[i].style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z.toFixed(1) + 'px)';
+        var kk = 1 + z / 520;
+        shdEls[i].style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,1px) scale(' + kk.toFixed(3) + ')';
+        shdEls[i].style.opacity = Math.max(0.16, 0.85 - z / 380).toFixed(2);
+      });
+      var c = sm(clamp01(p / 0.86)), A = fit.assembled, E = fit.exploded;
+      cam.style.transform = camTransform({ s: A.s + (E.s - A.s) * c, cx: A.cx + (E.cx - A.cx) * c, cy: A.cy + (E.cy - A.cy) * c });
+      draw();
+      // the wires draw out of the part they leave, once the parts have room between them
+      var w = clamp01((p - 0.5) / 0.36);
+      links.forEach(function (l, j) {
+        var L = l.path.getTotalLength(), wj = clamp01(w * 1.3 - j * 0.3 / Math.max(1, links.length));
+        l.path.style.strokeDasharray = L.toFixed(1) + ' ' + L.toFixed(1);
+        l.path.style.strokeDashoffset = (L * (1 - wj)).toFixed(1);
+        l.path.style.opacity = wj > 0 ? '' : '0';
+      });
+      tags.forEach(function (t, i) {
+        var a = clamp01((p - 0.7 - i * 0.025) / 0.18);
+        t.style.opacity = a.toFixed(3); t.style.translate = '0 ' + ((1 - a) * 6).toFixed(1) + 'px';
+        leaders[i].line.style.opacity = a.toFixed(3); leaders[i].dot.style.opacity = a.toFixed(3);
+      });
+    }
+    function scrubClear() {
+      links.forEach(function (l) { l.path.style.strokeDasharray = ''; l.path.style.strokeDashoffset = ''; l.path.style.opacity = ''; });
+      tags.forEach(function (t, i) { t.style.opacity = ''; t.style.translate = ''; leaders[i].line.style.opacity = ''; leaders[i].dot.style.opacity = ''; });
+    }
+    function progress(p) {
+      p = clamp01(p);
+      if (manual) {
+        if (p > 0.015) return;
+        manual = null;
+      }
+      if (reduce) p = p > 0 ? 1 : 0;
+      if (Math.abs(p - prog) < 0.0008) return;
+      prog = p;
+      if (p >= 0.999) {
+        // arriving by scroll: the wires and balloons are already drawn, so they stay put (no fade back in)
+        if (root.classList.contains('scrub')) root.classList.add('scrolled');
+        root.classList.remove('scrub'); scrubClear();
+        if (state !== 'exploded') {
+          state = 'exploded'; root.setAttribute('data-state', 'exploded');
+          goBtn.setAttribute('aria-pressed', 'true'); goBtn.textContent = 'Put it back together';
+          if (hintEl) hintEl.textContent = hintFor('exploded');
+          notes(); pkStart(150);
+        }
+        place(false); cam.style.transform = camTransform(); draw();
+        return;
+      }
+      root.classList.remove('scrolled');
+      if (state === 'exploded') {
+        state = 'assembled'; root.setAttribute('data-state', 'assembled');
+        goBtn.setAttribute('aria-pressed', 'false'); goBtn.textContent = 'Take it apart';
+        if (hintEl) hintEl.textContent = hintFor('assembled');
+        sel = null; hover = null; paintSel(); notes(); pkStop();
+      }
+      if (p <= 0) { root.classList.remove('scrub'); scrubClear(); place(false); draw(); return; }
+      partEls.forEach(function (e) { e.style.transitionDelay = '0ms'; });
+      shdEls.forEach(function (e) { e.style.transitionDelay = '0ms'; });
+      root.classList.add('scrub');
+      scrubPaint(p);
+    }
+    // the button is a deliberate choice, so it pins the drawing in the state it asks for
+
     computeFit(); place(false); sizeNotes(); paintSel();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (host.isConnected) sizeNotes(); });
     requestAnimationFrame(draw);
 
     return {
       explode: function (on) { setState(on === false ? 'assembled' : 'exploded'); },
+      progress: progress,
       destroy: function () {
         if (ro) ro.disconnect(); else window.removeEventListener('resize', relayout);
         if (onMove) window.removeEventListener('pointermove', onMove);

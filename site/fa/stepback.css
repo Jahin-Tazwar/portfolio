@@ -89,3 +89,9 @@
   .journey.merged .jstep:nth-child(3) .jdot::after { animation: none; }
   .wk.sb-tick, .tl.sb-tick, .tl.sb-tick .d { animation: none; }
 }
+
+/* the current crossing the stacked column on a phone: the build at the reading line and its tools */
+.wk.sb-lit, .tl.sb-lit { border-color: var(--oxblood); box-shadow: 0 0 0 3px rgba(162,51,39,0.12); transition: border-color 0.25s, box-shadow 0.25s; }
+.tl.sb-lit .d { background: var(--oxblood); }
+.constell { transform-origin: 50% 100%; }
+.sb-pulse { transition: opacity 0.18s; }

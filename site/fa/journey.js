@@ -14,7 +14,7 @@
     root.appendChild(svg); root.classList.add('jv2');
     var dots = [].slice.call(root.querySelectorAll('.jdot'));
     var forks = [].slice.call(root.querySelectorAll('.jfork'));
-    var strokes = [], tail = null, raf = 0;
+    var strokes = [], tail = null, raf = 0, split = null;
 
     function mk(tag, cls) { var e = document.createElementNS(NS, tag); e.setAttribute('class', cls); svg.appendChild(e); return e; }
     function rel(el) {
@@ -22,7 +22,7 @@
       return { x: r.left - o.left + r.width / 2, y: r.top - o.top + r.height / 2, t: r.top - o.top, b: r.bottom - o.top, l: r.left - o.left, w: r.width, h: r.height };
     }
     function layout() {
-      svg.innerHTML = ''; strokes = [];
+      svg.innerHTML = ''; strokes = []; split = null;
       var W = root.clientWidth, H = root.clientHeight;
       svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       if (!dots.length) return;
@@ -39,6 +39,9 @@
         var A = P[1], B = P[2];
         // the branches leave the spine under the paragraph, never through it
         var row = rel(root.querySelector('.jforks')), y0 = Math.max(A.y + 9, row.t - 30);
+        // the split itself: a ring opens where the history leaves the spine, as the ink arrives there
+        split = { y: y0, c: mk('circle', 'jsplit'), r: -1 };
+        split.c.setAttribute('cx', x); split.c.setAttribute('cy', y0); split.c.setAttribute('r', 0);
         forks.forEach(function (f, k) {
           var c = rel(f), top = c.t, bot = c.b, cx = c.l + 14;
           var y3 = B.y - 9;
@@ -57,7 +60,9 @@
       var p = mk('path', cls); p.setAttribute('d', d);
       var L = p.getTotalLength();
       if (!reduce) { p.style.strokeDasharray = L + ' ' + L; p.style.strokeDashoffset = L; }
-      var s = { p: p, L: L, y0: y0, y1: y1, fork: fork, end: end, f: -1 };
+      var s = { p: p, L: L, y0: y0, y1: y1, fork: fork, end: end, f: -1, tip: null };
+      // the pen is visible on every branch while it is drawing, so the routes read as travelled
+      if (!reduce && cls === 'jbr') { s.tip = mk('circle', 'jtip'); s.tip.setAttribute('r', 4); s.tip.style.opacity = '0'; }
       strokes.push(s);
       return s;
     }
@@ -70,9 +75,19 @@
         if (Math.abs(f - s.f) < 0.002) return;
         s.f = f;
         s.p.style.strokeDashoffset = (s.L * (1 - f)).toFixed(1);
+        if (s.tip) {
+          var drawing = f > 0 && f < 1;
+          s.tip.style.opacity = drawing ? '1' : '0';
+          if (drawing) { var pt = s.p.getPointAtLength(s.L * f); s.tip.setAttribute('cx', pt.x.toFixed(1)); s.tip.setAttribute('cy', pt.y.toFixed(1)); }
+        }
         // a build "commits" when its branch reaches it, and rides out along the branch as it draws
         if (s.fork && s.end === 'in') { s.fork.classList.toggle('on', f >= 1); s.fork.style.setProperty('--f', f.toFixed(3)); }
       });
+      if (split) {
+        // opens as the "now" line reaches the split and fades once the branches are well away from it
+        var u = Math.max(0, Math.min(1, (line - split.y + 30) / 150)), r = u <= 0 ? 0 : 6 + 26 * Math.sin(Math.min(1, u * 1.4) * Math.PI / 2);
+        if (Math.abs(r - split.r) > 0.2) { split.r = r; split.c.setAttribute('r', r.toFixed(1)); split.c.style.opacity = (u <= 0 ? 0 : Math.max(0, 1 - u)).toFixed(3); }
+      }
       // every branch back on the spine: the merge point answers (stepback.css)
       var outs = strokes.filter(function (s) { return s.end === 'out'; });
       if (outs.length) root.classList.toggle('merged', outs.every(function (s) { return s.f >= 1; }));

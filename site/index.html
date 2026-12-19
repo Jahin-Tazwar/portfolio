@@ -367,6 +367,11 @@
   @media (hover: hover) { .skill-note .sk-start:hover { text-decoration-color: var(--oxblood); } }
   .skill-note .sk-start:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 2px; border-radius: 3px; }
   .constell svg.wires .pls { fill: var(--dusk-1); stroke: var(--wood); stroke-width: 1.2; }
+  /* reeling home: the bead at the cable's tip is hollow, the way an empty jack looks */
+  .constell svg.wires .pls.home { fill: var(--paper-hi); stroke: var(--copper, #b0602a); }
+  /* previewing over a pick: the pick's cables step back to a ghost, so the dashed preview reads first */
+  .constell svg.wires g.live { transition: opacity 0.15s ease-out; }
+  .constell svg.wires.ghost g.live { opacity: 0.28; }
   .col-h { font-family: var(--display); font-weight: 700; font-size: 1.15rem; color: var(--ink); margin: 0 0 0.75rem; display: flex; align-items: baseline; gap: 0.5rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--rule); }
   .col-h .col-n { font: 500 0.85rem var(--mono); color: var(--ink-soft); }
   .chips2, .tools2 { display: flex; flex-wrap: wrap; gap: 0.5rem; position: relative; z-index: 2; }
@@ -465,6 +470,10 @@
   .copy-mail { font-family: var(--mono); font-size: 0.95rem; color: var(--dusk-1); background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; gap: 0.7rem; align-items: baseline; text-align: left; }
   @media (hover: hover) { .copy-mail:hover { color: #fff; } }
   .copy-mail.copied { color: var(--live-glow); }
+  /* the selection that sweeps across the address before it is copied */
+  .copy-mail .v { position: relative; isolation: isolate; }
+  .copy-mail .v::before { content: ''; position: absolute; inset: -2px -3px; z-index: -1; border-radius: 3px; background: rgba(240,193,120,0.3); clip-path: inset(0 100% 0 0); opacity: 0; }
+  .copy-mail.sweep .v::before { opacity: 1; clip-path: inset(0 0 0 0); transition: clip-path 0.26s cubic-bezier(0.32,0.72,0,1); }
   .mail-fail { font-family: var(--mono); font-size: 0.78rem; color: #cbbfa8; }
   .mail-fail b { color: #fff; font-weight: 500; user-select: all; }
   .sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -819,12 +828,13 @@
     #orbit .obj:nth-child(7) { left: 66% !important; top: 74.5% !important; }
   }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=47">
-<link rel="stylesheet" href="fa/margins.css?v=47">
-<link rel="stylesheet" href="fa/cursor.css?v=47">
-<link rel="stylesheet" href="fa/alive.css?v=47">
-<link rel="stylesheet" href="fa/bench.css?v=47">
-<link rel="stylesheet" href="fa/stepback.css?v=47">
+<link rel="stylesheet" href="fa/exploded.css?v=49">
+<link rel="stylesheet" href="fa/margins.css?v=49">
+<link rel="stylesheet" href="fa/cursor.css?v=49">
+<link rel="stylesheet" href="fa/alive.css?v=49">
+<link rel="stylesheet" href="fa/bench.css?v=49">
+<link rel="stylesheet" href="fa/stepback.css?v=49">
+<link rel="stylesheet" href="fa/reel.css?v=49">
 </head>
 <body>
 
@@ -1090,25 +1100,28 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/motion.js?v=47"></script>
-<script src="fa/dive.js?v=47"></script>
-<script src="fa/flourish.js?v=47"></script>
-<script src="fa/stage.js?v=47"></script>
-<script src="fa/bench.js?v=47"></script>
-<script src="fa/projects.js?v=47"></script>
-<script src="fa/hard.js?v=47"></script>
-<script src="fa/tags.js?v=47"></script>
-<script src="fa/journey.js?v=47"></script>
-<script src="fa/notebook.js?v=47"></script>
-<script src="fa/exploded.js?v=47"></script>
-<script src="fa/alphabeta.js?v=47"></script>
-<script src="fa/margins.js?v=47"></script>
-<script src="fa/entrance.js?v=47"></script>
-<script src="fa/cursor.js?v=47"></script>
-<script src="fa/signal.js?v=47"></script>
-<script src="fa/lamp.js?v=47"></script>
-<script src="fa/toss.js?v=47"></script>
-<script src="fa/stepback.js?v=47"></script>
+<script src="fa/motion.js?v=49"></script>
+<script src="fa/dive.js?v=49"></script>
+<script src="fa/flourish.js?v=49"></script>
+<script src="fa/stage.js?v=49"></script>
+<script src="fa/bench.js?v=49"></script>
+<script src="fa/projects.js?v=49"></script>
+<script src="fa/hard.js?v=49"></script>
+<script src="fa/tags.js?v=49"></script>
+<script src="fa/journey.js?v=49"></script>
+<script src="fa/notebook.js?v=49"></script>
+<script src="fa/reel.js?v=49"></script>
+<script src="fa/exploded.js?v=49"></script>
+<script src="fa/alsorun.js?v=49"></script>
+<script src="fa/alphabeta.js?v=49"></script>
+<script src="fa/margins.js?v=49"></script>
+<script src="fa/entrance.js?v=49"></script>
+<script src="fa/cursor.js?v=49"></script>
+<script src="fa/signal.js?v=49"></script>
+<script src="fa/lamp.js?v=49"></script>
+<script src="fa/toss.js?v=49"></script>
+<script src="fa/stepback.js?v=49"></script>
+<script src="fa/scenes.js?v=49"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1727,6 +1740,26 @@
   // the smaller builds open one tray at a time. On a wide screen the trays sit under the row of cards and
   // each one grows out of its own card's column; on a narrow one the cards stack, so the tray opens right
   // under the card it came from. Closing folds it back into the card and brings that card back into view.
+  // the drawings on the four flagship close-ups come apart as they rise to the middle of the screen, and go
+  // back together as they fall away (fa/exploded.js progress). Reduced motion: already apart.
+  if (FA.Reel) projects.slice(0, FLAGS).forEach(function (p) {
+    var t = trays[p.id]; if (!t || !t.xv) return;
+    if (reduce) { t.xv.progress(1); return; }
+    var st = t.viewEl.querySelector('.xv-stage');
+    FA.Reel.add(st, { start: [0, 0.92], end: [0.5, 0.52], update: function (q) { t.xv.progress(q); } });
+  });
+  // the smaller builds are stations along the rest of the bench (fa/alsorun.js): nothing to open
+  var alsoRun = null;
+  if (FA.AlsoRun && FA.Reel) {
+    alsoRun = FA.AlsoRun.mount({
+      reduce: reduce,
+      items: projects.slice(FLAGS).map(function (p) { var t = trays[p.id]; if (!t || !t.card) return null; wakeTray(t); return { id: p.id, card: t.card, tray: t.el, xv: t.xv }; }).filter(Boolean),
+      scrollToY: function (y, now) {
+        if (now) { window.scrollTo({ top: y, behavior: 'instant' }); if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); }
+        else scrollToY(y);
+      }
+    });
+  }
   var alsoWrap = document.querySelector('.also-trays'), alsoGrid = document.querySelector('.also-grid'), alsoOpen = null;
   var narrowMq = window.matchMedia('(max-width: 720px)');
   function alsoRec(id) { var t = trays[id]; return t.rec || (t.rec = { el: t.el, card: t.card, anims: [] }); }
@@ -1742,6 +1775,7 @@
   }
   function openAlso(id, open, opts) {
     opts = opts || {};
+    if (alsoRun) { if (open) alsoRun.go(id); return; }
     var S = FA.Stage, prev = alsoOpen;
     if (!S) { projects.slice(FLAGS).forEach(function (q) { var on = open && q.id === id; trays[q.id].el.hidden = !on; alsoLabel(q.id, on); if (on) wakeTray(trays[q.id]); }); alsoOpen = open ? id : null; return; }
     if (open && prev === id) return;
@@ -1786,7 +1820,7 @@
     } else go();
   }
   // a stacked tray goes back under the row if the screen widens, and the other way round
-  (narrowMq.addEventListener ? narrowMq.addEventListener.bind(narrowMq, 'change') : narrowMq.addListener.bind(narrowMq))(function () { placeAlso(alsoOpen); });
+  if (!alsoRun) (narrowMq.addEventListener ? narrowMq.addEventListener.bind(narrowMq, 'change') : narrowMq.addListener.bind(narrowMq))(function () { placeAlso(alsoOpen); });
   [].forEach.call(document.querySelectorAll('.also-open'), function (b) {
     b.addEventListener('click', function () { var id = b.closest('[data-build-id]').getAttribute('data-build-id'); railTouched = true; openAlso(id, b.getAttribute('aria-expanded') !== 'true', { reveal: true }); });
   });
@@ -1797,6 +1831,7 @@
     b.addEventListener('click', function () {
       var id = b.closest('[data-build-id]').getAttribute('data-build-id'), t = trays[id], wantTry = b.getAttribute('data-go') === 'try';
       railTouched = true;
+      if (!t.flag && alsoRun) { alsoRun.go(id); return; }
       if (!t.flag) openAlso(id, true);
       wakeTray(t);
       if (t.show) t.show(wantTry ? 'try' : 'view', true);
@@ -1809,6 +1844,11 @@
   function select(id, opts) {
     var t = trays[id]; if (!t || !t.card) return;
     opts = opts || {};
+    if (!t.flag && alsoRun) {
+      alsoRun.go(id);
+      setTimeout(function () { var h = t.card.querySelector('.sp-name'); if (h) h.focus({ preventScroll: true }); }, reduce ? 30 : 1050);
+      return;
+    }
     if (!t.flag) openAlso(id, true);
     // wake every tray up to this one first, so nothing above it grows while the page scrolls there
     for (var i = 0; i < projects.length; i++) { var q = trays[projects[i].id]; if (q && q.flag) wakeTray(q); if (projects[i].id === id) break; }
@@ -1860,63 +1900,144 @@
   worksEl.innerHTML = works.map(function (w) { return '<button type="button" class="wk" data-w="' + w.id + '" aria-pressed="false"><span class="ic16" aria-hidden="true">' + buildMark(w.id) + '</span>' + w.name + '</button>'; }).join('');
   toolsEl.innerHTML = toolList.map(function (t) { return '<button type="button" class="tl" data-t="' + t + '" aria-pressed="false"><span class="ic16" aria-hidden="true">' + (TOOLICONS[t] || '') + '</span>' + t + '</button>'; }).join('');
 
-  // ---------- the link step: a pick sends a pulse down each wire at one steady speed, so a near tool
-  // latches before a far one; hover and focus only preview the wires, with no pulses ----------
-  var linkRaf = 0, linkAnims = [];
-  function clearWires() {
+  // ---------- the link step: the wires are patch cables. A pick plugs a cable from the picked chip into each
+  // chip it used, a pulse riding out at one steady speed, so a near tool latches before a far one. Letting go
+  // reels every cable back into the chip it came from. Switching picks moves only what changes: a tool both
+  // picks share keeps its cable, and the cable's other end swings over to the new pick; the rest unplug or plug
+  // in at the same moment, so the overlap between two builds is something you watch. Every cable carries on
+  // from wherever it is when it is interrupted. Hover and focus only preview: dashed wires over the pick,
+  // which steps back to a ghost while you look. ----------
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var linkRaf = 0, linkAnims = [], live = null, motion = [], gLive = null, gPrev = null;
+  function groups() {
+    if (gLive && gLive.parentNode === wires) return;
+    wires.innerHTML = '';
+    gLive = document.createElementNS(SVGNS, 'g'); gLive.setAttribute('class', 'live'); wires.appendChild(gLive);
+    gPrev = document.createElementNS(SVGNS, 'g'); wires.appendChild(gPrev);
+  }
+  function stopMotion() {
     if (linkRaf) cancelAnimationFrame(linkRaf); linkRaf = 0;
     linkAnims.forEach(function (a) { a.cancel(); }); linkAnims = [];
-    wires.innerHTML = '';
+    motion.forEach(function (m) { if (m.head) { m.head.remove(); m.head = null; } });
+    // cables still reeling in carry on in whatever runs next
+    var dying = motion.filter(function (m) { return m.goal === 'out' && !m.gone; });
+    motion = [];
+    return dying;
+  }
+  // a hard reset: nothing drawn, nothing moving
+  function clearWires() {
+    stopMotion();
+    wires.innerHTML = ''; gLive = gPrev = null; live = null;
+    wires.classList.remove('ghost');
     document.querySelectorAll('#constell .wait').forEach(function (x) { x.classList.remove('wait'); });
   }
-  var SVGNS = 'http://www.w3.org/2000/svg';
   // a soft S from the build to the tool; stacked on a phone, it drops from the build into the tool below
-  function wire(a, b, into) {
-    var cr = document.getElementById('constell').getBoundingClientRect(), ar = a.getBoundingClientRect(), br = b.getBoundingClientRect();
-    var stacked = br.top > ar.bottom + 4 && Math.abs((br.left + br.width / 2) - (ar.left + ar.width / 2)) < cr.width * 0.9 && getComputedStyle(document.getElementById('constell')).gridTemplateColumns.split(' ').length < 2;
-    var d;
+  function wireD(a, b) {
+    var cel = document.getElementById('constell'), cr = cel.getBoundingClientRect(), ar = a.getBoundingClientRect(), br = b.getBoundingClientRect();
+    var stacked = br.top > ar.bottom + 4 && Math.abs((br.left + br.width / 2) - (ar.left + ar.width / 2)) < cr.width * 0.9 && getComputedStyle(cel).gridTemplateColumns.split(' ').length < 2;
     if (stacked) {
       var x1 = ar.left - cr.left + ar.width / 2, y1 = ar.bottom - cr.top, x2 = br.left - cr.left + br.width / 2, y2 = br.top - cr.top, m = (y2 - y1) * 0.5;
-      d = 'M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + (y1 + m) + ' ' + x2 + ' ' + (y2 - m) + ' ' + x2 + ' ' + y2;
-    } else {
-      var X1 = ar.right - cr.left, Y1 = ar.top - cr.top + ar.height / 2, X2 = br.left - cr.left, Y2 = br.top - cr.top + br.height / 2, k = Math.max(30, (X2 - X1) * 0.45);
-      d = 'M' + X1 + ' ' + Y1 + 'C' + (X1 + k) + ' ' + Y1 + ' ' + (X2 - k) + ' ' + Y2 + ' ' + X2 + ' ' + Y2;
+      return 'M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + (y1 + m) + ' ' + x2 + ' ' + (y2 - m) + ' ' + x2 + ' ' + y2;
     }
-    var p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); (into || wires).appendChild(p);
-    return p;
+    var X1 = ar.right - cr.left, Y1 = ar.top - cr.top + ar.height / 2, X2 = br.left - cr.left, Y2 = br.top - cr.top + br.height / 2, k = Math.max(30, (X2 - X1) * 0.45);
+    // a tool picked first sends its cables back to the builds on its left, so the cable leaves from its left side
+    if (X2 < X1) { X1 = ar.left - cr.left; X2 = br.right - cr.left; k = -Math.max(30, (X1 - X2) * 0.45); }
+    return 'M' + X1 + ' ' + Y1 + 'C' + (X1 + k) + ' ' + Y1 + ' ' + (X2 - k) + ' ' + Y2 + ' ' + X2 + ' ' + Y2;
   }
-  // from: the element the pulses leave; to: the elements they reach. animate = a real pick, not a preview
-  function link(from, to, animate) {
-    clearWires();
-    var paths = to.map(function (t) { return wire(from, t); });
-    // a preview draws dashed wires and nothing more; a pick that is already settled (or reduced motion) is drawn at rest
-    if (!animate) { paths.forEach(function (p) { p.setAttribute('class', 'prev'); }); return; }
-    if (animate === 'still' || reduce) { paths.forEach(function (p) { p.setAttribute('class', 'on'); }); to.forEach(function (t) { t.classList.add('latched'); }); return; }
-    var SPEED = 0.9; // px per ms: one clock for every wire
-    var L = paths.map(function (p) { var l = p.getTotalLength(); p.setAttribute('class', 'on draw'); p.style.strokeDasharray = l + ' ' + l; p.style.strokeDashoffset = l; return l; });
-    var heads = paths.map(function () { var c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('r', 3.2); c.setAttribute('class', 'pls'); wires.appendChild(c); return c; });
-    // each target waits, outlined, until its own pulse arrives; only then does it fill
-    to.forEach(function (t) { t.classList.remove('latched'); t.classList.add('wait'); });
-    if (from.animate) linkAnims.push(from.animate([{ transform: 'translateY(-2px) scale(0.95)' }, { transform: 'translateY(-2px) scale(1)' }], { duration: 260, easing: 'cubic-bezier(0.24,1,0.4,1)' }));
-    var t0 = performance.now(), done = to.map(function () { return false; });
+  function wire(a, b, into) { var p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', wireD(a, b)); (into || wires).appendChild(p); return p; }
+  function nums(d) { return (d.match(/-?\d+(\.\d+)?/g) || []).map(Number); }
+  function lerpD(a, b, k) {
+    var v = a.map(function (x, i) { return (x + (b[i] - x) * k).toFixed(1); });
+    return 'M' + v[0] + ' ' + v[1] + 'C' + v[2] + ' ' + v[3] + ' ' + v[4] + ' ' + v[5] + ' ' + v[6] + ' ' + v[7];
+  }
+  function latch(t) {
+    t.classList.add('latched'); t.classList.remove('wait');
+    if (!t.animate) return;
+    linkAnims.push(t.animate([{ transform: 'translateY(-2px) scale(1)' }, { transform: 'translateY(-2px) scale(1.06)' }, { transform: 'translateY(-2px) scale(1)' }], { duration: 300, easing: 'cubic-bezier(0.24,1,0.4,1)' }));
+    var dot = t.querySelector('.d'), sp = FA.M ? FA.M.spring({ stiffness: 520, damping: 14, velocity: 9 }) : { duration: 420, easing: 'ease-out' };
+    if (dot) linkAnims.push(dot.animate([{ transform: 'scale(2.2)', boxShadow: '0 0 0 6px rgba(176,96,42,0.35)' }, { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(176,96,42,0)' }], { duration: sp.duration, easing: sp.easing }));
+  }
+  // one clock moves every cable: in (plugging, a pulse at its tip), out (reeling home, a bead at its tip), and
+  // a swing of the far end when the cable now belongs to another chip
+  var IN = 0.9, OUT = 1.7, SWING = 420;
+  function swingEase(k) { return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+  function run(items, done) {
+    motion = items;
+    items.forEach(function (i) {
+      i.p.setAttribute('class', 'on');
+      if (i.L == null) i.L = i.p.getTotalLength();
+      if (i.s == null) i.s = i.L;
+      i.A0 = nums(i.d0); i.A1 = nums(i.d1); i.swing = i.d0 !== i.d1;
+      if (i.goal === 'in' && i.s < i.L - 0.5) { i.to.classList.remove('latched'); i.to.classList.add('wait'); }
+      if (i.goal === 'out' || i.s < i.L - 0.5) { i.head = document.createElementNS(SVGNS, 'circle'); i.head.setAttribute('r', 3.2); i.head.setAttribute('class', 'pls' + (i.goal === 'out' ? ' home' : '')); gLive.appendChild(i.head); }
+    });
+    var t0 = performance.now(), last = t0;
     (function tick(now) {
-      var el = now - t0, left = false;
-      paths.forEach(function (p, i) {
-        var s = Math.min(L[i], el * SPEED);
-        p.style.strokeDashoffset = (L[i] - s).toFixed(1);
-        var q = p.getPointAtLength(s); heads[i].setAttribute('cx', q.x.toFixed(1)); heads[i].setAttribute('cy', q.y.toFixed(1));
-        if (s >= L[i] && !done[i]) {
-          done[i] = true; heads[i].remove(); p.style.strokeDasharray = '';
-          to[i].classList.add('latched'); to[i].classList.remove('wait');
-          var sp = FA.M ? FA.M.spring({ stiffness: 520, damping: 14, velocity: 9 }) : { duration: 420, easing: 'ease-out' };
-          linkAnims.push(to[i].animate([{ transform: 'translateY(-2px) scale(1)' }, { transform: 'translateY(-2px) scale(1.06)' }, { transform: 'translateY(-2px) scale(1)' }], { duration: 300, easing: 'cubic-bezier(0.24,1,0.4,1)' }));
-          var dot = to[i].querySelector('.d'); if (dot) linkAnims.push(dot.animate([{ transform: 'scale(2.2)', boxShadow: '0 0 0 6px rgba(176,96,42,0.35)' }, { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(176,96,42,0)' }], { duration: sp.duration, easing: sp.easing }));
+      var dt = Math.min(48, now - last), el = now - t0, k = swingEase(Math.min(1, el / SWING)), busy = false;
+      last = now;
+      items.forEach(function (i) {
+        if (i.gone) return;
+        if (i.swing) { i.p.setAttribute('d', lerpD(i.A0, i.A1, k)); i.L = i.p.getTotalLength(); if (k < 1) busy = true; }
+        i.s = i.goal === 'in' ? Math.min(i.L, i.s + IN * dt) : Math.max(0, i.s - OUT * dt);
+        var moving = i.goal === 'out' ? i.s > 0 : i.s < i.L;
+        if (moving) { i.p.style.strokeDasharray = i.L + ' ' + i.L; i.p.style.strokeDashoffset = (i.L - i.s).toFixed(1); busy = true; }
+        else { i.p.style.strokeDasharray = ''; i.p.style.strokeDashoffset = ''; }
+        if (i.head) {
+          if (!moving) { i.head.remove(); i.head = null; }
+          else { var q = i.p.getPointAtLength(i.s); i.head.setAttribute('cx', q.x.toFixed(1)); i.head.setAttribute('cy', q.y.toFixed(1)); }
         }
-        if (!done[i]) left = true;
+        if (i.goal === 'in' && !moving && i.to.classList.contains('wait')) latch(i.to);
+        if (i.goal === 'out' && !moving) { i.p.remove(); i.gone = true; }
       });
-      linkRaf = left ? requestAnimationFrame(tick) : 0;
+      if (busy) linkRaf = requestAnimationFrame(tick);
+      else { linkRaf = 0; motion = []; if (done) done(); }
     })(t0);
   }
+  function sameSet(l, from, to) { return l && l.from === from && l.items.length === to.length && to.every(function (t) { return l.items.some(function (i) { return i.to === t; }); }); }
+  // from: the chip the cables leave; to: the chips they reach. animate: true = a real pick, 'still' = the pick
+  // already made, drawn at rest (after a preview ends), falsy = a preview
+  function link(from, to, animate) {
+    groups();
+    gPrev.innerHTML = '';
+    if (!animate) {
+      wires.classList.toggle('ghost', !!(live && live.items.length));
+      to.forEach(function (t) { wire(from, t, gPrev).setAttribute('class', 'prev'); });
+      return;
+    }
+    wires.classList.remove('ghost');
+    var still = animate === 'still' || reduce;
+    // that pick is already drawn, or still arriving: only give back the latch a preview took off its chips
+    if (sameSet(live, from, to)) { live.items.forEach(function (i) { if (i.s >= i.L - 0.5 && !motion.length) { i.to.classList.add('latched'); i.to.classList.remove('wait'); } }); return; }
+    var dying = stopMotion(), old = live ? live.items.slice() : [], items = [];
+    to.forEach(function (t) {
+      var d1 = wireD(from, t), o = null;
+      for (var j = 0; j < old.length; j++) if (old[j].to === t) { o = old.splice(j, 1)[0]; break; }
+      if (o) { o.d0 = o.p.getAttribute('d'); o.d1 = d1; o.goal = 'in'; items.push(o); }
+      else { var p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d1); gLive.appendChild(p); items.push({ to: t, p: p, d0: d1, d1: d1, s: 0, goal: 'in' }); }
+    });
+    live = { from: from, items: items.slice() };
+    var leaving = old.concat(dying);
+    leaving.forEach(function (o) { o.goal = 'out'; o.d0 = o.d1 = o.p.getAttribute('d'); });
+    if (still) {
+      leaving.forEach(function (o) { o.p.remove(); });
+      items.forEach(function (i) { i.p.setAttribute('d', i.d1); i.p.setAttribute('class', 'on'); i.p.style.strokeDasharray = ''; i.p.style.strokeDashoffset = ''; i.L = i.p.getTotalLength(); i.s = i.L; i.to.classList.add('latched'); i.to.classList.remove('wait'); });
+      return;
+    }
+    if (from.animate && items.some(function (i) { return i.s < (i.L || 1); })) linkAnims.push(from.animate([{ transform: 'translateY(-2px) scale(0.95)' }, { transform: 'translateY(-2px) scale(1)' }], { duration: 260, easing: 'cubic-bezier(0.24,1,0.4,1)' }));
+    run(items.concat(leaving));
+  }
+  // letting go: every cable reels back into its chip, then the faint loom returns
+  function unplug(done) {
+    var dying = stopMotion(), items = (live ? live.items : []).concat(dying);
+    live = null;
+    if (gPrev) gPrev.innerHTML = '';
+    wires.classList.remove('ghost');
+    if (!items.length || reduce) { items.forEach(function (i) { i.p.remove(); }); done(); return; }
+    items.forEach(function (i) { i.goal = 'out'; i.d0 = i.d1 = i.p.getAttribute('d'); });
+    run(items, done);
+  }
+  // the layout moved (a resize): redraw the pick where its chips now are
+  function relink() { stopMotion(); if (gLive) gLive.innerHTML = ''; live = null; }
   function lightWork(w, animate) {
     var el = worksEl.querySelector('[data-w="' + w.id + '"]');
     worksEl.querySelectorAll('.wk').forEach(function (x) { x.classList.toggle('dim', x !== el); x.classList.toggle('hot', x === el); });
@@ -1960,8 +2081,10 @@
     worksEl.querySelectorAll('.wk').forEach(function (x) { x.classList.remove('dim', 'hot'); });
     toolsEl.querySelectorAll('.tl').forEach(function (x) { x.classList.remove('dim', 'lit2', 'latched'); });
     worksEl.querySelectorAll('.wk').forEach(function (x) { x.classList.remove('latched'); });
-    clearWires(); defaultNote();
-    constellEl.classList.remove('active');
+    document.querySelectorAll('#constell .wait').forEach(function (x) { x.classList.remove('wait'); });
+    defaultNote();
+    // the loom only comes back once the last cable is home, unless something is picked again first
+    unplug(function () { if (!pinned) constellEl.classList.remove('active'); });
   }
   // nothing picked: the readout invites a first pick, and every connection shows as a faint, still loom
   var constellEl = document.getElementById('constell'), loom = document.getElementById('loom');
@@ -1971,7 +2094,9 @@
   // the loom only crosses the space between the two groups, never behind a chip, so it cannot read as
   // one build wired to the next. It runs from the end of each build row to the edge of the tools column.
   // Stacked on a phone there is no gutter to cross, and the invitation in the readout carries the empty state.
-  function drawLoom() {
+  // measured flat: the board can be mid-tilt while it rises into place (fa/stepback.js)
+  function drawLoom() { var tf = constellEl.style.transform; constellEl.style.transform = 'none'; drawLoomFlat(); constellEl.style.transform = tf; }
+  function drawLoomFlat() {
     loom.innerHTML = '';
     var cr = constellEl.getBoundingClientRect(), tr = toolsEl.getBoundingClientRect();
     if (getComputedStyle(constellEl).gridTemplateColumns.split(' ').length < 2) return;
@@ -2008,8 +2133,10 @@
     constellEl.classList.add('active');
     if (st.type === 'w') lightWork(works.find(function (x) { return x.id === st.id; }), animate); else lightTool(st.id, animate);
   }
+  // once someone has picked something here, the arrival hint (below, signal:port) leaves the wiring to them
+  var skillsTouched = false;
   function setPinned(st) {
-    pinned = st;
+    pinned = st; skillsTouched = true;
     worksEl.querySelectorAll('.wk').forEach(function (x) { x.classList.remove('latched'); });
     worksEl.querySelectorAll('.wk').forEach(function (x) { x.setAttribute('aria-pressed', String(!!st && st.type === 'w' && x.getAttribute('data-w') === st.id)); });
     toolsEl.querySelectorAll('.tl').forEach(function (x) { x.setAttribute('aria-pressed', String(!!st && st.type === 't' && x.getAttribute('data-t') === st.id)); });
@@ -2028,7 +2155,7 @@
   worksEl.querySelectorAll('.wk').forEach(function (el) { wireChip(el, 'w', el.getAttribute('data-w')); });
   toolsEl.querySelectorAll('.tl').forEach(function (el) { wireChip(el, 't', el.getAttribute('data-t')); });
   document.getElementById('constell').addEventListener('keydown', function (e) { if (e.key === 'Escape' && pinned) setPinned(null); });
-  window.addEventListener('resize', function () { if (pinned) showConstell(pinned, 'still'); });
+  window.addEventListener('resize', function () { if (pinned) { relink(); showConstell(pinned, 'still'); } });
   function pinTool(t) { setPinned({ type: 't', id: t }); }
 
   // ---------- curiosity index ----------
@@ -2051,12 +2178,16 @@
     return '<button type="button" class="q' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (i === 0) + '" aria-controls="answer"><span class="qt">' + words + '</span></button>';
   }).join('');
   var shown = -1, lexAnims = [];
-  function showAns(i, fly) {
+  // lead: ms to wait before the new words fly (so the old answer's tokens clear first);
+  // leave: the old card's content, kept as a layer that sinks away while the new one arrives
+  function showAns(i, fly, lead, leave) {
     var q = questions[i], toks = lexQ(q.q);
     if (shown === i && !fly) return;
-    shown = i;
+    shown = i; lead = lead || 0;
     lexAnims.forEach(function (a) { a.cancel(); }); lexAnims = [];
-    document.querySelectorAll('.tk-fly').forEach(function (n) { n.remove(); });
+    document.querySelectorAll('.tk-fly:not(.tk-back)').forEach(function (n) { n.remove(); });
+    answer.querySelectorAll('.swap.leaving').forEach(function (n) { n.remove(); });
+    var prev = leave ? answer.querySelector('.swap') : null, prevBox = prev ? { l: prev.offsetLeft, t: prev.offsetTop, w: prev.offsetWidth } : null;
     answer.innerHTML = '<div class="swap"><p class="lexed" aria-hidden="true">'
       + toks.map(function (t) { return '<span class="tk ' + t.k + '">' + t.w.toLowerCase() + '</span>'; }).join('')
       + '<span class="tk-n">' + toks.length + ' tokens</span></p><h4>' + q.name + '</h4>'
@@ -2064,6 +2195,18 @@
       + '<p>' + q.body + '</p><a class="btn btn-pri alink" href="' + q.link + '" target="_blank" rel="noopener">' + q.linkLabel + '<span class="sr">, ' + q.name + ' (opens in a new tab)</span></a></div>';
     qlist.querySelectorAll('.q').forEach(function (b) { var on = +b.getAttribute('data-i') === i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     if (!fly || reduce || !Element.prototype.animate) return;
+    if (prev) {
+      // the old answer stays where it was for a moment, its tokens already gone, and sinks out under the new one
+      if (getComputedStyle(answer).position === 'static') answer.style.position = 'relative';
+      prev.classList.add('leaving'); prev.classList.remove('lexing');
+      prev.style.cssText = 'position:absolute;left:' + prevBox.l + 'px;top:' + prevBox.t + 'px;width:' + prevBox.w + 'px;pointer-events:none;animation:none';
+      prev.querySelectorAll('.tk').forEach(function (t) { t.style.visibility = 'hidden'; });
+      prev.setAttribute('aria-hidden', 'true');
+      answer.appendChild(prev);
+      var lv = prev.animate([{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: 'translateY(-8px)', filter: 'blur(3px)' }], { duration: 520, easing: 'cubic-bezier(0.4,0,0.7,1)', fill: 'forwards' });
+      lv.onfinish = function () { prev.remove(); };
+      lexAnims.push(lv);
+    }
     // each word of the question flies into the card and lands as a token; then the answer is read out
     var src = [].slice.call(qlist.querySelectorAll('.q[data-i="' + i + '"] .w')), dst = [].slice.call(answer.querySelectorAll('.tk'));
     var rest = [].slice.call(answer.querySelectorAll('.tk-n, h4, .akind, .swap > p:not(.lexed), .alink'));
@@ -2080,12 +2223,12 @@
         { transform: 'translate(0,0) scale(1)', opacity: 1 },
         { transform: 'translate(' + dx * 0.55 + 'px,' + (dy * 0.55 + lift) + 'px) scale(' + (1 + (sc - 1) * 0.6) + ')', opacity: 1, offset: 0.6 },
         { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')', opacity: 0 }
-      ], { duration: 560, delay: j * 34, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'both' });
+      ], { duration: 560, delay: lead + j * 34, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'both' });
       fl.onfinish = function () { c.remove(); };
       lexAnims.push(fl);
-      lexAnims.push(d.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: j * 34 + 420, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'backwards' }));
+      lexAnims.push(d.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 200, delay: lead + j * 34 + 420, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'backwards' }));
     });
-    var t0 = dst.length * 34 + 520;
+    var t0 = lead + dst.length * 34 + 520;
     rest.forEach(function (n, k) {
       lexAnims.push(n.animate([{ opacity: 0, transform: 'translateY(8px)', filter: 'blur(3px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 380, delay: t0 + k * 70, easing: 'cubic-bezier(0.24,1,0.4,1)', fill: 'backwards' }));
     });
@@ -2138,6 +2281,42 @@
     if (stacked()) { var b = qlist.querySelector('.q[data-i="' + i + '"]'); if (b && b.nextSibling !== answer) b.after(answer); }
     else if (answer.parentNode !== curio || answer.previousElementSibling !== qlist) qlist.after(answer);
   }
+  // the way back: the answer's tokens fly home into the question they were lexed from, and land as its words
+  // again. Captured before anything moves; flown in screen coordinates, so a card that moved (on a phone) or a
+  // scroll that kept your place does not throw them off.
+  function grabToks() {
+    return [].slice.call(answer.querySelectorAll('.swap:not(.leaving) .tk')).map(function (t) {
+      var r = t.getBoundingClientRect(), cs = getComputedStyle(t);
+      return { r: r, text: t.textContent, font: cs.fontWeight + ' ' + cs.fontSize + '/' + r.height + 'px ' + cs.fontFamily, color: cs.color, bg: cs.backgroundColor, border: cs.borderColor };
+    });
+  }
+  function decompile(toks, from) {
+    document.querySelectorAll('.tk-back').forEach(function (n) { n.remove(); });
+    var words = [].slice.call(qlist.querySelectorAll('.q[data-i="' + from + '"] .w'));
+    toks.forEach(function (t, j) {
+      var w = words[j]; if (!w) return;
+      var wr = w.getBoundingClientRect(), cw = getComputedStyle(w);
+      var c = document.createElement('span'); c.className = 'tk-fly tk-back'; c.textContent = t.text;
+      c.style.cssText = 'position:fixed;left:' + t.r.left + 'px;top:' + t.r.top + 'px;width:' + t.r.width + 'px;height:' + t.r.height + 'px;font:' + t.font + ';color:' + t.color + ';background:' + t.bg + ';border:1px solid ' + t.border + ';border-radius:4px;text-align:center';
+      document.body.appendChild(c);
+      var dx = wr.left + wr.width / 2 - (t.r.left + t.r.width / 2), dy = wr.top + wr.height / 2 - (t.r.top + t.r.height / 2), sc = wr.height / t.r.height;
+      var lift = -Math.min(40, Math.abs(dx) * 0.06) - 8;
+      var a = c.animate([
+        { transform: 'translate(0,0) scale(1)', opacity: 1 },
+        { transform: 'translate(' + dx * 0.5 + 'px,' + (dy * 0.5 + lift) + 'px) scale(' + (1 + (sc - 1) * 0.5) + ')', opacity: 0.9, offset: 0.55 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')', opacity: 0 }
+      ], { duration: 420, delay: j * 14, easing: 'cubic-bezier(0.5,0,0.2,1)', fill: 'both' });
+      a.onfinish = a.oncancel = function () { c.remove(); };
+      // the word takes the token back: a short darkening of its ink where it lands
+      w.animate([{ color: cw.color }, { color: '#a23327', offset: 0.4 }, { color: cw.color }], { duration: 360, delay: 300 + j * 14 });
+    });
+  }
+  // the card's height follows its content instead of snapping
+  function easeHeight(h0, from0) {
+    var h1 = answer.offsetHeight;
+    if (Math.abs(h1 - h0) < 2) return;
+    lexAnims.push(answer.animate([{ height: (from0 ? 0 : h0) + 'px', overflow: 'hidden' }, { height: h1 + 'px', overflow: 'hidden' }], { duration: from0 ? 460 : 380, easing: 'cubic-bezier(0.32,0.72,0,1)' }));
+  }
   function pick(i, how) {
     var b = qlist.querySelector('.q[data-i="' + i + '"]');
     asked = true; b.classList.add('asked');
@@ -2146,14 +2325,32 @@
       if (!reduce && thrPath.animate && thr.style.display !== 'none') thrNode.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.8)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(0.24,1,0.4,1)' });
       return;
     }
-    placeAnswer(i);
-    showAns(i, true);
+    var motionOK = !reduce && !!Element.prototype.animate && shown >= 0 && how !== 'load';
+    var old = shown, toks = motionOK ? grabToks() : [], h0 = answer.offsetHeight;
+    if (motionOK && stacked()) {
+      // on a phone the card moves to the question you tapped: that question stays under your finger, the old
+      // answer's tokens go home to their question, and the card opens out of the new one
+      var t0 = b.getBoundingClientRect().top;
+      placeAnswer(i);
+      var dy = b.getBoundingClientRect().top - t0;
+      if (Math.abs(dy) > 0.5) window.scrollTo({ top: window.scrollY + dy, behavior: 'instant' });
+      decompile(toks, old);
+      showAns(i, true, 160);
+      easeHeight(0, true);
+    } else if (motionOK) {
+      decompile(toks, old);
+      showAns(i, true, 140, true);
+      easeHeight(h0);
+    } else {
+      placeAnswer(i);
+      showAns(i, true);
+    }
     thread(i, true);
     // the card is rebuilt and animated, so say what it now holds in one place a screen reader will read
     var qq = questions[i], tmp = document.createElement('div'); tmp.innerHTML = qq.body;
     document.getElementById('answerSay').textContent = qq.name + ', ' + qq.k + '. ' + tmp.textContent;
     // on a phone, keep the new answer in view without a jump
-    if (stacked() && how !== 'load') { var r = answer.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 70) answer.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }
+    if (stacked() && how !== 'load') setTimeout(function () { if (shown !== i) return; var r = answer.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 70) answer.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }, motionOK ? 480 : 0);
   }
   qlist.querySelectorAll('.q').forEach(function (b) {
     var i = +b.getAttribute('data-i');
@@ -2171,6 +2368,72 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { thread(thrI, false); });
   // the signal reaching this section asks the first question out loud
   document.addEventListener('signal:port', function (e) { if (e.detail.id === 'build' && !asked && !e.detail.instant) { shown = -1; placeAnswer(0); showAns(0, true); thread(0, true); } });
+
+  // ---------- the trail of thought ----------
+  // A pencil line runs down the margin as you read, through a dot at each question. On a wide screen the
+  // question at the reading line asks itself: the card beside it (sticky) turns into its answer, and
+  // scrolling back asks the earlier one again. A question you click stays asked until the reading line
+  // moves on to another. On a phone the card opens inside the list, so moving it on scroll would shift the
+  // page under you: there the trail draws and questions stay yours to tap. Reduced motion: drawn in full.
+  if (curio && window.FA && FA.Reel) (function () {
+    var NS = 'http://www.w3.org/2000/svg', qs = [].slice.call(qlist.querySelectorAll('.q')), n = qs.length;
+    var svg = document.createElementNS(NS, 'svg'), line = document.createElementNS(NS, 'path'), tip = document.createElementNS(NS, 'circle');
+    svg.setAttribute('class', 'qtrail'); svg.setAttribute('aria-hidden', 'true');
+    tip.setAttribute('r', 3); tip.setAttribute('class', 'tip');
+    var dots = qs.map(function () { var c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 4.5); svg.appendChild(c); return c; });
+    svg.insertBefore(line, svg.firstChild); svg.appendChild(tip);
+    qlist.appendChild(svg); curio.classList.add('trail');
+    var L = 1, marks = [], idx = -1, auto = false, lastP = -1;
+    function live() { return !reduce && !stacked() && window.innerHeight >= 560; }
+    function layout() {
+      curio.classList.toggle('trail-live', live());
+      var H = qlist.offsetHeight, x = 9, d = 'M' + x + ' 0';
+      marks = qs.map(function (q, i) {
+        var t = q.querySelector('.qt'), y = q.offsetTop + t.offsetTop + Math.min(t.offsetHeight, 26) / 2;
+        dots[i].setAttribute('cx', x); dots[i].setAttribute('cy', y.toFixed(1));
+        return y;
+      });
+      // a hand-drawn line: it leans off the margin between questions and comes back to each dot
+      var prevY = 0;
+      marks.forEach(function (y, i) {
+        var mid = (prevY + y) / 2, sway = i % 2 ? -5 : 6;
+        d += 'C' + (x + sway) + ' ' + (prevY + (mid - prevY) * 0.6).toFixed(1) + ' ' + (x - sway) + ' ' + (mid + (y - mid) * 0.4).toFixed(1) + ' ' + x + ' ' + y.toFixed(1);
+        prevY = y;
+      });
+      d += 'L' + x + ' ' + H;
+      line.setAttribute('d', d); svg.setAttribute('height', H);
+      L = line.getTotalLength(); line.style.strokeDasharray = L + ' ' + L;
+      lastP = -1; scene.refresh();
+    }
+    function paint(p) {
+      // the pencil is at the reading line: how far down the list the line has got
+      var y = p * qlist.offsetHeight;
+      if (Math.abs(p - lastP) > 0.0005) {
+        lastP = p;
+        var f = reduce ? 1 : p;
+        line.style.strokeDashoffset = (L * (1 - f)).toFixed(1);
+        var pt = line.getPointAtLength(L * f); tip.setAttribute('cx', pt.x.toFixed(1)); tip.setAttribute('cy', pt.y.toFixed(1));
+        tip.style.opacity = f > 0.002 && f < 0.998 ? '1' : '0';
+        dots.forEach(function (c, i) { c.classList.toggle('on', reduce || marks[i] <= y + 1); });
+      }
+      if (!live()) return;
+      var k = -1;
+      marks.forEach(function (m, i) { if (m <= y + 1) k = i; });
+      // above the first question, the first question is the one being read
+      k = Math.max(0, k);
+      if (k === idx) return;
+      idx = k;
+      if (k !== shown) { auto = true; pick(k, 'scroll'); auto = false; }
+    }
+    // the reading line is 45% down the screen
+    var scene = FA.Reel.add(qlist, { start: [0, 0.45], end: [1, 0.45], update: paint });
+    // a click holds its question until the reading line reaches another one (paint only acts when that index changes)
+    window.addEventListener('resize', layout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    // on a phone the answer card opens inside the list, which moves every question below it
+    if (window.ResizeObserver) { var lh = 0; new ResizeObserver(function () { var h = qlist.offsetHeight; if (h !== lh) { lh = h; layout(); } }).observe(qlist); }
+    layout();
+  })();
 
   // ---------- journey scroll-draw ----------
   var jpath = document.getElementById('jpath'), run2 = document.getElementById('run2'), jsteps = document.querySelectorAll('.jstep');
@@ -2202,35 +2465,104 @@
 
   // ---------- contact repl ----------
   var replIn = document.getElementById('replIn'), replOut = document.getElementById('replOut');
+  // the shell prints the way a terminal does: what you typed echoes at once, and each line of the reply comes
+  // out a few characters a frame, no line taking longer than about a quarter of a second, so a long reply is
+  // never a wait. aria-busy holds a screen reader's announcement until the whole reply is there.
+  var typing = null;
+  function finishTyping() { if (!typing) return; typing.nodes.forEach(function (n) { n.t.nodeValue = n.full; }); cancelAnimationFrame(typing.raf); replOut.removeAttribute('aria-busy'); typing = null; }
+  function textNodes(roots) {
+    var out = [];
+    roots.forEach(function (r) {
+      if (r.nodeType === 3) { out.push(r); return; }
+      var w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT), t; while ((t = w.nextNode())) out.push(t);
+    });
+    return out;
+  }
+  // skip: how many leading text nodes print at once (the echo of what you typed)
+  function typeOut(roots, skip) {
+    if (reduce) return;
+    var nodes = textNodes(roots).map(function (t) { return { t: t, full: t.nodeValue }; });
+    nodes.slice(skip || 0).forEach(function (n) { n.t.nodeValue = ''; });
+    var queue = nodes.slice(skip || 0).filter(function (n) { return n.full.length; });
+    if (!queue.length) return;
+    // break the reply into its lines, so each line gets its own short budget
+    var lines = [], cur = [];
+    queue.forEach(function (n) {
+      var parts = n.full.split(/(\n)/), off = 0;
+      parts.forEach(function (part) {
+        if (part === '\n') { cur.push({ n: n, a: off, b: off + 1 }); lines.push(cur); cur = []; off += 1; }
+        else if (part) { cur.push({ n: n, a: off, b: off + part.length }); off += part.length; }
+      });
+    });
+    if (cur.length) lines.push(cur);
+    var li = 0, si = 0, pos = 0, rest = 0;
+    replOut.setAttribute('aria-busy', 'true');
+    typing = { nodes: nodes, raf: 0 };
+    (function step() {
+      if (!typing) return;
+      if (rest > 0) { rest--; typing.raf = requestAnimationFrame(step); return; }
+      var line = lines[li], len = line.reduce(function (s2, g) { return s2 + g.b - g.a; }, 0), k = Math.max(1, Math.ceil(len / 13));
+      while (k > 0 && li < lines.length) {
+        var g = lines[li][si], take = Math.min(k, g.b - g.a - pos);
+        g.n.t.nodeValue = g.n.full.slice(0, g.a + pos + take);
+        pos += take; k -= take;
+        if (pos >= g.b - g.a) { pos = 0; si++; if (si >= lines[li].length) { si = 0; li++; rest = 2; break; } }
+      }
+      if (li >= lines.length) { replOut.removeAttribute('aria-busy'); typing = null; return; }
+      typing.raf = requestAnimationFrame(step);
+    })();
+  }
+  // replace the screen; the first line is the echo, already there
+  function print(html, echo) {
+    finishTyping();
+    replOut.innerHTML = html;
+    typeOut([].slice.call(replOut.childNodes), echo ? 1 : 0);
+  }
+  function printMore(html) {
+    finishTyping();
+    var tmp = document.createElement('div'); tmp.innerHTML = html;
+    var added = [].slice.call(tmp.childNodes);
+    added.forEach(function (n) { replOut.appendChild(n); });
+    typeOut(added, 0);
+  }
   if (replIn && replOut) {
     // a small shell: help, clear, and one command it does not list. anything else is taken as a name.
     function runLine(raw) {
       var cmd = raw.trim().toLowerCase();
       replOut.setAttribute('data-touched', '1');
+      if (replOut._clr) { replOut._clr.cancel(); replOut._clr = null; }
       if (cmd === 'help') {
-        replOut.innerHTML = '<span class="c-dim">&gt; help</span>\n'
+        print('<span class="c-dim">&gt; help</span>\n'
           + '<span class="c-out">your name   say hello. it goes back up the wire.</span>\n'
           + '<span class="c-out">clear       wipe this screen</span>\n'
           + '<span class="c-out">help        this list</span>\n'
-          + '<span class="c-dim" id="replRiddle">' + (eggFound ? '// you found the one that is not on the list.' : '// one command is not on this list. every program on the monitor at the top ends in it.') + '</span>';
+          + '<span class="c-dim" id="replRiddle">' + (eggFound ? '// you found the one that is not on the list.' : '// one command is not on this list. every program on the monitor at the top ends in it.') + '</span>', true);
         return;
       }
-      if (cmd === 'clear') { replOut.innerHTML = '<span class="c-dim">// tell me who is visiting, or type </span><button type="button" class="repl-cmd" data-cmd="help">help</button>'; return; }
+      if (cmd === 'clear') {
+        // clear rolls the screen up and off, the way a terminal scrolls, and the prompt's invitation prints again
+        var fresh = '<span class="c-dim">// tell me who is visiting, or type </span><button type="button" class="repl-cmd" data-cmd="help">help</button>';
+        finishTyping();
+        if (reduce || !replOut.animate || !replOut.textContent.trim()) { print(fresh); return; }
+        if (replOut._clr) replOut._clr.cancel();
+        var roll = replOut._clr = replOut.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-1.6em)', opacity: 0 }], { duration: 200, easing: 'cubic-bezier(0.4,0,1,1)', fill: 'forwards' });
+        roll.onfinish = function () { if (replOut._clr !== roll) return; replOut._clr = null; print(fresh); roll.cancel(); };
+        return;
+      }
       if (cmd === 'nfa' || cmd === './nfa' || cmd === '.nfa') {
-        replOut.innerHTML = '<span class="c-dim">&gt; ' + cmd + '</span>\n<span class="c-out">starting the interpreter ...</span>';
+        print('<span class="c-dim">&gt; ' + cmd + '</span>\n<span class="c-out">starting the interpreter ...</span>', true);
         runEgg(); return;
       }
       var name = raw.trim().replace(/[<>&"]/g, '').slice(0, 24) || 'friend';
-      replOut.innerHTML =
-        '<span class="c-dim">&gt; ' + name + '</span>\n'
+      print('<span class="c-dim">&gt; ' + name + '</span>\n'
         + '<span class="c-out">hello, ' + name + '. thanks for reading this far.</span>\n'
-        + '<span class="c-out">now go build something.</span>';
+        + '<span class="c-out">now go build something.</span>', true);
       // the byte came down the wire to get here; the name goes back up it, to the monitor at the top
       if (signal && signal.reply && FA.Monitor && FA.Monitor.say) {
         var repl = document.getElementById('repl');
         repl.classList.remove('sent'); void repl.offsetWidth; repl.classList.add('sent');
         signal.reply(function () {
-          replOut.insertAdjacentHTML('beforeend', '\n<span class="c-dim">// sent back up the wire. the monitor at the top has your name now.</span>');
+          printMore('\n<span class="c-dim">// sent back up the wire. the monitor at the top has your name now.</span>');
         });
         FA.Monitor.say(name);
       }
@@ -2247,10 +2579,20 @@
   var cm = document.getElementById('copyMail'), mailFail = document.getElementById('mailFail');
   if (cm) cm.addEventListener('click', function () {
     var mail = cm.getAttribute('data-mail'), v = cm.querySelector('.v');
+    // copied the way you would copy it by hand: the address is selected end to end, then it says so. When it
+    // gives the address back, the selection is gone and the address types itself in again.
     function ok() {
       if (mailFail) mailFail.textContent = '';
-      cm.classList.add('copied'); v.textContent = 'copied';
-      clearTimeout(cm._t); cm._t = setTimeout(function () { cm.classList.remove('copied'); v.textContent = mail; }, 2300);
+      clearTimeout(cm._t); clearTimeout(cm._t2); cancelAnimationFrame(cm._raf);
+      function say() { cm.classList.remove('sweep'); cm.classList.add('copied'); v.textContent = 'copied'; }
+      if (reduce || cm.classList.contains('copied')) say();
+      else { v.textContent = mail; cm.classList.add('sweep'); cm._t2 = setTimeout(say, 300); }
+      cm._t = setTimeout(function () {
+        cm.classList.remove('copied');
+        if (reduce) { v.textContent = mail; return; }
+        var i = 0; v.textContent = '';
+        (function key() { i = Math.min(mail.length, i + 2); v.textContent = mail.slice(0, i); if (i < mail.length) cm._raf = requestAnimationFrame(key); })();
+      }, 2300);
     }
     function bad() { if (mailFail) mailFail.innerHTML = 'Copying is blocked here. The address is <b>' + mail + '</b>'; }
     try {
@@ -2434,6 +2776,9 @@
     ]
   });
 
+  // the light reads the wall as the room scrolls by: down the wall as the page goes down (fa/lamp.js sweep)
+  if (lamp && lamp.sweep && window.FA && FA.Reel && !reduce) FA.Reel.add(lampWrap, { start: [0, 0.8], end: [1, 0.3], update: lamp.sweep });
+
   // ---------- About: the facts hang on a rail and swing when brushed (see fa/tags.js) ----------
   if (window.FA && FA.Tags) FA.Tags.mount(document.getElementById('aboutTags'), { reduce: reduce });
 
@@ -2444,11 +2789,11 @@
     if (id === 'about' && lamp) lamp.on();
     // the wires from NFA to its tools carry the signal for a moment
     // every build sends one pulse to each of its tools (fa/stepback.js); where that cannot run, NFA's wires carry it
-    else if (id === 'skills' && !instant && !pinned) {
+    else if (id === 'skills' && !instant && !pinned && !skillsTouched) {
       if (!(window.FA && FA.Stepback && FA.Stepback.skillsWave && FA.Stepback.skillsWave())) { showConstell({ type: 'w', id: 'nfa' }, true); setTimeout(function () { if (!pinned) showConstell(null); }, 2600); }
     }
     else if (id === 'say' && !instant && replOut && !replOut.getAttribute('data-touched')) {
-      replOut.innerHTML = '<span class="c-dim">// a byte came down the wire from the monitor at the top</span>\n<span class="c-dim">// tell me who is visiting</span>';
+      print('<span class="c-dim">// a byte came down the wire from the monitor at the top</span>\n<span class="c-dim">// tell me who is visiting</span>');
     }
   });
   var signal = null;

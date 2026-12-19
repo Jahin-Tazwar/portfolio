@@ -53,7 +53,7 @@
         }).join('')
       + '</div><div class="nb-book"><article class="nb-page" id="nbPage" role="tabpanel" tabindex="0"></article></div>';
     var tabs = [].slice.call(host.querySelectorAll('[role="tab"]')), page = host.querySelector('.nb-page'), book = host.querySelector('.nb-book');
-    var cur = -1, inkAnims = [];
+    var cur = -1, inkAnims = [], bookAnim = null;
     function fill(i) {
       var c = cards[i];
       page.setAttribute('aria-labelledby', 'nbt' + i);
@@ -76,6 +76,7 @@
     }
     function show(i, how) {
       if (i === cur) return;
+      var first = cur < 0;
       var turn = how === 'pointer' && cur >= 0 && !reduce && !!Element.prototype.animate;
       if (turn) {
         // the old page becomes a loose leaf that turns away on its spine, over the new page
@@ -94,7 +95,15 @@
       }
       cur = i;
       tabs.forEach(function (t, j) { t.setAttribute('aria-selected', String(j === i)); t.tabIndex = j === i ? 0 : -1; });
+      // a story of a different length grows or shortens the book instead of making the page below jump
+      var h0 = book.offsetHeight;
+      if (bookAnim) { bookAnim.cancel(); bookAnim = null; }
       fill(i);
+      var h1 = book.offsetHeight;
+      if (Math.abs(h1 - h0) > 2 && !reduce && book.animate && !first) {
+        bookAnim = book.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 360, easing: 'cubic-bezier(0.32,0.72,0,1)' });
+        bookAnim.onfinish = function () { bookAnim = null; };
+      }
       if (how !== 'key') ink();
     }
     tabs.forEach(function (t, i) {

@@ -167,21 +167,24 @@
     sw.addEventListener('click', function () { setOn(!on, true); });
 
     // ---------- pointer ----------
+    var handT = -1e9; // never aimed by hand yet: the scroll may lead from the first frame
+    function hand() { handT = performance.now(); }
     room.addEventListener('pointermove', function (e) {
       ptr = [e.clientX, e.clientY];
+      if (e.pointerType === 'mouse' || dragging) hand();
       if (dragging) { solve(toSvg(e.clientX, e.clientY)); }
       else if (e.pointerType === 'mouse') { aimAt(e.clientX, e.clientY); tg.a1 = REST.a1 + Math.max(-9, Math.min(9, (e.clientX - room.getBoundingClientRect().left - room.clientWidth * 0.6) / 40)); }
       kick();
     }, { passive: true });
     room.addEventListener('pointerleave', function () { ptr = null; kick(); });
     grab.addEventListener('pointerdown', function (e) {
-      dragging = true; grab.setPointerCapture(e.pointerId); wrap.classList.add('grabbing'); e.preventDefault();
+      dragging = true; hand(); grab.setPointerCapture(e.pointerId); wrap.classList.add('grabbing'); e.preventDefault();
     });
     grab.addEventListener('pointermove', function (e) { if (dragging) { solve(toSvg(e.clientX, e.clientY)); kick(); } });
     function drop() { if (!dragging) return; dragging = false; wrap.classList.remove('grabbing'); }
     grab.addEventListener('pointerup', drop); grab.addEventListener('pointercancel', drop);
     // on a touch screen a tap on the wall points the light there
-    if (touch) wrap.addEventListener('click', function (e) { if (e.target === sw || e.target === grab) return; aimAt(e.clientX, e.clientY); kick(); });
+    if (touch) wrap.addEventListener('click', function (e) { if (e.target === sw || e.target === grab) return; hand(); aimAt(e.clientX, e.clientY); kick(); });
 
     // ---------- keyboard ----------
     grab.addEventListener('keydown', function (e) {
@@ -192,7 +195,7 @@
       else if (k === 'ArrowDown') tg.a1 = Math.min(-30, tg.a1 + 6);
       else if (k === 'Enter' || k === ' ') setOn(!on, true);
       else used = false;
-      if (used) { e.preventDefault(); kick(); }
+      if (used) { e.preventDefault(); hand(); kick(); }
     });
 
     // ---------- only work while the room is on screen ----------
@@ -204,7 +207,23 @@
 
     seen = true; render(0); seen = false;
     if (reduce) setOn(true);
-    return { on: function () { if (!on) setOn(true, true); } };
+    // ---------- scroll: the light reads the wall as you scroll past it ----------
+    // f, 0..1, is how far through the room the page has scrolled. The shade turns from note to note in
+    // order down the wall (scrolling down reads down), resting on each one for a while (the plateau), so a steady scroll finds them in
+    // turn. Pointing, dragging, tapping or a key takes the lamp back by hand for a few seconds.
+    function sweep(f) {
+      if (dragging || performance.now() - handT < 3500 || f <= 0 || f >= 1) return;
+      if (!notePos.length) measure();
+      var n = notePos.length; if (!n) return;
+      if (!on) setOn(true, true);
+      var order = notePos.map(function (p, i) { return i; }).sort(function (a, b) { return notePos[a][1] - notePos[b][1]; });
+      var t = f * (n - 1 + 0.6) - 0.3, i = Math.max(0, Math.min(n - 1, Math.floor(t))), u = Math.max(0, Math.min(1, t - i));
+      u = Math.max(0, Math.min(1, (u - 0.3) / 0.4)); u = u * u * (3 - 2 * u);
+      var A = notePos[order[i]], B = notePos[order[Math.min(n - 1, i + 1)]], rr = room.getBoundingClientRect();
+      aimAt(rr.left + A[0] + (B[0] - A[0]) * u, rr.top + A[1] + (B[1] - A[1]) * u);
+      kick();
+    }
+    return { on: function () { if (!on) setOn(true, true); }, sweep: sweep };
   }
 
   window.FA = window.FA || {};

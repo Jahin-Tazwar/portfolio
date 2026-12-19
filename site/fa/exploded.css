@@ -257,3 +257,9 @@
 .xv.thunk .xv-shd { animation: xvThunkShd 0.32s cubic-bezier(0.24, 1, 0.4, 1); }
 @keyframes xvThunkShd { 25% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .xv.crouch .xv-cam, .xv.thunk .xv-cam, .xv.thunk .xv-shd { animation: none; scale: 1; } }
+
+/* scrubbed by scroll: every value comes from the scroll position, so nothing may ease behind it */
+.xv.scrub .xv-cam, .xv.scrub .xv-part, .xv.scrub .xv-shd { transition: none; }
+.xv.scrub .xv-wires, .xv.scrub .xv-tags { opacity: 1; transition: none; }
+.xv.scrub .xv-tag { pointer-events: none; }
+.xv.scrolled[data-state="exploded"] .xv-wires, .xv.scrolled[data-state="exploded"] .xv-tags { opacity: 1; transition: none; }
