@@ -121,9 +121,10 @@
       + '<div class="gx-body">'
       + '<div class="gx-left">'
       + '<div class="gx-board" role="img" aria-label="Chess board. Black: king g8, bishop b4, knight f6, pawns f7, g7, h7. White: king g1, knight c3, pawns d2, e4, f2, g2, h2. Black to move.">'
-      + '<div class="gx-sqs" aria-hidden="true"></div><div class="gx-pcs" aria-hidden="true"></div><div class="gx-score" aria-hidden="true"></div></div>'
+      + '<div class="gx-sqs" aria-hidden="true"></div><div class="gx-pcs" aria-hidden="true"></div></div>'
       + '<svg class="gx-tree" viewBox="0 0 274 204" role="img" aria-label="The search as a tree: Black chooses at the top, then White, then Black, with the eight scores along the bottom." hidden></svg>'
       + '<p class="gx-tree-key" hidden>Rows, top to bottom: Black picks, White picks, Black picks, then the eight scores.</p>'
+      + '<div class="gx-score" aria-hidden="true"><span class="gs-k">White ahead</span><span class="gs-track"><i class="gs-zero"></i><i class="gs-fill"></i><span class="gs-pin"><b class="gs-v">0</b></span></span><span class="gs-k">Black ahead</span></div>'
       + '<p class="gx-say" aria-live="polite"></p>'
       + '<div class="gx-ctl"><button type="button" class="gx-btn gx-run">Watch it think</button><button type="button" class="gx-btn gx-alt gx-step">One step</button><button type="button" class="gx-btn gx-alt gx-new" hidden>New scores</button></div>'
       + '</div>'
@@ -165,9 +166,17 @@
       var last = moves[moves.length - 1];
       if (last) { sqs.querySelector('[data-sq="' + last[0] + '"]').classList.add('from'); sqs.querySelector('[data-sq="' + last[1] + '"]').classList.add('to'); }
     }
-    function score(v, tone) {
-      if (v == null) { scoreEl.className = 'gx-score'; return; }
-      scoreEl.textContent = fmt(v); scoreEl.className = 'gx-score on ' + (tone || '');
+    // the score is a balance under the board: Black's material minus White's, so the bar leans toward
+    // whoever is ahead. Between positions it keeps the last reading, dimmed, rather than vanishing
+    var span = 4, gFill = scoreEl.querySelector('.gs-fill'), gPin = scoreEl.querySelector('.gs-pin'), gV = scoreEl.querySelector('.gs-v');
+    function score(v, tone, fresh) {
+      if (fresh) { scoreEl.className = 'gx-score'; gFill.style.transform = 'scaleX(0)'; gPin.style.transform = 'translateX(0)'; gV.textContent = '0'; return; }
+      if (v == null) { scoreEl.classList.remove('on'); return; }
+      var k = Math.max(-1, Math.min(1, v / span));
+      gFill.style.transform = 'scaleX(' + k + ')';
+      gPin.style.transform = 'translateX(' + (k * 50) + '%)';
+      gV.textContent = fmt(v);
+      scoreEl.className = 'gx-score seen on ' + (v > 0 ? 'up' : v < 0 ? 'down' : 'even') + (tone === 'final' ? ' final' : '');
     }
 
     // the move list: Black's moves with White's replies under them, the way an engine prints variations
@@ -219,7 +228,8 @@
       clearTimeout(timer); token++; step = 0; read = 0; skipped = 0; rootBest = null; rootBestV = -Infinity;
       tree = mode === 'chess' ? chessTree() : numbersTree(leaves);
       run = search(tree); total = leavesUnder(tree, 0).length;
-      drawList(); showPath(0); score(null); windowAt(-Infinity, Infinity);
+      span = Math.max(1, Math.max.apply(null, tree.filter(function (n) { return !n.kids.length; }).map(function (n) { return Math.abs(n.v); })));
+      drawList(); showPath(0); score(null, null, true); windowAt(-Infinity, Infinity);
       // an SVG element has no hidden property, so the attribute is set by hand
       if (mode === 'chess') treeSvg.setAttribute('hidden', ''); else treeSvg.removeAttribute('hidden');
       q('.gx-tree-key').hidden = mode === 'chess';
@@ -295,7 +305,7 @@
         }
         if (tNode[0]) tNode[0].classList.add('best');
       }
-      if (mode === 'chess') { showPath(b); score(run.value, 'up'); }
+      if (mode === 'chess') { showPath(b); score(run.value, 'final'); }
       say.textContent = (mode === 'chess' ? 'It plays ' + line(b) + ', worth ' + fmt(run.value) + '.' : 'Black’s best line is worth ' + fmt(run.value) + '.')
         + ' It scored ' + read + ' of the ' + total + ' positions; plain minimax would score all ' + total + '.';
       runBtn.disabled = false; runBtn.textContent = 'Watch it again'; stepBtn.disabled = true;
@@ -324,7 +334,7 @@
       b.addEventListener('click', function () {
         var m = b.getAttribute('data-m'); if (m === mode) return;
         mode = m; modeBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        reset();
+        if (window.FA && FA.Stage && !reduce) { token++; clearTimeout(timer); FA.Stage.fade(q('.gx-body'), reset); } else reset();
       });
     });
     if (reduce) host.querySelector('.gx').classList.add('still');

@@ -24,7 +24,12 @@
   function say(svg, i) {
     var fc = svg.parentNode.querySelector('.hd-say'), s = fc.children[i || 0];
     while (!s) { fc.appendChild(document.createElement('span')); s = fc.children[i || 0]; }
-    return { set textContent(v) { s.textContent = v; } };
+    // a new sentence fades in where the old one stood; the box keeps its height (see reserve below)
+    return { set textContent(v) {
+      if (s.textContent === v) return;
+      s.textContent = v;
+      if (v && s.animate && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) s.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+    } };
   }
   // a caption that changes as the drawing plays would grow and shrink the page under the reader (and
   // under any jump aimed below it), so it keeps the height of its tallest state from the start

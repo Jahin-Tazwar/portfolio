@@ -99,7 +99,7 @@
       + '<div class="xv-tags" aria-hidden="true"></div>'
       + '<div class="xv-hud"><button type="button" class="xv-go" aria-pressed="false">Take it apart</button>'
       + '<span class="xv-hint">' + hintFor('assembled') + '</span>'
-      + '<button type="button" class="xv-reset" hidden>Reset view</button></div>'
+      + '<button type="button" class="xv-reset">Reset view</button></div>'
       + '<div class="xv-title" aria-hidden="true"><span><b>' + esc(proj.name) + '</b></span><span>drawn from the source</span>'
       + (unbuilt ? '<span class="xv-key"><i></i>not built yet</span>' : '') + '</div>'
       + '</div>'
@@ -402,7 +402,8 @@
       if (sel != null) { sel = null; place(false); track(500); paintSel(); notes(); draw(); }
     });
     function viewChanged() {
-      resetBtn.hidden = Math.abs(yaw - base) < 0.5 && Math.abs(pitch - PITCH) < 0.5;
+      // the button keeps its place and fades, so the row it sits in never shifts
+      resetBtn.classList.toggle('on', !(Math.abs(yaw - base) < 0.5 && Math.abs(pitch - PITCH) < 0.5));
       cam.style.transform = camTransform(); draw();
     }
     if (!touch) {

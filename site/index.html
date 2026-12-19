@@ -819,12 +819,12 @@
     #orbit .obj:nth-child(7) { left: 66% !important; top: 74.5% !important; }
   }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=46">
-<link rel="stylesheet" href="fa/margins.css?v=46">
-<link rel="stylesheet" href="fa/cursor.css?v=46">
-<link rel="stylesheet" href="fa/alive.css?v=46">
-<link rel="stylesheet" href="fa/bench.css?v=46">
-<link rel="stylesheet" href="fa/stepback.css?v=46">
+<link rel="stylesheet" href="fa/exploded.css?v=47">
+<link rel="stylesheet" href="fa/margins.css?v=47">
+<link rel="stylesheet" href="fa/cursor.css?v=47">
+<link rel="stylesheet" href="fa/alive.css?v=47">
+<link rel="stylesheet" href="fa/bench.css?v=47">
+<link rel="stylesheet" href="fa/stepback.css?v=47">
 </head>
 <body>
 
@@ -1090,24 +1090,25 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/motion.js?v=46"></script>
-<script src="fa/dive.js?v=46"></script>
-<script src="fa/flourish.js?v=46"></script>
-<script src="fa/bench.js?v=46"></script>
-<script src="fa/projects.js?v=46"></script>
-<script src="fa/hard.js?v=46"></script>
-<script src="fa/tags.js?v=46"></script>
-<script src="fa/journey.js?v=46"></script>
-<script src="fa/notebook.js?v=46"></script>
-<script src="fa/exploded.js?v=46"></script>
-<script src="fa/alphabeta.js?v=46"></script>
-<script src="fa/margins.js?v=46"></script>
-<script src="fa/entrance.js?v=46"></script>
-<script src="fa/cursor.js?v=46"></script>
-<script src="fa/signal.js?v=46"></script>
-<script src="fa/lamp.js?v=46"></script>
-<script src="fa/toss.js?v=46"></script>
-<script src="fa/stepback.js?v=46"></script>
+<script src="fa/motion.js?v=47"></script>
+<script src="fa/dive.js?v=47"></script>
+<script src="fa/flourish.js?v=47"></script>
+<script src="fa/stage.js?v=47"></script>
+<script src="fa/bench.js?v=47"></script>
+<script src="fa/projects.js?v=47"></script>
+<script src="fa/hard.js?v=47"></script>
+<script src="fa/tags.js?v=47"></script>
+<script src="fa/journey.js?v=47"></script>
+<script src="fa/notebook.js?v=47"></script>
+<script src="fa/exploded.js?v=47"></script>
+<script src="fa/alphabeta.js?v=47"></script>
+<script src="fa/margins.js?v=47"></script>
+<script src="fa/entrance.js?v=47"></script>
+<script src="fa/cursor.js?v=47"></script>
+<script src="fa/signal.js?v=47"></script>
+<script src="fa/lamp.js?v=47"></script>
+<script src="fa/toss.js?v=47"></script>
+<script src="fa/stepback.js?v=47"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1519,6 +1520,19 @@
   var NEWTAB = '<span class="sr"> (opens in a new tab)</span>';
 
   // NFA: the token rules of lexer.c, re-written in JavaScript for this page
+  // an output that is re-made on each press: only the pieces that changed come in, left to right, the way
+  // a lexer or an encoder reads, so a small edit shows exactly what it changed
+  function scanIn(out, html) {
+    var before = [].map.call(out.children, function (c) { return c.outerHTML; });
+    out.innerHTML = html;
+    if (reduce || !Element.prototype.animate || !before.length) return;
+    var kids = [].slice.call(out.children), changed = kids.filter(function (c, i) { return c.outerHTML !== before[i]; });
+    var step = changed.length > 1 ? Math.min(26, 240 / (changed.length - 1)) : 0;
+    changed.forEach(function (c, k) {
+      c.animate([{ opacity: 0, transform: 'translateY(5px) scale(0.96)', filter: 'blur(2px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
+        { duration: 240, delay: k * step, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' });
+    });
+  }
   function expNFA() {
     return '<div class="opr"><p class="lead">Type a line of NFA and watch it split into tokens. These are the token rules from <code>lexer.c</code>, re-written in JavaScript for this page.</p>'
       + '<div class="row"><input id="nfaIn" value="let x = len([6, 7]) * 21" aria-label="A line of NFA source" spellcheck="false" autocomplete="off" maxlength="60" /><button type="button" class="mini-btn" id="nfaGo">Tokenize</button></div>'
@@ -1542,7 +1556,7 @@
         else { cls = 't-err'; why = 'unknown: the lexer has no token for this'; }
         html += '<span class="' + cls + '" title="' + why + '">' + escapeHtml(tk) + '</span>';
       }
-      out.innerHTML = html || '<span style="color:#6a5f48">nothing to tokenize</span>';
+      scanIn(out, html || '<span style="color:#6a5f48">nothing to tokenize</span>');
     }
     go.addEventListener('click', lex); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') lex(); });
     lex();
@@ -1570,7 +1584,7 @@
       if (a === null || c === null) { out.innerHTML = ''; note.textContent = 'An INTEGER here is a signed 32-bit whole number, from -2147483648 to 2147483647.'; return; }
       var txt = new TextEncoder().encode(B.value);
       var groups = [[le32(a), 'hot', 'id'], [le32(txt.length), 'len', 'name length'], [Array.prototype.slice.call(txt), '', 'name, UTF-8'], [le32(c), 'hot', 'age']];
-      out.innerHTML = groups.map(function (g) { return g[0].map(function (x) { return '<b class="' + g[1] + '" title="' + g[2] + '">' + hx(x) + '</b>'; }).join(''); }).join('');
+      scanIn(out, groups.map(function (g) { return g[0].map(function (x) { return '<b class="' + g[1] + '" title="' + g[2] + '">' + hx(x) + '</b>'; }).join(''); }).join(''));
       note.textContent = '4 bytes id, little-endian, then a 4-byte length, ' + txt.length + ' bytes of text and 4 bytes age: ' + (12 + txt.length) + ' bytes.';
     }
     go.addEventListener('click', enc);
@@ -1638,11 +1652,12 @@
       + (tabs ? '<div class="fx-tabs" role="tablist" aria-label="' + escapeHtml(p.name) + '">'
         + '<button type="button" role="tab" id="fxTabView-' + id + '" aria-controls="fxPanel-' + id + '" aria-selected="true">How it&rsquo;s built</button>'
         + '<button type="button" role="tab" id="fxTabTry-' + id + '" aria-controls="fxTry-' + id + '" aria-selected="false" tabindex="-1">Try it</button></div>' : '')
+      + (tabs ? '<div class="fx-stage">' : '')
       + '<div class="fx-panel" id="fxPanel-' + id + '"' + (tabs ? ' role="tabpanel" aria-labelledby="fxTabView-' + id + '"' : '') + '>'
         + '<p class="how">' + p.blurb + '</p>'
         + '<div class="chips">' + p.chips.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>'
         + '<div class="fx-view"></div></div>'
-      + (tabs ? '<div id="fxTry-' + id + '" class="fx-try" role="tabpanel" aria-labelledby="fxTabTry-' + id + '" hidden></div>' : '')
+      + (tabs ? '<div id="fxTry-' + id + '" class="fx-try" role="tabpanel" aria-labelledby="fxTabTry-' + id + '" hidden></div></div>' : '')
       + (codeUp ? '' : '<div class="acts">' + actsHtml(p) + '</div>')
       + '</div>';
   }
@@ -1689,13 +1704,18 @@
     if (t.flag) wakeTray(t);
     var tv = document.getElementById('fxTabView-' + p.id), tt = document.getElementById('fxTabTry-' + p.id);
     if (tv && tt) {
+      var stageEl = el.querySelector('.fx-stage'), tabSt = {}, placeThumb = FA.Stage ? FA.Stage.thumb(tv.parentNode) : function () {};
       t.show = function (which, focus) {
-        var on = which === 'try';
+        var on = which === 'try', was = tt.getAttribute('aria-selected') === 'true';
         tv.setAttribute('aria-selected', String(!on)); tt.setAttribute('aria-selected', String(on));
         tv.tabIndex = on ? -1 : 0; tt.tabIndex = on ? 0 : -1;
-        t.panel.hidden = on; t.tryEl.hidden = !on;
+        placeThumb();
         if (on) buildTry(p, t);
         if (focus) (on ? tt : tv).focus();
+        if (on === was && !tabSt.anims) return;
+        // Try it sits to the right of How it's built, so going to it moves the stage left
+        if (FA.Stage) FA.Stage.tabs(stageEl, on ? t.panel : t.tryEl, on ? t.tryEl : t.panel, on ? 1 : -1, tabSt);
+        else { t.panel.hidden = on; t.tryEl.hidden = !on; }
       };
       tv.addEventListener('click', function () { t.show('view'); });
       tt.addEventListener('click', function () { t.show('try'); });
@@ -1704,18 +1724,73 @@
       }); });
     }
   });
-  // the smaller builds open one tray at a time, under the row of cards
-  function openAlso(id, open) {
-    projects.slice(FLAGS).forEach(function (q) {
-      var t = trays[q.id], on = open && q.id === id, b = t.card && t.card.querySelector('.also-open');
-      t.el.hidden = !on; if (b) { b.setAttribute('aria-expanded', String(on)); b.textContent = on ? 'Put it back' : 'Take it apart'; }
-      if (t.card) t.card.classList.toggle('open', on);
-      if (on) wakeTray(t);
-    });
+  // the smaller builds open one tray at a time. On a wide screen the trays sit under the row of cards and
+  // each one grows out of its own card's column; on a narrow one the cards stack, so the tray opens right
+  // under the card it came from. Closing folds it back into the card and brings that card back into view.
+  var alsoWrap = document.querySelector('.also-trays'), alsoGrid = document.querySelector('.also-grid'), alsoOpen = null;
+  var narrowMq = window.matchMedia('(max-width: 720px)');
+  function alsoRec(id) { var t = trays[id]; return t.rec || (t.rec = { el: t.el, card: t.card, anims: [] }); }
+  function alsoLabel(id, on) {
+    var t = trays[id], b = t.card && t.card.querySelector('.also-open');
+    if (b) { b.setAttribute('aria-expanded', String(on)); b.textContent = on ? 'Put it back' : 'Take it apart'; }
+    if (t.card) t.card.classList.toggle('open', on);
   }
+  function placeAlso(id) {
+    // where the shared box belongs for this card: after the card when stacked, after the grid when not
+    var want = narrowMq.matches && id ? trays[id].card : alsoGrid;
+    if (alsoWrap.previousElementSibling !== want) want.after(alsoWrap);
+  }
+  function openAlso(id, open, opts) {
+    opts = opts || {};
+    var S = FA.Stage, prev = alsoOpen;
+    if (!S) { projects.slice(FLAGS).forEach(function (q) { var on = open && q.id === id; trays[q.id].el.hidden = !on; alsoLabel(q.id, on); if (on) wakeTray(trays[q.id]); }); alsoOpen = open ? id : null; return; }
+    if (open && prev === id) return;
+    if (!open && prev !== id) return;
+    if (!open) {
+      alsoOpen = null; alsoLabel(id, false);
+      var card = trays[id].card, ct = card.getBoundingClientRect().top;
+      S.close(alsoRec(id), alsoWrap, 0);
+      // reading inside the tray when it closes: the page goes back up to the card that holds it
+      if (!opts.stay && ct < 64) scrollToY(ct + window.scrollY - 90);
+      return;
+    }
+    alsoOpen = id;
+    if (prev) alsoLabel(prev, false);
+    alsoLabel(id, true);
+    wakeTray(trays[id]);
+    var go = function (from) {
+      placeAlso(id);
+      S.open(alsoRec(id), alsoWrap, from);
+      if (opts.reveal) {
+        // show the top of the tray, but never push the card's own button off the screen
+        var top = trays[id].el.getBoundingClientRect().top, btn = trays[id].card.querySelector('.also-open').getBoundingClientRect().top;
+        var d = Math.min(top - window.innerHeight * 0.6, btn - 110);
+        if (d > 40) scrollToY(window.scrollY + d);
+      }
+    };
+    if (prev) {
+      var h0 = alsoWrap.getBoundingClientRect().height;
+      if (narrowMq.matches) {
+        var card = trays[id].card;
+        if (trays[prev].card.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING) {
+          // the open tray is above the card you tapped: take it away in the same frame and move the page
+          // by what it took, so the card does not move under your finger; then the new tray unfolds
+          var t0 = card.getBoundingClientRect().top;
+          S.hide(alsoRec(prev), alsoWrap);
+          var y = window.scrollY + card.getBoundingClientRect().top - t0;
+          window.scrollTo({ top: y, behavior: 'instant' }); if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+          go();
+        } else S.close(alsoRec(prev), alsoWrap, 0, function () { if (alsoOpen === id) go(); });
+      }
+      else { placeAlso(id); S.close(alsoRec(prev), alsoWrap, null); go(h0); }
+    } else go();
+  }
+  // a stacked tray goes back under the row if the screen widens, and the other way round
+  (narrowMq.addEventListener ? narrowMq.addEventListener.bind(narrowMq, 'change') : narrowMq.addListener.bind(narrowMq))(function () { placeAlso(alsoOpen); });
   [].forEach.call(document.querySelectorAll('.also-open'), function (b) {
-    b.addEventListener('click', function () { var id = b.closest('[data-build-id]').getAttribute('data-build-id'); railTouched = true; openAlso(id, b.getAttribute('aria-expanded') !== 'true'); });
+    b.addEventListener('click', function () { var id = b.closest('[data-build-id]').getAttribute('data-build-id'); railTouched = true; openAlso(id, b.getAttribute('aria-expanded') !== 'true', { reveal: true }); });
   });
+  if (FA.Stage) FA.Stage.drawers(projects.slice(0, FLAGS).map(function (p) { return trays[p.id] && trays[p.id].el; }).filter(Boolean));
   function scrollToY(y) { if (lenis) lenis.scrollTo(y, { duration: reduce ? 0 : 0.9, force: true }); else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' }); }
   // a way in at the top of a close-up opens its tray's panel and brings it into view
   [].forEach.call(document.querySelectorAll('.sp-head [data-go]'), function (b) {
@@ -1852,7 +1927,13 @@
     });
     w.tools.forEach(function (tn) { var te = toolsEl.querySelector('[data-t="' + tn + '"]'); if (te) targets.push(te); });
     link(el, targets, animate);
-    snote.innerHTML = workNote(w);
+    setNote(workNote(w));
+  }
+  // the readout changes on every hover, so it only settles in: a short opacity step, never a move
+  function setNote(html) {
+    if (snote.innerHTML === html) return;
+    snote.innerHTML = html;
+    if (!reduce && snote.animate) snote.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' });
   }
   function workNote(w) { return '<b>' + w.name + '</b> was built with ' + w.tools.join(', ') + '.'; }
   function toolNote(tn) {
@@ -1873,7 +1954,7 @@
     var te = toolsEl.querySelector('[data-t="' + tn + '"]');
     // a tool calls back to every build that used it, so the pulses run from the tool to the builds
     link(te, used.map(function (w) { return worksEl.querySelector('[data-w="' + w.id + '"]'); }), animate);
-    snote.innerHTML = toolNote(tn);
+    setNote(toolNote(tn));
   }
   function resetConstell() {
     worksEl.querySelectorAll('.wk').forEach(function (x) { x.classList.remove('dim', 'hot'); });
@@ -1885,7 +1966,7 @@
   // nothing picked: the readout invites a first pick, and every connection shows as a faint, still loom
   var constellEl = document.getElementById('constell'), loom = document.getElementById('loom');
   function defaultNote() {
-    snote.innerHTML = 'Pick a build to light the tools behind it, or <button type="button" class="sk-start" data-w="' + works[0].id + '">start with ' + works[0].name + '</button>';
+    setNote('Pick a build to light the tools behind it, or <button type="button" class="sk-start" data-w="' + works[0].id + '">start with ' + works[0].name + '</button>');
   }
   // the loom only crosses the space between the two groups, never behind a chip, so it cannot read as
   // one build wired to the next. It runs from the end of each build row to the edge of the tools column.

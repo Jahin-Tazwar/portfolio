@@ -401,10 +401,28 @@
 .gx-pcs .pc.w { color: #fbf6e8; -webkit-text-stroke: 1.2px #1e1b16; paint-order: stroke fill; text-shadow: 0 2px 2px rgba(0,0,0,0.35); }
 .gx-pcs .pc.b { color: #1e1b16; text-shadow: 0 1px 0 rgba(255,255,255,0.25); }
 .gx-pcs .pc.gone { opacity: 0; }
-.gx-score { position: absolute; left: 0.35rem; top: 0.35rem; z-index: 2; min-width: 2.6rem; padding: 0.25rem 0.55rem; border-radius: 8px; text-align: center; font: 800 1.15rem var(--display); color: #1a130a; background: var(--dusk-1);
-  box-shadow: 0 6px 14px rgba(0,0,0,0.4); opacity: 0; transform: translateY(4px) scale(0.96); transition: opacity 0.18s ease-out, transform 0.18s ease-out; font-variant-numeric: tabular-nums; }
-.gx-score.on { opacity: 1; transform: none; }
-.gx-score.up { background: #8fd3ae; } .gx-score.down { background: #ec8a79; }
+.gx-score { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; margin: 0.9rem 0 0; font: 500 0.7rem var(--mono); color: #8a8068; }
+.gx.numbers .gx-score { margin-top: 0.4rem; }
+/* a phone has no room for the labels beside the bar: they sit over its two ends */
+@media (max-width: 520px) {
+  .gx-score { grid-template-columns: 1fr 1fr; row-gap: 0.15rem; }
+  .gx-score .gs-k:last-child { grid-column: 2; grid-row: 1; text-align: right; }
+  .gs-track { grid-column: 1 / -1; grid-row: 2; }
+}
+.gs-track { position: relative; height: 26px; }
+.gs-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 4px; background: rgba(255,255,255,0.08); }
+.gs-zero { position: absolute; left: 50%; top: 4px; bottom: 4px; width: 1px; background: rgba(255,255,255,0.28); }
+.gs-fill { position: absolute; left: 50%; top: 50%; width: 50%; height: 4px; margin-top: -2px; border-radius: 0 4px 4px 0; transform-origin: 0 50%; transform: scaleX(0);
+  background: #cbbfa8; transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.3s ease, opacity 0.3s ease; }
+.gs-pin { position: absolute; inset: 0 1.3rem; transform: translateX(0); transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1); pointer-events: none; }
+.gs-v { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 2.2em; padding: 0.12rem 0.4rem; border-radius: 6px; text-align: center;
+  font: 700 0.82rem var(--mono); font-variant-numeric: tabular-nums; color: #8a8068; background: #1b1710; box-shadow: 0 0 0 1px rgba(255,255,255,0.14); transition: color 0.3s ease, box-shadow 0.3s ease; }
+.gx-score.seen .gs-fill { opacity: 0.45; }
+.gx-score.on .gs-fill { opacity: 1; }
+.gx-score.up .gs-fill { background: #8fd3ae; } .gx-score.down .gs-fill { background: #e3a08f; }
+.gx-score.on .gs-v { color: #f3ead6; }
+.gx-score.on.up .gs-v { box-shadow: 0 0 0 1px rgba(143,211,174,0.6); } .gx-score.on.down .gs-v { box-shadow: 0 0 0 1px rgba(227,160,143,0.6); }
+.gx-score.final .gs-v { color: #1a130a; background: #8fd3ae; box-shadow: none; }
 /* random scores: the same search drawn as a tree, sized so its numbers stay 12px or more on a phone */
 .gx-tree { display: block; width: 100%; max-width: 380px; height: auto; overflow: visible; }
 .gx-tree-key { margin: 0.5rem 0 0; font-size: 0.85rem; line-height: 1.45; color: #cbbfa8; }
@@ -461,7 +479,7 @@
 .gx-notes p { margin: 0; font-size: 0.86rem; line-height: 1.55; color: #cbbfa8; }
 .gx-notes b { color: #fff; }
 .gx-notes code { font-family: var(--mono); font-size: 0.8rem; color: #ffd38a; white-space: nowrap; }
-.gx.still .gx-pcs .pc, .gx.still .gx-score { transition: none; }
+.gx.still .gx-pcs .pc, .gx.still .gs-fill, .gx.still .gs-pin, .gx.still .gs-v { transition: none; }
 .gx.still .gx-board.cutflash { animation: none; }
 @media (max-width: 640px) {
   .gx-body, .gx.numbers .gx-body, .gx-notes { grid-template-columns: minmax(0, 1fr); }
@@ -469,7 +487,7 @@
   .gx-say { min-height: 4.6em; }
   .gx-ctl .gx-btn { flex: 1 1 auto; }
 }
-@media (prefers-reduced-motion: reduce) { .gx-pcs .pc, .gx-score { transition: none; } .gx-board.cutflash { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gx-pcs .pc, .gs-fill, .gs-pin, .gs-v { transition: none; } .gx-board.cutflash { animation: none; } }
 
 /* Curiosity: a hover only previews (dashed); a pick is drawn solid. On a phone the answer opens under its question. */
 .thread.prev path { stroke-dasharray: 2 5; opacity: 0.7; }
