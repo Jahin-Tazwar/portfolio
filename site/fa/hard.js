@@ -9,13 +9,13 @@
   var NS = 'http://www.w3.org/2000/svg';
   var COPY = {
     nfa: 'Text has to become something a machine can do. The parser, not luck, decides that <code>2 * 3</code> happens before the <code>1 +</code>.',
-    gambit: 'Chess branches fast: 20 first moves, 400 positions once both sides have moved, and 197,281 four plies deep. No search reads them all, so alpha-beta has to prove which ones it may skip.',
+    gambit: 'Chess branches fast. Counted in full, before any pruning, there are 20 lines one ply deep, 400 two plies deep and 197,281 four plies deep. No search reads them all, so alpha-beta has to prove which branches it may skip.',
     nfadb: 'A database file outlives the program that wrote it, so every open starts by distrusting it. A page torn by a crash in the middle of a write is the case it does not catch yet.',
     drawer: 'Android is built to stop apps running in the background. This phone\'s power manager took Termux\'s wake lock away about ten seconds after every grab, and a vendor service froze Termux outright. Each fix was found in the phone\'s own logs.'
   };
   var SAY = {
     nfa: 'print(1 + 2 * 3) is split into tokens, parsed into a tree with the multiplication lower down, and evaluated: 2 times 3 is 6, 1 plus 6 is 7, and 7 is printed.',
-    gambit: 'A sketch, not to scale: one position fans out into 20 moves, then 400, 8,902 and 197,281 positions, and most branches are crossed out as pruned.',
+    gambit: 'A sketch, not to scale: one position fans out into 20 lines, then 400, 8,902 and 197,281 counted in full, and most branches are crossed out as pruned.',
     nfadb: 'A checker reads a file header: magic bytes, version, page size and a whole number of pages all pass, and the file opens. A second file fails on its magic bytes and is refused.',
     drawer: 'A sketch of twelve minutes, not a log: twice the power manager takes the wake lock away, and each time the next heartbeat takes it back. Minutes seven to ten run on battery during a power cut, and the heartbeat keeps its beat.'
   };
@@ -25,6 +25,26 @@
     var fc = svg.parentNode.querySelector('.hd-say'), s = fc.children[i || 0];
     while (!s) { fc.appendChild(document.createElement('span')); s = fc.children[i || 0]; }
     return { set textContent(v) { s.textContent = v; } };
+  }
+  // a caption that changes as the drawing plays would grow and shrink the page under the reader (and
+  // under any jump aimed below it), so it keeps the height of its tallest state from the start
+  var reserved = [];
+  function measure(fc) {
+    var keep = [].map.call(fc.children, function (c) { return c.textContent; }), mh = 0;
+    fc.setAttribute('aria-live', 'off'); fc.style.minHeight = '';
+    fc._sets.forEach(function (set) {
+      set.forEach(function (t, i) { var c = fc.children[i]; while (!c) { fc.appendChild(document.createElement('span')); c = fc.children[i]; } c.textContent = t; });
+      for (var j = set.length; j < fc.children.length; j++) fc.children[j].textContent = '';
+      mh = Math.max(mh, fc.offsetHeight);
+    });
+    [].forEach.call(fc.children, function (c, i) { c.textContent = keep[i] || ''; });
+    if (mh) fc.style.minHeight = mh + 'px';
+    fc.setAttribute('aria-live', 'polite');
+  }
+  function reserve(svg, sets) {
+    var fc = svg.parentNode.querySelector('.hd-say'); if (!fc) return;
+    fc._sets = sets; reserved.push(fc); measure(fc);
+    if (window.ResizeObserver && !fc._ro) { var w = 0; fc._ro = new ResizeObserver(function () { if (fc.offsetWidth && fc.offsetWidth !== w) { w = fc.offsetWidth; measure(fc); } }); fc._ro.observe(fc); }
   }
   function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
   function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
@@ -135,7 +155,7 @@
     var nums = COUNTS.map(function (c, i) {
       var t = el('text', { x: W + 14, y: Y[i] + 4, class: 'hd-num' }, svg); t.textContent = c; return t;
     });
-    el('text', { x: W + 14, y: 128, class: 'hd-cap' }, svg).textContent = 'positions';
+    el('text', { x: W + 14, y: 128, class: 'hd-cap' }, svg).textContent = 'lines, unpruned';
     say(svg).textContent = 'A sketch, not to scale. Crossed-out branches are the ones alpha-beta may skip.';
     function rest() {
       lines.forEach(function (L) { L.forEach(function (l) { l.el.style.strokeDasharray = ''; l.el.style.strokeDashoffset = ''; l.el.classList.toggle('cut', l.pruned); }); });
@@ -168,6 +188,7 @@
 
   // ---------- NFA-DB: the file has to prove itself ----------
   function nfadb(svg) {
+    var TOP = 'Top file: every check passes, so it opens.', BOTTOM = 'Bottom file: the magic bytes are wrong, so it is refused and nothing is read.';
     var F = [['magic'], ['version'], ['page size'], ['length']];
     function file(y, bad) {
       var g = el('g', { class: 'hd-file' + (bad ? ' bad' : '') }, svg);
@@ -184,12 +205,13 @@
       return { g: g, cells: cells, lab: lab, y: y };
     }
     var good = file(4), bad = file(64, true);
+    reserve(svg, [[TOP, BOTTOM]]);
     var head = el('rect', { x: 2, y: 1, width: 62, height: 28, rx: 3, class: 'hd-head' }, svg);
     function rest() {
       good.cells.forEach(function (c) { c.setAttribute('class', 'hd-cell ok'); });
       bad.cells.forEach(function (c, i) { c.setAttribute('class', 'hd-cell' + (i === 0 ? ' no' : '')); });
-      good.lab.textContent = 'Top file: every check passes, so it opens.';
-      bad.lab.textContent = 'Bottom file: the magic bytes are wrong, so it is refused and nothing is read.';
+      good.lab.textContent = TOP;
+      bad.lab.textContent = BOTTOM;
       head.style.opacity = 0; bad.g.style.opacity = 0.55;
     }
     function play() {
@@ -202,11 +224,11 @@
         timers.push(setTimeout(function () { f.cells[i].setAttribute('class', 'hd-cell ' + (ok ? 'ok' : 'no')); }, at + 180));
       }
       for (var i = 0; i < 4; i++) { check(good, i, true, t); t += 330; }
-      timers.push(setTimeout(function () { good.lab.textContent = 'Top file: every check passes, so it opens.'; }, t));
+      timers.push(setTimeout(function () { good.lab.textContent = TOP; }, t));
       t += 500;
       check(bad, 0, false, t);
       timers.push(setTimeout(function () {
-        bad.lab.textContent = 'Bottom file: the magic bytes are wrong, so it is refused and nothing is read.';
+        bad.lab.textContent = BOTTOM;
         anims.push(bad.g.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 380, easing: 'ease-out' }));
         anims.push(bad.g.animate([{ opacity: 1 }, { opacity: 0.55 }], { duration: 400, delay: 420, fill: 'forwards' }));
         anims.push(head.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 300, fill: 'forwards' }));
@@ -219,6 +241,10 @@
 
   // ---------- Drawer Cloud: keeping a beat on a phone built to sleep ----------
   function drawer(svg) {
+    var C_REST1 = 'Red: the power manager took the wake lock. Green: the heartbeat had it back within the minute.',
+      C_REST2 = 'Shaded: a power cut. The phone runs on its battery and the beat does not stop.',
+      C_TOOK = 'The power manager took the wake lock. The next heartbeat sees it is gone and takes it back.',
+      C_CUT = 'A power cut: the phone carries on, on its battery.', C_BACK = 'Power is back. No beat was missed.';
     var N = 12, X0 = 72, W = 22, CUT = [2, 8], BAT = [6, 10];
     [['wake lock', 22], ['heartbeat', 58], ['power', 94]].forEach(function (l) { el('text', { class: 'hd-cap', x: 0, y: l[1] }, svg).textContent = l[0]; });
     // power: the mains line, broken by a stretch on battery
@@ -235,13 +261,14 @@
       beats.push(el('path', { class: 'hd-beat', d: 'M' + (cx - 9) + ' 54h5l2-8l2.5 14l2-6h6.5' }, svg));
     }
     var cap = say(svg, 0), cap2 = say(svg, 1);
+    reserve(svg, [[C_REST1, C_REST2], [C_TOOK, C_CUT], [C_TOOK, C_BACK]]);
     function settle(i) { return CUT.indexOf(i) >= 0 ? 'hd-cell no' : 'hd-cell ok'; }
     function rest() {
       cells.forEach(function (c, i) { c.setAttribute('class', settle(i)); });
       beats.forEach(function (b) { b.setAttribute('class', 'hd-beat on'); });
       batt.style.opacity = 1; bt.style.opacity = 1;
-      cap.textContent = 'Red: the power manager took the wake lock. Green: the heartbeat had it back within the minute.';
-      cap2.textContent = 'Shaded: a power cut. The phone runs on its battery and the beat does not stop.';
+      cap.textContent = C_REST1;
+      cap2.textContent = C_REST2;
     }
     function play() {
       var anims = [], t = 300;
@@ -253,13 +280,13 @@
         timers.push(setTimeout(function () {
           b.setAttribute('class', 'hd-beat on');
           cells[i].setAttribute('class', 'hd-cell ok');
-          if (CUT.indexOf(i - 1) >= 0) cap.textContent = 'The power manager took the wake lock. The next heartbeat sees it is gone and takes it back.';
+          if (CUT.indexOf(i - 1) >= 0) cap.textContent = C_TOOK;
           if (i === BAT[0]) {
-            cap2.textContent = 'A power cut: the phone carries on, on its battery.';
+            cap2.textContent = C_CUT;
             anims.push(batt.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'forwards' }));
             anims.push(bt.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'forwards' }));
           }
-          if (i === BAT[1]) cap2.textContent = 'Power is back. No beat was missed.';
+          if (i === BAT[1]) cap2.textContent = C_BACK;
           anims.push(b.animate([{ strokeWidth: 2.6 }, { strokeWidth: 1.4 }], { duration: 300, easing: EASE }));
         }, t));
         if (CUT.indexOf(i) >= 0) timers.push(setTimeout(function () {

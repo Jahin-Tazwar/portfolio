@@ -30,7 +30,7 @@
       var a = nodes[e[0]], b = nodes[e[1]];
       return '<line style="--e:' + i + '" x1="' + a[1] + '" y1="' + a[2] + '" x2="' + b[1] + '" y2="' + b[2] + '" pathLength="1"/>';
     }).join('') + '</svg>';
-    return '<div class="pl" role="img" aria-label="print(1 + 2 * 3) is split into eight tokens, parsed into a tree with the multiplication below the addition, and evaluated to print 7.">'
+    return '<div class="pl" role="img" aria-label="A worked trace, drawn for this page: print(1 + 2 * 3) is split into eight tokens, parsed into a tree with the multiplication below the addition, and evaluated to print 7.">'
       + '<div class="pl-row pl-r0"><span class="pl-lab">source</span><div class="pl-src"><code>print(1 + 2 * 3)</code></div></div>'
       + '<div class="pl-row pl-r1"><span class="pl-lab">tokens</span><div class="pl-toks">' + toks.map(function (t, i) {
           return '<span class="tk tk-' + t[1] + '" style="--t:' + i + '"><b>' + esc(t[0]) + '</b><i>' + t[1] + '</i></span>';
@@ -39,7 +39,7 @@
           return '<span class="nd nd-' + n[3] + '" style="--n:' + i + ';left:' + n[1] + '%;top:' + n[2] + '%">' + esc(n[0]) + '</span>';
         }).join('') + '<span class="pl-note">The parser puts <code>*</code> below <code>+</code>, so it happens first.</span></div></div>'
       + '<div class="pl-row pl-r3"><span class="pl-lab">value</span><div class="pl-val"><span class="pl-gt">&gt;</span><b>7</b></div></div>'
-      + '</div>';
+      + '</div><p class="pl-cap">A worked trace of one line, drawn for this page. The interpreter itself runs on the NFA site, and its token rules run under Try it below.</p>';
   }
 
   // ---------- Gambit: the board, and how fast it branches ----------
@@ -53,17 +53,20 @@
       else if (r === 6) piece = '<span class="pc w">&#9823;</span>';
       else if (r === 7) piece = '<span class="pc w">' + back[c] + '</span>';
       // every square White's twenty first moves can land on: both ranks in front of the pawns
-      var dot = (r === 4 || r === 5) ? '<i class="mv" style="--m:' + ((5 - r) * 8 + c) + '"></i>' : '';
+      // the sixteen squares White's twenty first moves reach; a3, c3, f3 and h3 a knight can reach too
+      var kn = r === 5 && (c === 0 || c === 2 || c === 5 || c === 7);
+      var dot = (r === 4 || r === 5) ? '<i class="mv' + (kn ? ' kn' : '') + '" style="--m:' + ((5 - r) * 8 + c) + '"></i>' : '';
       sq += '<span class="' + cls + '">' + piece + dot + '</span>';
     }
     return '<div class="gb">'
-      + '<div class="gb-desk"><div class="gb-board" role="img" aria-label="The starting position. Dots mark the sixteen squares White\'s twenty first moves can land on.">' + sq + '</div>'
-      + '<p class="gb-cap">Twenty first moves, landing on these sixteen squares.</p></div></div>';
+      + '<div class="gb-desk"><div class="gb-board" role="img" aria-label="The starting position. Dots mark the sixteen squares White\'s twenty first moves land on; four of them, a3, c3, f3 and h3, a knight can also reach.">' + sq + '</div>'
+      + '<p class="gb-cap">Twenty first moves land on sixteen squares: sixteen pawn moves, and four knight moves onto a3, c3, f3 and h3 <i class="gb-kn" aria-hidden="true"></i>, squares a pawn can also reach.</p></div></div>';
   }
   function gambitExtra() {
-    var fan = [['20', 'first moves for White'], ['400', 'positions once both sides have moved'], ['8,902', 'three plies deep'], ['197,281', 'four plies deep, the depth it searches to']];
-    return '<div class="gb-run"><ol class="gb-fan">' + fan.map(function (f, i) { return '<li style="--f:' + i + '"><b>' + f[0] + '</b><span>' + f[1] + '</span></li>'; }).join('') + '</ol>'
-      + '<p class="gb-note">No search reads them all. Alpha-beta proves which branches it may skip.</p></div>';
+    // perft counts: every legal line of play from the start, before any pruning
+    var fan = [['20', 'lines one ply deep'], ['400', 'two plies deep'], ['8,902', 'three plies deep'], ['197,281', 'four plies deep, the depth Gambit searches to']];
+    return '<div class="gb-run"><p class="gb-what">Every legal line from the starting position, counted in full, before any pruning.</p><ol class="gb-fan">' + fan.map(function (f, i) { return '<li style="--f:' + i + '"><b>' + f[0] + '</b><span>' + f[1] + '</span></li>'; }).join('') + '</ol>'
+      + '<p class="gb-note">Gambit\'s alpha-beta search does not read them all. It skips branches it can prove will not change its move.</p></div>';
   }
 
   // ---------- NFA-DB: the bytes of one row, and the file they will live in ----------
@@ -98,11 +101,11 @@
       + '<div class="dr-tray"><div class="dr-phone" aria-hidden="true"><div class="dr-screen">'
         + '<p><span class="dr-ps">~ $</span> ls *.sh</p>' + files.map(function (f, i) { return '<p class="dr-f" style="--l:' + i + '">' + f + '</p>'; }).join('')
         + '<p><span class="dr-ps">~ $</span> <span class="dr-cur"></span></p></div><span class="dr-cam"></span></div>'
-        + '<p class="dr-cap">An itel A50 from 2019, Android 14 Go, running Termux. These are its real scripts.</p></div></div>';
+        + '<p class="dr-cap">An itel A50 on Android 14 Go, running Termux. These are its real scripts.</p></div></div>';
   }
   function drawerExtra() {
     return '<div class="dr-run"><dl class="dr-figs">'
-        + '<div><dt>about 4,500</dt><dd>photos and videos, end-to-end encrypted: the server never sees a photo or a key</dd></div>'
+        + '<div><dt>2,208 files</dt><dd>in the owner\'s library after the Google Photos import, stored only as encrypted data</dd></div>'
         + '<div><dt>168 hours</dt><dd>of running with no gap longer than three minutes</dd></div>'
         + '<div><dt>2 power cuts</dt><dd>ridden out on the phone\'s own battery</dd></div>'
         + '<div><dt>0 ports</dt><dd>forwarded: it is reachable only over Tailscale</dd></div>'
