@@ -259,7 +259,7 @@
       });
     }
     var until = 0, rafId = 0;
-    function frame() { draw(); rafId = performance.now() < until ? requestAnimationFrame(frame) : 0; }
+    function frame() { draw(); rafId = performance.now() < until ? requestAnimationFrame(frame) : 0; if (!rafId && ptr) askHover(); }
 
     // ---------- packets: while the drawing is apart and on screen, data walks its real links in order ----------
     var flow = links.filter(function (l) { return l.opt !== 'planned'; });
@@ -327,7 +327,19 @@
     function sizeNotes() {
       var keepSel = sel, keepHover = hover, max = 0;
       info.style.minHeight = '';
-      if (touch) return; // no hover on touch, so nothing can make the panel resize under the pointer
+      if (touch) {
+        // no hover on touch, so only a tap resizes it. But the overview has to be written from the start and
+        // hold the taller of its two wordings: an empty panel that fills in when the drawing first comes apart
+        // grew the page under every jump past it
+        var keepState = state, mh = 0;
+        if (sel == null) {
+          ['assembled', 'exploded'].forEach(function (st) { state = st; notes(); mh = Math.max(mh, info.offsetHeight); });
+          state = keepState;
+        }
+        notes();
+        if (mh) info.style.minHeight = mh + 'px';
+        return;
+      }
       for (var i = -1; i < parts.length; i++) {
         sel = i < 0 ? null : i; hover = null; notes();
         max = Math.max(max, info.offsetHeight);
@@ -377,24 +389,66 @@
     }
     goBtn.addEventListener('click', function () { setState(state === 'exploded' ? 'assembled' : 'exploded'); });
 
+    // a list that scrolls under a still pointer (the bench's details column) is not the visitor pointing
+    var scrolledT = 0;
+    if (!touch) document.addEventListener('scroll', function () { scrolledT = performance.now(); }, { capture: true, passive: true });
+    function pointing() { return performance.now() - scrolledT > 180; }
     listBtns.forEach(function (b, i) {
       b.addEventListener('click', function () { select(i, true); });
       if (!touch) {
-        b.addEventListener('mouseenter', function () { preview(i); });
-        b.addEventListener('mouseleave', function () { preview(null); });
+        b.addEventListener('mouseenter', function () { if (pointing()) preview(i); });
+        b.addEventListener('mouseleave', function () { if (pointing()) preview(null); });
       }
     });
     tags.forEach(function (t, i) {
       t.addEventListener('click', function (e) { e.stopPropagation(); select(i); });
-      if (!touch) { t.addEventListener('mouseenter', function () { preview(i); }); t.addEventListener('mouseleave', function () { preview(null); }); }
     });
 
     // ---------- pointer: point at parts, drag to turn ----------
     var drag = null, suppress = false, onMove = null, onUp = null;
-    partEls.forEach(function (p, i) {
-      p.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !drag) preview(i); });
-      p.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !drag) preview(null); });
-    });
+    // Pointing is one hit-test for the whole stage, sampled once a frame, never enter/leave on the parts
+    // themselves: the parts move (scroll takes them apart, the camera eases, a picked part lifts), and a
+    // moving hit region under a still pointer would flicker the preview on and off. So:
+    //  - a preview only starts or changes once the drawing has settled (apart, not scrubbing, not easing,
+    //    not being turned); while it moves, the preview holds what it had;
+    //  - a new part has to stay under the pointer for two frames before it takes over, and the preview only
+    //    clears after the pointer has been off every part for 120ms (edges and gaps between faces);
+    //  - when the drawing settles under a still pointer (scroll stopped, camera arrived) it samples again.
+    var ptr = null, cand = null, candN = 0, gapT = 0, hRaf = 0;
+    function settled() { return state === 'exploded' && !drag && !root.classList.contains('scrub') && !root.classList.contains('crouch') && performance.now() >= until; }
+    function hitAt(x, y) {
+      var e = document.elementFromPoint(x, y);
+      if (!e || !stage.contains(e) || e.closest('.xv-hud')) return null;
+      var t = e.closest('.xv-tag, .xv-part');
+      return t ? +t.getAttribute('data-i') : null;
+    }
+    function askHover() { if (!hRaf && ptr) hRaf = requestAnimationFrame(sampleHover); }
+    function sampleHover(now) {
+      hRaf = 0;
+      if (!ptr) return;
+      if (state !== 'exploded' || drag) { cand = null; gapT = 0; if (hover != null && state !== 'exploded') preview(null); return; }
+      if (!settled()) { hRaf = requestAnimationFrame(sampleHover); return; }
+      var h = hitAt(ptr.x, ptr.y);
+      if (h === hover) { cand = null; candN = 0; gapT = 0; return; }
+      if (h == null) {
+        cand = null; candN = 0;
+        if (!gapT) gapT = now;
+        if (now - gapT >= 120) { gapT = 0; preview(null); } else askHover();
+        return;
+      }
+      gapT = 0;
+      if (h !== cand) { cand = h; candN = 1; askHover(); return; }
+      if (++candN >= 2) { cand = null; candN = 0; preview(h); } else askHover();
+    }
+    if (!touch) {
+      // pointerover too: when the page scrolls the stage back under a still pointer, only 'over' is sent
+      var track2 = function (e) { if (e.pointerType !== 'mouse') return; ptr = { x: e.clientX, y: e.clientY }; askHover(); };
+      stage.addEventListener('pointermove', track2);
+      stage.addEventListener('pointerover', track2);
+      stage.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'mouse') return; ptr = null; cand = null; gapT = 0; if (hover != null) preview(null); });
+      // the page scrolling under a still pointer moves the drawing: look again once it has settled
+      window.addEventListener('scroll', function () { if (ptr) askHover(); }, { passive: true });
+    }
     stage.addEventListener('click', function (e) {
       if (suppress) { suppress = false; return; }
       if (e.target.closest('.xv-hud')) return;
@@ -417,7 +471,7 @@
         if (!drag) return;
         var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (!drag.moved && Math.hypot(dx, dy) < 5) return;
-        if (!drag.moved) { drag.moved = true; stage.classList.add('drag'); }
+        if (!drag.moved) { drag.moved = true; stage.classList.add('drag'); cand = null; if (hover != null) preview(null); }
         yaw = Math.max(base - YAW_RANGE, Math.min(base + YAW_RANGE, drag.yaw + dx * 0.3));
         pitch = Math.max(PITCH_MIN, Math.min(PITCH_MAX, drag.pitch - dy * 0.22));
         viewChanged();
@@ -425,7 +479,7 @@
       window.addEventListener('pointerup', onUp = function () {
         if (!drag) return;
         if (drag.moved) { suppress = true; setTimeout(function () { suppress = false; }, 0); stage.classList.remove('drag'); }
-        drag = null;
+        drag = null; askHover();
       });
     }
     stage.addEventListener('keydown', function (e) {
@@ -457,6 +511,10 @@
     var lastW = host.clientWidth;
     var ro = window.ResizeObserver ? new ResizeObserver(function () { relayout(); }) : null;
     if (ro) ro.observe(stage); else window.addEventListener('resize', relayout);
+    // the notes may be moved to a column of another width (the bench does this): measure them again there,
+    // so a preview can never make the panel taller under the pointer
+    var infoW = 0;
+    if (window.ResizeObserver) new ResizeObserver(function () { var w = info.clientWidth; if (w && Math.abs(w - infoW) > 1) { infoW = w; sizeNotes(); } }).observe(info);
 
     // ---------- scroll: the page's scroll can take it apart ----------
     // progress(p), 0..1, comes from the page as the drawing travels up to its viewing position. Nothing is
@@ -517,7 +575,7 @@
           state = 'exploded'; root.setAttribute('data-state', 'exploded');
           goBtn.setAttribute('aria-pressed', 'true'); goBtn.textContent = 'Put it back together';
           if (hintEl) hintEl.textContent = hintFor('exploded');
-          notes(); pkStart(150);
+          notes(); pkStart(150); askHover(); // a still pointer over a part picks it up now the drawing has settled
         }
         place(false); cam.style.transform = camTransform(); draw();
         return;

@@ -828,13 +828,13 @@
     #orbit .obj:nth-child(7) { left: 66% !important; top: 74.5% !important; }
   }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=49">
-<link rel="stylesheet" href="fa/margins.css?v=49">
-<link rel="stylesheet" href="fa/cursor.css?v=49">
-<link rel="stylesheet" href="fa/alive.css?v=49">
-<link rel="stylesheet" href="fa/bench.css?v=49">
-<link rel="stylesheet" href="fa/stepback.css?v=49">
-<link rel="stylesheet" href="fa/reel.css?v=49">
+<link rel="stylesheet" href="fa/exploded.css?v=50">
+<link rel="stylesheet" href="fa/margins.css?v=50">
+<link rel="stylesheet" href="fa/cursor.css?v=50">
+<link rel="stylesheet" href="fa/alive.css?v=50">
+<link rel="stylesheet" href="fa/bench.css?v=50">
+<link rel="stylesheet" href="fa/stepback.css?v=50">
+<link rel="stylesheet" href="fa/reel.css?v=50">
 </head>
 <body>
 
@@ -1100,28 +1100,28 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/motion.js?v=49"></script>
-<script src="fa/dive.js?v=49"></script>
-<script src="fa/flourish.js?v=49"></script>
-<script src="fa/stage.js?v=49"></script>
-<script src="fa/bench.js?v=49"></script>
-<script src="fa/projects.js?v=49"></script>
-<script src="fa/hard.js?v=49"></script>
-<script src="fa/tags.js?v=49"></script>
-<script src="fa/journey.js?v=49"></script>
-<script src="fa/notebook.js?v=49"></script>
-<script src="fa/reel.js?v=49"></script>
-<script src="fa/exploded.js?v=49"></script>
-<script src="fa/alsorun.js?v=49"></script>
-<script src="fa/alphabeta.js?v=49"></script>
-<script src="fa/margins.js?v=49"></script>
-<script src="fa/entrance.js?v=49"></script>
-<script src="fa/cursor.js?v=49"></script>
-<script src="fa/signal.js?v=49"></script>
-<script src="fa/lamp.js?v=49"></script>
-<script src="fa/toss.js?v=49"></script>
-<script src="fa/stepback.js?v=49"></script>
-<script src="fa/scenes.js?v=49"></script>
+<script src="fa/motion.js?v=50"></script>
+<script src="fa/dive.js?v=50"></script>
+<script src="fa/flourish.js?v=50"></script>
+<script src="fa/stage.js?v=50"></script>
+<script src="fa/bench.js?v=50"></script>
+<script src="fa/projects.js?v=50"></script>
+<script src="fa/hard.js?v=50"></script>
+<script src="fa/tags.js?v=50"></script>
+<script src="fa/journey.js?v=50"></script>
+<script src="fa/notebook.js?v=50"></script>
+<script src="fa/reel.js?v=50"></script>
+<script src="fa/exploded.js?v=50"></script>
+<script src="fa/alsorun.js?v=50"></script>
+<script src="fa/alphabeta.js?v=50"></script>
+<script src="fa/margins.js?v=50"></script>
+<script src="fa/entrance.js?v=50"></script>
+<script src="fa/cursor.js?v=50"></script>
+<script src="fa/signal.js?v=50"></script>
+<script src="fa/lamp.js?v=50"></script>
+<script src="fa/toss.js?v=50"></script>
+<script src="fa/stepback.js?v=50"></script>
+<script src="fa/scenes.js?v=50"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1752,7 +1752,7 @@
   var alsoRun = null;
   if (FA.AlsoRun && FA.Reel) {
     alsoRun = FA.AlsoRun.mount({
-      reduce: reduce,
+      reduce: reduce, lenis: lenis,
       items: projects.slice(FLAGS).map(function (p) { var t = trays[p.id]; if (!t || !t.card) return null; wakeTray(t); return { id: p.id, card: t.card, tray: t.el, xv: t.xv }; }).filter(Boolean),
       scrollToY: function (y, now) {
         if (now) { window.scrollTo({ top: y, behavior: 'instant' }); if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); }

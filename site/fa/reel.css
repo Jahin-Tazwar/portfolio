@@ -33,7 +33,6 @@
 .also.run .station::after { display: none; }
 .also.run .st-c { display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
 .also.run .st-c .chips { margin: 0; }
-.also.run .st-c .xv-info { min-height: 0 !important; }
 /* the stations you are not at are only a glance: they cannot be clicked until the camera reaches them */
 .also.run .station:not(.cur) .st-tray { pointer-events: none; }
 .run-rail { display: inline-flex; gap: 4px; padding: 3px; border-radius: 100px; background: rgba(36,28,20,0.06); vertical-align: 0.35em; }
@@ -101,8 +100,75 @@
 .also.run .st-c .xv-list .nm { display: flex; gap: 0.5rem; align-items: baseline; min-width: 0; font-size: 0.82rem; }
 .also.run .st-c .xv-list .fi { display: inline; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .also.run .st-c .xv-info { padding: 0.6rem 0.8rem 0.7rem; font-size: 0.82rem; }
-.also.run .st-c { max-height: calc(100vh - 210px); overflow-y: auto; overscroll-behavior: auto; scrollbar-width: thin; }
+.also.run .st-c { overflow: hidden; position: relative; }
+.also.run .station:not(.inspect) .st-c.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 64px), transparent); mask-image: linear-gradient(#000 calc(100% - 64px), transparent); }
 /* the left column stays above the wood strip: a tighter name and pills on the moving bench */
 .also.run .station .sp-name { font-size: clamp(1.9rem, 2.5vw, 2.5rem); }
 .also.run .station .st-acts { margin-top: 0.55rem; gap: 0.4rem; }
 .also.run .station .st-acts a, .also.run .station .st-acts button { padding: 0.38rem 0.8rem; font-size: 0.8rem; }
+
+/* inspecting one build on the bench: it holds, its details column scrolls on its own */
+.st-insp { display: none; }
+.also.run .st-insp { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+.st-insp .st-in, .st-insp .st-out { font-family: var(--body); font-weight: 600; font-size: 0.8rem; border-radius: 100px; padding: 0.38rem 0.85rem; cursor: pointer;
+  border: 1.5px solid rgba(240,193,120,0.45); background: transparent; color: #f3e7cf; transition: background-color 0.18s, border-color 0.18s, transform 0.16s var(--out); }
+.st-insp .st-in:active, .st-insp .st-out:active { transform: scale(0.97); }
+@media (hover: hover) { .st-insp .st-in:hover, .st-insp .st-out:hover { border-color: #f0c178; background: rgba(240,193,120,0.1); } }
+.st-insp .st-out { display: none; background: #f0c178; border-color: #f0c178; color: #2a2016; }
+.st-insp .st-out kbd { font-family: var(--mono); font-size: 0.7rem; margin-left: 0.35rem; padding: 0.05rem 0.3rem; border-radius: 4px; background: rgba(42,32,22,0.14); }
+.st-insp .st-now { display: none; margin: 0; flex: 1 1 14rem; font-size: 0.8rem; line-height: 1.45; color: #d9ccb2; }
+.st-insp .st-now b { color: #f3e7cf; }
+.station.inspect .st-insp { position: sticky; top: 0; z-index: 3; padding: 0.55rem 0 0.7rem; margin-top: -0.2rem; background: linear-gradient(#2a2117 82%, rgba(42,33,23,0)); }
+.station.inspect .st-insp .st-in { display: none; }
+.station.inspect .st-insp .st-out, .station.inspect .st-insp .st-now { display: block; }
+.station.inspect .st-insp .st-out { display: inline-flex; align-items: center; }
+.also.run .station.inspect .st-c { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(240,193,120,0.45) transparent; outline: none; }
+.also.run .station.inspect .st-c:focus-visible { box-shadow: 0 0 0 2px rgba(240,193,120,0.55); border-radius: 10px; }
+.also.run .station.inspect .st-tray { box-shadow: 0 0 0 2px rgba(240,193,120,0.55), 0 30px 60px -30px rgba(20,14,8,0.6); }
+.also.inspecting .station:not(.inspect) { opacity: 0.14 !important; transition: opacity 0.35s var(--out); }
+.also.inspecting .run-rail { opacity: 0.55; }
+.st-insp.nudge .st-out { animation: stNudge 0.6s var(--out); }
+@keyframes stNudge { 0%, 100% { transform: none; } 30% { transform: translateY(-3px); box-shadow: 0 6px 18px -6px rgba(240,193,120,0.8); } 60% { transform: translateY(1px); } }
+@media (prefers-reduced-motion: reduce) { .st-insp.nudge .st-out { animation: none; outline: 2px solid #f0c178; outline-offset: 2px; } }
+.also.run .st-c > * { flex-shrink: 0; }
+
+/* ---------- Journey: the cable unbraids at the split and braids again at CUET (fa/journey.js) ---------- */
+.jgraph .jcase { stroke: var(--copper); stroke-width: 12; stroke-opacity: 0.2; }
+.jgraph .jst { stroke-width: 1.7; }
+.jgraph .s0 { stroke: var(--copper); }
+.jgraph .s1 { stroke: var(--brass); }
+.jgraph .s2 { stroke: var(--oxblood); }
+.jgraph .jbr.s0, .jgraph .jbr.s1, .jgraph .jbr.s2 { stroke-width: 2.2; }
+.jgraph .jtip.s0 { fill: var(--copper); } .jgraph .jtip.s1 { fill: var(--brass); } .jgraph .jtip.s2 { fill: var(--oxblood); }
+.jgraph .jpeel { fill: none; stroke: var(--copper); stroke-width: 4.5; stroke-opacity: 0.32; stroke-linecap: round; }
+.jgraph .jcrimp { fill: none; stroke: var(--brass); stroke-width: 5; stroke-linecap: round; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scaleX(0.3); transition: opacity 0.3s ease-out, transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.2); }
+.journey.merged .jgraph .jcrimp { opacity: 1; transform: none; }
+/* each build wears the colour of the strand that runs to it */
+.journey.jv2 .jfork { border-top: 3px solid var(--sc, var(--copper)); }
+.journey.jv2 .jfork:nth-child(2) { --sc: var(--brass); }
+.journey.jv2 .jfork:nth-child(3) { --sc: var(--oxblood); }
+@media (prefers-reduced-motion: reduce) { .jgraph .jcrimp { transition: none; } }
+.jgraph .jhalo { fill: none; stroke: var(--bone); stroke-width: 6; stroke-linecap: round; }
+@media (max-width: 600px) {
+  /* the three builds stack, set in from the cable so each strand has a lane beside them (fa/journey.js) */
+  .journey.jv2 .jforks { flex-direction: column; align-items: flex-start; gap: 0.6rem; padding-left: 1.9rem; margin-top: 1.6rem; }
+}
+
+/* ---------- Off the clock: the margin drawings are pop-ups (fa/scenes.js) ---------- */
+.pop-sh { position: absolute; height: 18px; border-radius: 50%; pointer-events: none; z-index: 0; transform-origin: 50% 100%;
+  background: radial-gradient(closest-side, rgba(60, 40, 20, 0.42), rgba(60, 40, 20, 0)); opacity: 0; }
+.pop-cr { position: absolute; height: 0; border-top: 1px dashed rgba(90, 70, 50, 0.7); pointer-events: none; z-index: 0; opacity: 0; }
+#margins .mg-margin { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .pop-sh, .pop-cr { display: none; } }
+
+/* ---------- Curiosity: the question unbends into the answer card (fa/scenes.js) ---------- */
+.qseq { position: absolute; pointer-events: none; overflow: visible; z-index: 4; display: none; }
+.qseq path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.qseq .qs-main { stroke: rgb(77, 70, 61); stroke-width: 2.6; }
+.qseq .qs-ghost { stroke: rgb(77, 70, 61); stroke-width: 1.2; }
+.qseq .qs-pulse { stroke: #f0c178; stroke-width: 3.2; filter: drop-shadow(0 0 4px rgba(240, 193, 120, 0.8)); opacity: 0; }
+.qseq .qs-tip { fill: rgb(77, 70, 61); }
+.qseq .qs-dot.lit { filter: drop-shadow(0 0 5px rgba(240, 193, 120, 0.95)); }
+#build .shead { position: relative; }
+.curio.qs #answer { clip-path: inset(0 0 calc((1 - var(--qa, 1)) * 100%) 0 round 16px); }
+.curio.qs .thread { opacity: var(--qa, 1); }
