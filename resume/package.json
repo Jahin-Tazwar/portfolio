@@ -1,0 +1,8 @@
+{
+  "name": "jahin-resume",
+  "private": true,
+  "description": "Builds the résumé DOCX and its HTML twin",
+  "dependencies": {
+    "docx": "9.20.0"
+  }
+}

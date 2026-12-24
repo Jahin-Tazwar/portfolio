@@ -1,28 +1,15 @@
 node_modules/
+.DS_Store
+*.zip
+
+# local tool state, planning and screenshot scratch
+.claude/
+.impeccable/
+.playwright-mcp/
 .superpowers/
 docs/
-dist/
-.DS_Store
-*.local
-*.tsbuildinfo
-vite.config.js
-vite.config.d.ts
-vitest.config.js
-vitest.config.d.ts
-
-# local dev / screenshot scratch
-.playwright-mcp/
-.claude/
 /*.png
+/*.html
 
-# internal planning / local dev config — keep out of the repo
-docs/
-.claude/
-
-# design spikes, snapshots and design-tool state kept local
-/field-notes-alive.html
-/field-notes-spike.html
-/press-alive-spike.html
-/press-spike.html
-*.zip
-.impeccable/
+# Word's lock file while a résumé is open
+~$*
