@@ -47,6 +47,28 @@
       + '<div class="wp-path"><i class="wp-wire"></i>'
       + [['run_nfa', 'web_bridge.c'], ['nfa.wasm', 'lexer, parser, evaluator'], ['output', 'back to the page']].map(function (x) { return '<span class="wp-s"><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('')
       + '</div><p class="wp-cap">the C interpreter, compiled to WebAssembly, runs in the page: no server</p></div></div>',
+    // NFA's Gambit: an example position with Black to move. The knight on d7 is pinned by the bishop on b5: the
+    // piece mover finds six moves for it, and the legality filter plays each one, sees its king attacked, and takes
+    // it back
+    gambit: (function () {
+      var PC = { '0,4': ['&#9818;', 'b', 'k'], '1,3': ['&#9822;', 'b', 'n'], '1,5': ['&#9823;', 'b'], '1,6': ['&#9823;', 'b'], '1,7': ['&#9823;', 'b'],
+        '3,1': ['&#9821;', 'w'], '6,5': ['&#9823;', 'w'], '6,6': ['&#9823;', 'w'], '6,7': ['&#9823;', 'w'], '7,6': ['&#9818;', 'w'] };
+      var MV = [[0, 1], [0, 5], [2, 1], [2, 5], [3, 2], [3, 4]], sq = '';
+      for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+        var p = PC[r + ',' + c];
+        sq += '<i' + ((r + c) % 2 ? ' class="d"' : '') + '>' + (p ? '<b class="gp gp-' + p[1] + (p[2] ? ' gp-' + p[2] : '') + '">' + p[0] + '</b>' : '') + '</i>';
+      }
+      return '<div class="wt-gb" aria-hidden="true"><div class="gw-card"><div class="gw-board">' + sq
+        + '<span class="gw-hit"></span>'
+        + MV.map(function (m) { return '<span class="gw-m" style="left:' + (m[1] * 12.5) + '%;top:' + (m[0] * 12.5) + '%"><i></i></span>'; }).join('')
+        + '<svg class="gw-ray" viewBox="0 0 8 8"><line x1="1.5" y1="3.5" x2="4.5" y2="0.5" pathLength="1"/></svg>'
+        + '<b class="gp gp-b gw-ghost">&#9822;</b></div>'
+        + '<ol class="gw-steps">'
+          + '<li><b>Piece mover</b><span><em class="gw-n">0</em> moves for the knight on d7</span></li>'
+          + '<li><b>Legality filter</b><span>play each one, ask if Black\'s king is attacked, take it back</span></li>'
+          + '<li><b>Legal</b><span>none: the bishop on b5 pins it to the king</span></li>'
+        + '</ol><p class="gw-cap">an example position, Black to move</p></div></div>';
+    })(),
     // NFA-DB: the row record.cpp encodes, as its values, then as its bytes
     nfadb: '<div class="wt-rec" aria-hidden="true"><i class="wr-paper"></i><div class="wr-row">'
       + [['(', null], ['7', ['07', '00', '00', '00'], 'id, INTEGER', 'k'], [', ', null], ['"Alice"', ['05', '00', '00', '00', '41', '6C', '69', '63', '65'], 'length, then UTF-8', 't'], [', ', null], ['30', ['1E', '00', '00', '00'], 'age, INTEGER', 'k'], [')', null]]
@@ -220,21 +242,30 @@
     // Curiosity. Inside a build's segment: it arrives (starting while the camera is still travelling in),
     // comes apart, holds still, and the camera travels on over the last TR units
     var TR = 0.5;
-    var SEG = [{ k: 'index', L: 1.5 }].concat(S.map(function (s) { return { k: s.id, L: s.flag ? 2.0 : 1.4, s: s }; })).concat([{ k: 'end', L: 0.95 }]);
+    // each arrival gets as much scroll as it has steps: B is the build's own stretch (arrive, come apart, hold),
+    // and the camera's travel into the next build is added after it, so a longer arrival never eats into a hold
+    var TRIN = { nfa: 0.8, gambit: 0.9, nfadb: 0.5, drawer: 0.6, repo: 0.7, cbam: 0.75, mandate: 0.8 };
+    var SEG = [{ k: 'index', B: 1.5 }].concat(S.map(function (s) { return { k: s.id, B: s.flag ? 2.0 : 1.4, s: s }; })).concat([{ k: 'end', B: 0.95 }]);
+    SEG.forEach(function (g, i) {
+      var nx = SEG[i + 1], pv = SEG[i - 1];
+      g.to = nx && nx.s ? (TRIN[nx.k] || TR) : TR;
+      g.ti = g.s ? (TRIN[g.k] || TR) : TR;
+      g.L = g.B + (g.to - TR);
+    });
     var ST = [], T = 0;
     SEG.forEach(function (g) { ST.push(T); T += g.L; });
     var NW = S.length; // world stations are 0 (index) .. NW
     function shape(s) { return s.flag ? { aEnd: 0.40, xs: 0.37, xd: 0.27 } : { aEnd: 0.30, xs: 0.27, xd: 0.25 }; }
     function holdU(w) {
-      if (w <= 0) return ST[0] + SEG[0].L * 0.22;
-      var g = SEG[w], sh = shape(g.s), h0 = (sh.xs + sh.xd) * g.L, h1 = g.L - TR;
+      if (w <= 0) return ST[0] + SEG[0].B * 0.22;
+      var g = SEG[w], sh = shape(g.s), h0 = (sh.xs + sh.xd) * g.B, h1 = g.L - g.to;
       return ST[w] + (h0 + h1) / 2;
     }
     function camAt(u) {
       for (var w = 0; w < NW; w++) {
-        var t0 = ST[w] + SEG[w].L - TR, t1 = ST[w] + SEG[w].L;
+        var t0 = ST[w] + SEG[w].L - SEG[w].to, t1 = ST[w] + SEG[w].L;
         if (u < t0) return w;
-        if (u < t1) return w + io((u - t0) / TR);
+        if (u < t1) return w + io((u - t0) / SEG[w].to);
       }
       return NW;
     }
@@ -256,7 +287,6 @@
       pin.style.setProperty('--nav', NAV + 'px'); pin.style.setProperty('--railh', RAILH + 'px');
       place(IX); S.forEach(function (s) { place(s); });
       HS = IX.el.offsetHeight || (VH - NAV - RAILH - 22);
-      buildTiles();
       // the drawing fills its stage, and the arrival is scaled to sit inside it
       S.forEach(function (s) {
         var h = s.stage.clientHeight, w = s.stage.clientWidth;
@@ -303,7 +333,7 @@
       if (prop.charAt(0) === '-') el.style.setProperty(prop, v); else el.style[prop] = v;
     }
     // the lowest name leaves the sheet first, so the seven never cross on their way down to the rail
-    function flyT(u, i) { var L0 = SEG[0].L; return io((u - 0.2 * L0 - (n - 1 - i) * 0.045) / (0.36 * L0)); }
+    function flyT(u, i) { var L0 = SEG[0].B; return io((u - 0.2 * L0 - (n - 1 - i) * 0.045) / (0.36 * L0)); }
     /* A jump from the rail or the index does not scroll through the builds in between: each would play its
        arrival and explode in a blur. The page goes straight to the target, and the camera glides there along the
        bench on its own clock, pulling back a little for the trip; the builds it passes stay closed. */
@@ -375,11 +405,54 @@
         return { over: { z: 3, pclip: t < 0.74 ? 'inset(0 0 100% 0)' : e >= 1 ? 'none' : 'inset(' + (P.cy * k).toFixed(1) + 'px ' + (P.cx * k).toFixed(1) + 'px ' + ((HS - P.cy - P.ch) * k).toFixed(1) + 'px ' + (P.cx * k).toFixed(1) + 'px round ' + (10 + 8 * e).toFixed(1) + 'px)' },
                  under: { z: 2, dim: 0.34 * a } };
       },
-      // graph paper's cells turn into walnut squares, corner to corner, until the board is the whole surface
+      // a board is pushed across the bench with an example position on it; the piece mover finds the pinned
+      // knight's six moves and the legality filter tries and takes back each one; then the board opens into the page
       gambit: function (t, s) {
-        paintTiles(s, t);
-        var show = sm((t - 0.8) / 0.12);
-        return { over: { z: 3, part: show }, under: { z: 2 } };
+        var P = piece(s, '.wt-gb');
+        if (!P) return { over: { z: 3 }, under: { z: 2 } };
+        if (P.key !== SW + 'x' + HS) {
+          P.key = SW + 'x' + HS;
+          P.c = P.el.querySelector('.gw-card');
+          P.cw = P.c.offsetWidth || 600; P.ch = P.c.offsetHeight || 360;
+          P.cx = Math.round((SW - P.cw) / 2); P.cy = Math.round((HS - P.ch) / 2);
+          P.c.style.left = P.cx + 'px'; P.c.style.top = P.cy + 'px';
+          P.bd = P.el.querySelector('.gw-board'); P.sq = P.bd.offsetWidth / 8;
+          P.m = [].slice.call(P.el.querySelectorAll('.gw-m')); P.g = P.el.querySelector('.gw-ghost');
+          P.kn = P.el.querySelector('.gp-n'); P.hit = P.el.querySelector('.gw-hit'); P.ray = P.el.querySelector('.gw-ray');
+          P.st = [].slice.call(P.el.querySelectorAll('.gw-steps li')); P.n = P.el.querySelector('.gw-n'); P.nv = -1;
+          P.MV = [[0, 1], [0, 5], [2, 1], [2, 5], [3, 2], [3, 4]];
+        }
+        vis(P, t > 0.001 && t < 0.999);
+        var a = eo(t / 0.2);
+        P.c.style.transform = 'translate3d(0,' + (-(1 - a) * (P.cy + P.ch + 24)).toFixed(1) + 'px,0) rotate(' + (-(1 - a) * 3).toFixed(2) + 'deg)';
+        P.c.style.setProperty('--lift', (2 + 16 * (1 - a)).toFixed(1) + 'px');
+        P.el.style.opacity = (1 - sm((t - 0.8) / 0.16)).toFixed(3);
+        // the piece mover: six destinations, one after another
+        var nd = 0;
+        P.m.forEach(function (m, i) { var q = c01((t - 0.21 - i * 0.022) / 0.02); if (q > 0.5) nd++; m.style.setProperty('--in', q.toFixed(3)); });
+        if (nd !== P.nv) { P.nv = nd; P.n.textContent = String(nd); }
+        // the legality filter: play, check, take back, six times
+        // the first move is played slowly enough to follow; the other five only confirm it
+        var W = [0.36, 0.52, 0.552, 0.584, 0.616, 0.648, 0.68], live = t > W[0] && t < W[6], cur = 0;
+        while (cur < 5 && t >= W[cur + 1]) cur++;
+        var u = c01((t - W[cur]) / (W[cur + 1] - W[cur]));
+        var go = live ? io(u / 0.3) * (1 - io((u - 0.7) / 0.3)) : 0, chk = live ? sm((u - 0.25) / 0.1) * (1 - sm((u - 0.65) / 0.1)) : 0;
+        var mv = P.MV[cur];
+        P.g.style.transform = 'translate3d(' + ((mv[1] - 3) * P.sq * go).toFixed(1) + 'px,' + ((mv[0] - 1) * P.sq * go).toFixed(1) + 'px,0)';
+        P.g.style.opacity = live && go > 0.02 ? '1' : '0';
+        P.kn.style.opacity = (1 - 0.7 * (live ? sm(go * 3) : 0)).toFixed(3);
+        P.m.forEach(function (m, i) { var w0 = W[i], w1 = W[i + 1]; m.style.setProperty('--x', sm((t - w0 - 0.7 * (w1 - w0)) / (0.3 * (w1 - w0))).toFixed(3)); });
+        P.hit.style.opacity = chk.toFixed(3);
+        // the pin stays drawn once it has been found: bishop, knight, king on one diagonal
+        var done = sm((t - 0.66) / 0.04);
+        P.ray.style.setProperty('--d', (1 - Math.max(chk, done)).toFixed(3));
+        P.ray.style.opacity = Math.max(chk, 0.6 * done).toFixed(3);
+        P.st[0].style.opacity = sm((t - 0.2) / 0.04).toFixed(3);
+        P.st[1].style.opacity = sm((t - 0.35) / 0.04).toFixed(3);
+        P.st[2].style.opacity = done.toFixed(3);
+        var e = io((t - 0.74) / 0.24), k = 1 - e;
+        return { over: { z: 3, pclip: t < 0.74 ? 'inset(0 0 100% 0)' : e >= 1 ? 'none' : 'inset(' + (P.cy * k).toFixed(1) + 'px ' + ((SW - P.cx - P.cw) * k).toFixed(1) + 'px ' + ((HS - P.cy - P.ch) * k).toFixed(1) + 'px ' + (P.cx * k).toFixed(1) + 'px round ' + (10 + 8 * e).toFixed(1) + 'px)' },
+                 under: { z: 2, dim: 0.42 * a } };
       },
       // a printed strip feeds up over the walnut with one row on it; each value opens into the bytes record.cpp
       // writes for it, field by field; then the strip widens into the page
@@ -532,32 +605,6 @@
     }
     function vis(P, on) { if (P.v !== on) { P.v = on; P.el.style.visibility = on ? 'visible' : 'hidden'; } }
     function arrive(id) { return ARR[id] || ARR.nfadb; }
-    // Gambit's squares sit on NFA's 120px graph grid, so the cells you are looking at are the ones that turn
-    var tiles = null;
-    function buildTiles() {
-      var g = S.filter(function (s) { return s.id === 'gambit'; })[0]; if (!g) return;
-      if (!tiles) { tiles = div('wt-tiles'); tiles.setAttribute('aria-hidden', 'true'); g.el.appendChild(tiles); }
-      var C = 120, cols = Math.ceil(SW / C), rows = Math.ceil(HS / C), h = '';
-      for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++)
-        h += '<i style="left:' + c * C + 'px;top:' + r * C + 'px;background-position:' + (-c * C) + 'px ' + (-r * C) + 'px,' + (-c * C) + 'px ' + (-r * C) + 'px" data-k="' + ((c + r) / Math.max(1, cols + rows - 2)).toFixed(3) + '"' + ((c + r) % 2 ? ' class="d"' : '') + '></i>';
-      tiles.innerHTML = h;
-      tiles.style.setProperty('--sw', SW + 'px'); tiles.style.setProperty('--sh', HS + 'px');
-      tiles.cells = [].slice.call(tiles.children).map(function (e) { return { e: e, k: +e.getAttribute('data-k'), v: '' }; });
-      tiles.on = null;
-    }
-    function paintTiles(s, t) {
-      if (!tiles) return;
-      var on = t > 0.001 && t < 0.999;
-      if (tiles.on !== on) { tiles.on = on; tiles.style.visibility = on ? 'visible' : 'hidden'; }
-      if (!on) return;
-      tiles.style.setProperty('--chk', (0.5 * (1 - sm((t - 0.7) / 0.28))).toFixed(3));
-      // once the board is whole the squares give way to the surface itself, with the build on it
-      tiles.style.opacity = (1 - sm((t - 0.84) / 0.15)).toFixed(3);
-      tiles.cells.forEach(function (c) {
-        var q = c01((t - c.k * 0.5) / 0.3), v = q <= 0 ? 'scale(0)' : 'scale(' + (0.18 + 0.84 * eo(q)).toFixed(3) + ')';
-        if (c.v !== v) { c.v = v; c.e.style.transform = v; }
-      });
-    }
     function eo(t) { t = c01(t); return 1 - Math.pow(1 - t, 3); }
     // what a station is told when no arrival is touching it
     var REST = {};
@@ -577,7 +624,6 @@
     }
     function quiet(s) {
       // an arrival's own pieces put away once it is over
-      if (s.id === 'gambit') paintTiles(s, 1);
       if (s._pc && s._pc.el) vis(s._pc, false);
     }
 
@@ -588,11 +634,14 @@
       var u = p * T; uNow = u;
       var k = camAt(u), A = Math.floor(k), B = A + 1, t = k - A;
       if (t < 0.0005) { B = -1; t = 0; }
+      // the camera eases between builds, but an arrival is told plain progress, so its middle steps get as much
+      // scroll as its first and last
+      var ta = B < 0 ? 0 : c01((u - (ST[A] + SEG[A].L - SEG[A].to)) / SEG[A].to);
       if (glide) {
         var gt = Math.min(1, (performance.now() - glide.t0) / glide.d), ge = gt < 0.5 ? 4 * gt * gt * gt : 1 - Math.pow(-2 * gt + 2, 3) / 2;
         A = Math.min(glide.from, glide.to); B = Math.max(glide.from, glide.to); t = glide.to > glide.from ? ge : 1 - ge;
-        k = glide.from + (glide.to - glide.from) * ge;
-        if (gt >= 1) { glide = null; k = camAt(u); A = Math.floor(k); B = A + 1; t = k - A; if (t < 0.0005) { B = -1; t = 0; } }
+        k = glide.from + (glide.to - glide.from) * ge; ta = glide.to > glide.from ? gt : 1 - gt;
+        if (gt >= 1) { glide = null; k = camAt(u); A = Math.floor(k); B = A + 1; t = k - A; if (t < 0.0005) { B = -1; t = 0; } ta = B < 0 ? 0 : c01((u - (ST[A] + SEG[A].L - SEG[A].to)) / SEG[A].to); }
       }
       if (B > NW) B = -1;
       var dip = B < 0 ? 0 : Math.sin(Math.PI * t);
@@ -605,7 +654,7 @@
       room.style.setProperty('--pan', (-k * 90).toFixed(1) + 'px');
       pin.style.setProperty('--end', r3(ee));
       // the index: the sheet settles onto the bench and its seven names lift off into the rail
-      var L0 = SEG[0].L, tilt = io((u - 0.25 * L0) / (0.5 * L0));
+      var L0 = SEG[0].B, tilt = io((u - 0.25 * L0) / (0.5 * L0));
       setv(IX, IX.body, 'tf', 'transform', 'perspective(1400px) rotateX(' + (tilt * 14).toFixed(2) + 'deg) scale(' + (1 - tilt * 0.035).toFixed(4) + ')');
       var anyFly = false;
       flyLines.forEach(function (c, i) {
@@ -642,7 +691,8 @@
       }
       // who is on the bench: the one in front, or the two an arrival is between
       var ALL = [IX].concat(S), spec = null;
-      if (B >= 0) spec = arrive(ALL[B].id)(t, ALL[B], ALL[A]);
+      // NFA-DB keeps the camera's eased progress: its pacing already read right
+      if (B >= 0) spec = arrive(ALL[B].id)(ALL[B].id === 'nfadb' ? t : ta, ALL[B], ALL[A]);
       ALL.forEach(function (s) {
         var role = s.w === A ? (B < 0 ? 'solo' : 'under') : s.w === B ? 'over' : 'off';
         setv(s, s.el, 'vis', 'visibility', role === 'off' ? 'hidden' : '');
@@ -664,12 +714,12 @@
       var g = SEG[s.w], sh = shape(s), ul = u - ST[s.w];
       if (role === 'off') {
         // off the bench: still told where it is, so a jump past it leaves it put back together
-        if (s.xv) s.xv.progress(c01(((ul - sh.xs * g.L) / (sh.xd * g.L) - 0.24) / 0.76));
+        if (s.xv) s.xv.progress(c01(((ul - sh.xs * g.B) / (sh.xd * g.B) - 0.24) / 0.76));
         return;
       }
-      var a = c01((ul + TR * 0.8) / (sh.aEnd * g.L + TR * 0.8));
-      var x = c01((ul - sh.xs * g.L) / (sh.xd * g.L));
-      var hold = sm((ul - (sh.xs + sh.xd) * g.L) / 0.12) * (1 - sm((ul - (g.L - TR)) / 0.16));
+      var a = c01((ul + g.ti * 0.8) / (sh.aEnd * g.B + g.ti * 0.8));
+      var x = c01((ul - sh.xs * g.B) / (sh.xd * g.B));
+      var hold = sm((ul - (sh.xs + sh.xd) * g.B) / 0.12) * (1 - sm((ul - (g.L - g.to)) / 0.16));
       // arriving on a jump: it comes in as it will be when the camera lands
       if (glide && role === 'over') hold = 0;
       setv(s, s.sig, 'a', '--a', String(r3(a)));
@@ -974,7 +1024,7 @@
           if (f) f.focus({ preventScroll: true });
         }, reduce ? 0 : 380);
       };
-      var u = uNow, g = SEG[w], sh = shape(s), h0 = ST[w] + (sh.xs + sh.xd) * g.L, h1 = ST[w] + g.L - TR;
+      var u = uNow, g = SEG[w], sh = shape(s), h0 = ST[w] + (sh.xs + sh.xd) * g.B, h1 = ST[w] + g.L - g.to;
       if (u < h0 || u > h1 || Math.abs(camAt(u) - w) > 0.002) {
         var y = top + hu * U;
         if (Math.abs(window.scrollY - y) < 4) start();

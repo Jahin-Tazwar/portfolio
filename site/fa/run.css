@@ -343,13 +343,7 @@
 }
 
 /* ---------- the arrivals' own pieces (fa/run.js ARR) ---------- */
-.wt-tiles, .wt-lip, .wt-rec, .wt-tree, .wt-bill, .wt-gate { display: none; }
-.wr-run .wt-tiles { display: block; position: absolute; inset: 0; z-index: 7; border-radius: 18px; overflow: hidden; pointer-events: none; visibility: hidden; }
-.wt-tiles i { position: absolute; width: 120px; height: 120px; transform: scale(0); transform-origin: 50% 50%;
-  background: var(--grain, none) 0 0 / var(--sw) var(--sh), linear-gradient(160deg, #3a2a1b 0%, #2a1e13 55%, #1f160e 100%) 0 0 / var(--sw) var(--sh);
-  box-shadow: inset 0 0 0 1px rgba(255,220,170,0.05); }
-/* while they are still coming in, the squares read as a board */
-.wt-tiles i.d::after { content: ""; position: absolute; inset: 0; background: #f1dfbf; opacity: var(--chk, 0); mix-blend-mode: soft-light; }
+.wt-gb, .wt-lip, .wt-rec, .wt-tree, .wt-bill, .wt-gate { display: none; }
 .wr-run .wt-lip { display: flex; align-items: center; gap: 1.4rem; position: absolute; left: -6px; right: -6px; top: -24px; height: 48px; padding: 0 1.6rem; z-index: 7; visibility: hidden; pointer-events: none; border-radius: 7px;
   background: var(--grain, none) 0 0 / 100% 100%, linear-gradient(180deg, #4d3724, #33241a 55%, #22180f);
   box-shadow: 0 12px 20px -8px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,220,170,0.22), inset 0 -1px 0 rgba(0,0,0,0.4);
@@ -430,7 +424,7 @@
 .wg-bar b { top: -20px; }
 
 /* NFA: the playground card */
-.wt-tiles, .wt-play { display: none; }
+.wt-play { display: none; }
 .wr-run .wt-play { display: block; position: absolute; inset: 0; z-index: 7; clip-path: inset(0 round 18px); visibility: hidden; pointer-events: none; }
 .wp-card { position: absolute; border-radius: 10px; background: #f1e9d6; padding: 0.9rem 1rem 1rem; box-shadow: 0 1px 0 rgba(60,40,20,0.06), 0 var(--lift, 2px) calc(var(--lift, 2px) * 2.2) -4px rgba(30,20,10,0.4), inset 0 0 0 1px rgba(30,27,22,0.12); font-family: var(--mono); color: var(--ink); }
 .wp-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; }
@@ -459,3 +453,29 @@
 .wp-s:nth-of-type(3) { align-items: flex-end; text-align: right; } .wp-s:nth-of-type(3)::before { left: auto; right: 0; } .wp-s:nth-of-type(3)::after { left: auto; right: 3px; }
 .wp-s b { font-weight: 500; font-size: 0.8rem; color: var(--ink); margin-bottom: 0.15rem; }
 .wp-cap { margin: 0.8rem 0 0; font-size: 0.68rem; color: var(--ink-faint); }
+
+/* NFA's Gambit: the example position */
+.wr-run .wt-gb { display: block; position: absolute; inset: 0; z-index: 7; clip-path: inset(0 round 18px); visibility: hidden; pointer-events: none; }
+.gw-card { position: absolute; display: grid; grid-template-columns: auto 15.5rem; column-gap: 1.6rem; padding: 16px; border-radius: 10px; transform-origin: 50% 0;
+  background: var(--grain, none) 0 0 / 100% 100%, linear-gradient(160deg, #3a2a1b 0%, #2a1e13 55%, #1f160e 100%);
+  box-shadow: 0 1px 0 rgba(255,220,170,0.08) inset, 0 var(--lift, 2px) calc(var(--lift, 2px) * 2.2) -4px rgba(10,6,2,0.55); }
+.gw-board { position: relative; display: grid; grid-template-columns: repeat(8, 40px); grid-template-rows: repeat(8, 40px); border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 3px #1a120b, 0 0 0 4px rgba(255,220,170,0.12); }
+.gw-board > i { position: relative; background: #e6d0a8; display: grid; place-items: center; }
+.gw-board > i.d { background: #a97c50; }
+.gp { font-weight: 400; font-size: 30px; line-height: 1; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", serif; }
+.gp-b { color: #1c140d; }
+.gp-w { color: #fbf4e4; text-shadow: 0 0 1px #2a1c10, 0 0 1px #2a1c10, 0 1px 1px rgba(0,0,0,0.5); }
+.gw-ghost { position: absolute; left: 120px; top: 40px; width: 40px; height: 40px; display: grid; place-items: center; opacity: 0; filter: drop-shadow(0 6px 4px rgba(0,0,0,0.35)); }
+.gw-m { position: absolute; width: 12.5%; height: 12.5%; display: grid; place-items: center; }
+.gw-m i { width: 12px; height: 12px; border-radius: 50%; background: rgba(28,20,13,0.5); opacity: var(--in, 0); transform: scale(calc(0.6 + 0.4 * var(--in, 0))); }
+.gw-m::before, .gw-m::after { content: ""; position: absolute; width: 18px; height: 2px; background: var(--oxblood); transform: rotate(45deg) scaleX(var(--x, 0)); }
+.gw-m::after { transform: rotate(-45deg) scaleX(var(--x, 0)); }
+.gw-hit { position: absolute; left: 50%; top: 0; width: 12.5%; height: 12.5%; box-shadow: inset 0 0 0 3px var(--oxblood); background: rgba(162,51,39,0.28); opacity: 0; }
+.gw-ray { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; }
+.gw-ray line { stroke: var(--oxblood); stroke-width: 0.09; stroke-linecap: round; fill: none; stroke-dasharray: 1; stroke-dashoffset: var(--d, 1); }
+.gw-steps { list-style: none; margin: 0; padding: 0.4rem 0 0; display: flex; flex-direction: column; gap: 1.1rem; }
+.gw-steps li { display: flex; flex-direction: column; gap: 0.3rem; opacity: 0; font-family: var(--mono); font-size: 0.74rem; line-height: 1.45; color: rgba(240,222,190,0.66); }
+.gw-steps b { font-family: var(--body); font-weight: 600; font-size: 0.86rem; color: #f1e3c6; }
+.gw-steps em { font-style: normal; color: #e7b25c; }
+.gw-steps li:last-child b { color: #e98d7c; }
+.gw-cap { position: absolute; right: 16px; bottom: 14px; margin: 0; font-family: var(--mono); font-size: 0.66rem; color: rgba(240,222,190,0.45); }
