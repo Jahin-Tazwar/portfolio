@@ -34,10 +34,38 @@
   var BENCH_SAYS_HARD = { nfa: true, gambit: true };
   // the pieces some arrivals draw with (run mode only): the drawer's front edge, the line that reads a
   // document, the boundary drawn before anything inside it
+  /* the arrivals' own pieces, drawn into their station (see ARR). Every value in them is a real one from the
+     build, or labelled as an example. */
+  function byteSpans(list) { return list.map(function (b) { return '<b>' + b + '</b>'; }).join(''); }
   var EXTRA = {
-    drawer: '<i class="wt-lip" aria-hidden="true"></i>',
-    cbam: '<i class="wt-scan" aria-hidden="true"></i>',
-    mandate: '<svg class="wt-bound" aria-hidden="true"><rect x="1.5" y="1.5" rx="17" pathLength="1"/></svg>'
+    // NFA-DB: the row record.cpp encodes, as its values, then as its bytes
+    nfadb: '<div class="wt-rec" aria-hidden="true"><i class="wr-paper"></i><div class="wr-row">'
+      + [['(', null], ['7', ['07', '00', '00', '00'], 'id, INTEGER', 'k'], [', ', null], ['"Alice"', ['05', '00', '00', '00', '41', '6C', '69', '63', '65'], 'length, then UTF-8', 't'], [', ', null], ['30', ['1E', '00', '00', '00'], 'age, INTEGER', 'k'], [')', null]]
+        .map(function (g) {
+          return '<span class="rg' + (g[1] ? ' rv rv-' + g[3] : ' rp') + '"><span class="rt">' + g[0].replace(/"/g, '&quot;') + '</span>'
+            + (g[1] ? '<span class="rb">' + byteSpans(g[1]) + '</span><span class="rl"><i></i>' + g[2] + '</span>' : '') + '</span>';
+        }).join('')
+      + '</div><p class="wr-cap">record.cpp: little-endian, length before text. 17 bytes.</p></div>',
+    // Drawer Cloud: the drawer front is a server's front panel; its lamps are the five-minute health check
+    drawer: '<div class="wt-lip" aria-hidden="true"><span class="wl-lamps">'
+      + ['museum', 'postgres', 'versitygw', 'disk', 'battery'].map(function (x) { return '<span class="wl-l"><i></i>' + x + '</span>'; }).join('')
+      + '</span><span class="wl-pull"></span><span class="wl-in">every 5 min &rarr; <b>healthchecks.io</b></span></div>',
+    // Repo Explainer: the example tree the walker brings down, folder by folder
+    repo: '<div class="wt-tree" aria-hidden="true">'
+      + [['README.md', 'read in full'], ['package.json', 'read in full'], ['.env.example', 'read in full'], ['src/', 'name only'], ['server.js', 'name only'], ['routes/', 'name only'], ['test/', 'name only'], ['api.test.js', 'name only']]
+        .map(function (r) { return '<span class="wtr' + (r[1] === 'read in full' ? ' kept' : '') + '"><b>' + r[0] + '</b><i>' + r[1] + '</i></span>'; }).join('')
+      + '<span class="wtr-cap">an example repository</span></div>',
+    // CBAM Certify: an example bill, and what the cleaner keeps of it
+    cbam: '<div class="wt-bill" aria-hidden="true"><div class="wb-doc"><p class="wb-h"><b>Electricity bill</b><span>March</span></p>'
+      + [['Meter reading', '41 380', 'a meter reading'], ['Previous reading', '37 260', 'a previous figure'], ['Estimated, next period', '4 300 kWh', 'an estimate'], ['Consumption this period', '4.12 MWh', '']]
+        .map(function (l) { return '<p class="wb-l' + (l[2] ? ' out' : ' keep') + '"><span>' + l[0] + '</span><b>' + l[1] + (l[2] ? '' : '<em>4 120 kWh</em>') + '</b><s></s>' + (l[2] ? '<i>' + l[2] + '</i>' : '<i>kept: March</i>') + '</p>'; }).join('')
+      + '<i class="wb-scan"></i><p class="wb-cap">an example bill</p></div></div>',
+    // MoneyWise: three proposals meet the policy engine
+    mandate: '<div class="wt-gate" aria-hidden="true"><div class="wg-tray">'
+      + '<span class="wg-bar"><b>policy engine</b><i>the signed rules</i></span>'
+      + [['from the AI', 'Pay the electricity bill', 'allow', 'inside the signed rules', 'ok'], ['from the customer', 'Pay a new payee', 'needs PIN', 'outside the rules: waits for the PIN', 'pin'], ['from a bill', 'Pay the same bill again', 'blocked', 'a duplicate', 'no']]
+        .map(function (c) { return '<span class="wg-c wg-' + c[4] + '"><i>' + c[0] + '</i><b>' + c[1] + '</b>' + (c[4] === 'pin' ? '<u class="wg-pad"><em></em><em></em><em></em><em></em></u>' : '') + '<span class="wg-st"><strong>' + c[2] + '</strong>' + c[3] + '</span></span>'; }).join('')
+      + '<p class="wg-cap">illustrative: a sandbox bank, a made-up customer, no real money</p></div></div>'
   };
 
   function mount(o) {
@@ -315,55 +343,153 @@
         var show = sm((t - 0.8) / 0.12);
         return { over: { z: 3, part: show }, under: { z: 2 } };
       },
-      // a printout feeds up over the walnut, a line at a time
-      nfadb: function (t) {
-        var y = Math.ceil((1 - t) * (HS + 60) / 22) * 22;
-        return { over: { z: 3, tf: 'translate3d(0,' + y + 'px,0)' }, under: { z: 2, dim: 0.45 * t } };
+      // a printed strip feeds up over the walnut with one row on it; each value opens into the bytes record.cpp
+      // writes for it, field by field; then the strip widens into the page
+      nfadb: function (t, s) {
+        var P = piece(s, '.wt-rec');
+        if (!P) return { over: { z: 3 }, under: { z: 2 } };
+        if (P.key !== SW + 'x' + HS) {
+          P.key = SW + 'x' + HS; P.bh = 204;
+          P.el.style.top = Math.round((HS - P.bh) / 2) + 'px';
+          if (!P.g) P.g = [].slice.call(P.el.querySelectorAll('.rv')).map(function (g) {
+            return { rt: g.querySelector('.rt'), b: [].slice.call(g.querySelectorAll('.rb b')), l: g.querySelector('.rl') };
+          });
+          P.cap = P.el.querySelector('.wr-cap');
+        }
+        vis(P, t > 0.001 && t < 0.999);
+        var y0 = Math.round((HS - P.bh) / 2), a = eo(t / 0.24);
+        P.el.style.transform = 'translate3d(0,' + ((1 - a) * (HS - y0 + 16)).toFixed(1) + 'px,0)';
+        P.el.style.setProperty('--lift', (2 + 16 * (1 - a)).toFixed(1) + 'px');
+        P.g.forEach(function (g, i) {
+          var q = c01((t - 0.25 - i * 0.1) / 0.2), n = g.b.length;
+          g.rt.style.transform = 'translate3d(0,' + (-5 * sm(q * 2)).toFixed(2) + 'px,0)';
+          g.rt.style.opacity = (1 - 0.5 * sm(q * 2)).toFixed(3);
+          // the bytes come out one at a time, the way a printer head would set them
+          for (var j = 0; j < n; j++) g.b[j].style.opacity = c01(q * (n + 3) - j).toFixed(2);
+          g.l.style.opacity = sm((q - 0.72) / 0.28).toFixed(3);
+          g.l.style.setProperty('--w', sm((q - 0.55) / 0.45).toFixed(3));
+        });
+        P.cap.style.opacity = sm((t - 0.58) / 0.06).toFixed(3);
+        var e = io((t - 0.64) / 0.3), bot = HS - y0 - P.bh;
+        P.el.style.opacity = (1 - sm((t - 0.72) / 0.2)).toFixed(3);
+        return { over: { z: 3, pclip: t < 0.64 ? 'inset(0 0 100% 0)' : e >= 1 ? 'none' : 'inset(' + (y0 * (1 - e)).toFixed(1) + 'px 0 ' + (bot * (1 - e)).toFixed(1) + 'px 0 round 18px)' },
+                 under: { z: 2, dim: 0.42 * a } };
       },
-      // the bench opens a drawer: its inside comes out from under the front edge, toward you
+      // the drawer comes out from under the front edge; its front is the phone's front panel, and its lamps are
+      // the five checks node-health.sh runs every five minutes
       drawer: function (t, s) {
-        var lip = s.el.querySelector('.wt-lip');
-        if (lip) { lip.style.visibility = t > 0.001 && t < 0.999 ? 'visible' : 'hidden'; lip.style.transform = 'translate3d(0,' + (t * HS).toFixed(1) + 'px,0)'; }
-        return { over: { z: 3, clip: 'inset(0 0 ' + ((1 - t) * 100).toFixed(2) + '% 0 round 18px)', btf: 'translate3d(0,' + (-(1 - t) * 70).toFixed(1) + 'px,0)' },
-                 under: { z: 2, dim: 0.5 * t, tf: 'scale(' + (1 - 0.03 * t).toFixed(4) + ')' } };
+        var L = piece(s, '.wt-lip');
+        var m = io(c01((t - 0.05) / 0.95)), ant = Math.sin(Math.PI * c01(t / 0.1)) * 6, y = Math.max(0, m * HS - ant);
+        if (L) {
+          if (!L.l) { L.l = [].slice.call(L.el.querySelectorAll('.wl-l')); L.inn = L.el.querySelector('.wl-in'); }
+          vis(L, t > 0.001 && t < 0.999);
+          L.el.style.transform = 'translate3d(0,' + (m * HS - ant).toFixed(1) + 'px,0)';
+          L.l.forEach(function (x, k) { x.style.setProperty('--on', sm((t - 0.3 - k * 0.075) / 0.05).toFixed(3)); });
+          L.inn.style.opacity = sm((t - 0.7) / 0.08).toFixed(3);
+        }
+        return { over: { z: 3, pclip: y <= 0 ? 'inset(0 0 100% 0)' : t >= 0.999 ? 'none' : 'inset(0 0 ' + (HS - y).toFixed(1) + 'px 0 round 18px)', btf: 'translate3d(0,' + (-(1 - m) * 70).toFixed(1) + 'px,0)' },
+                 under: { z: 2, dim: 0.5 * m, tf: 'scale(' + (1 - 0.03 * m).toFixed(4) + ')' } };
       },
-      // a directory tree grows down the page, its branches reach across, and the rows fill in
-      repo: function (t) {
-        // the rows sit at the depths of a real tree (src/, its files, test/ ...), so it reads as one
-        var DEP = [0, 1, 2, 2, 1, 2, 0, 1], R = [], rows = DEP.length, rh = HS / rows, tx = SW * 0.05, ind = SW * 0.035, trunk = HS * eo(t / 0.42);
-        R.push([tx - 2, 0, tx + 2, trunk]);
+      // the walker brings an example repository down folder by folder; the filter marks what the model reads in
+      // full; those rows open into the page first
+      repo: function (t, s) {
+        var P = piece(s, '.wt-tree');
+        var DEP = [0, 0, 0, 0, 1, 1, 0, 1], KEPT = [1, 1, 1, 0, 0, 0, 0, 0], R = [], rows = DEP.length, rh = HS / rows, tx = SW * 0.05, ind = SW * 0.03, trunk = HS * eo(t / 0.42);
+        if (P) {
+          if (P.key !== SW + 'x' + HS) {
+            P.key = SW + 'x' + HS;
+            P.r = [].slice.call(P.el.querySelectorAll('.wtr')).map(function (e, i) {
+              e.style.top = ((i + 0.5) * rh).toFixed(1) + 'px'; e.style.left = (tx + DEP[i] * ind + 16).toFixed(1) + 'px';
+              return { e: e, n: e.querySelector('b'), g: e.querySelector('i') };
+            });
+          }
+          vis(P, t > 0.001 && t < 0.999);
+          P.el.style.opacity = (1 - sm((t - 0.74) / 0.16)).toFixed(3);
+        }
+        R.push([tx - 1.5, 0, tx + 1.5, trunk]);
         for (var i = 0; i < rows; i++) {
-          var yc = (i + 0.5) * rh, st = (yc / HS) * 0.42, x0 = tx + DEP[i] * ind, len = io((t - st) / 0.28) * (SW * 0.34 - DEP[i] * ind);
+          var yc = (i + 0.5) * rh, st = (yc / HS) * 0.4, x0 = tx + DEP[i] * ind, lf = io((t - st) / 0.24), len = lf * (SW * 0.36 - DEP[i] * ind);
+          if (P) {
+            var r = P.r[i], fq = sm((t - 0.46 - i * 0.015) / 0.1);
+            r.e.style.opacity = sm((lf - 0.45) / 0.5).toFixed(3);
+            r.g.style.opacity = fq.toFixed(3);
+            r.n.style.opacity = KEPT[i] ? '1' : (1 - 0.45 * fq).toFixed(3);
+          }
           if (len <= 0) continue;
-          if (DEP[i]) R.push([tx + (DEP[i] - 1) * ind, yc - 1.25, x0, yc + 1.25]);
-          var f = io((t - 0.5 - i * 0.025) / 0.32), th = 2.5 + (rh + 1 - 2.5) * f;
+          if (DEP[i]) R.push([tx, yc - 1, x0, yc + 1]);
+          var f = io((t - (KEPT[i] ? 0.58 : 0.66) - i * 0.012) / 0.28), th = rh * 0.52 + (rh + 1 - rh * 0.52) * f;
           R.push([x0 * (1 - f), yc - th / 2, x0 + len + (SW - x0 - len) * f, yc + th / 2]);
         }
-        return { over: { z: 3, clip: t >= 0.999 ? 'none' : rectsPoly(R) }, under: { z: 2, dim: 0.35 * t } };
+        return { over: { z: 3, pclip: t >= 0.999 ? 'none' : rectsPoly(R) }, under: { z: 2, dim: 0.35 * t } };
       },
-      // a document is dealt onto the pile, then read top to bottom
+      // an example bill is dealt onto the bench and read line by line: the cleaner throws out what is not this
+      // month's use and keeps one number, in kWh; then the bill opens into the page
       cbam: function (t, s) {
-        var r = 1 - t, scan = s.el.querySelector('.wt-scan');
-        if (scan) {
-          var q = c01((t - 0.62) / 0.36);
-          scan.style.visibility = q > 0 && q < 1 ? 'visible' : 'hidden';
-          scan.style.transform = 'translate3d(0,' + (q * HS).toFixed(1) + 'px,0)';
-          scan.style.opacity = Math.sin(Math.PI * q).toFixed(3);
+        var P = piece(s, '.wt-bill');
+        if (!P) return { over: { z: 3 }, under: { z: 2 } };
+        if (P.key !== SW + 'x' + HS) {
+          P.key = SW + 'x' + HS;
+          P.d = P.el.querySelector('.wb-doc'); P.sc = P.el.querySelector('.wb-scan');
+          P.bw = Math.round(Math.min(460, SW * 0.4)); P.d.style.width = P.bw + 'px';
+          P.bh = P.d.offsetHeight || 300;
+          P.bx = Math.round(SW * 0.64 - P.bw / 2); P.by = Math.round((HS - P.bh) / 2);
+          P.d.style.left = P.bx + 'px'; P.d.style.top = P.by + 'px';
+          P.l = [].slice.call(P.el.querySelectorAll('.wb-l')).map(function (e) { return { e: e, y: (e.offsetTop + e.offsetHeight / 2) / P.bh, out: e.classList.contains('out') }; });
         }
-        return { over: { z: 3, tf: 'translate3d(' + (r * SW * 0.78).toFixed(1) + 'px,' + (r * 46).toFixed(1) + 'px,0) rotate(' + (r * 7).toFixed(2) + 'deg)' }, under: { z: 2, dim: 0.42 * t } };
+        vis(P, t > 0.001 && t < 0.999);
+        var r = 1 - eo(t / 0.26);
+        P.d.style.transform = 'translate3d(' + (r * SW * 0.45).toFixed(1) + 'px,' + (r * 34).toFixed(1) + 'px,0) rotate(' + (r * 6).toFixed(2) + 'deg)';
+        P.d.style.setProperty('--lift', (2 + 18 * r).toFixed(1) + 'px');
+        var q = c01((t - 0.28) / 0.34);
+        P.sc.style.transform = 'translate3d(0,' + (q * P.bh).toFixed(1) + 'px,0)';
+        P.sc.style.opacity = (q > 0 && q < 1 ? Math.sin(Math.PI * q) : 0).toFixed(3);
+        P.l.forEach(function (l) { l.e.style.setProperty('--p', sm((q - l.y) / 0.08).toFixed(3)); });
+        var e = io((t - 0.66) / 0.3), k = 1 - e;
+        P.el.style.opacity = (1 - sm((t - 0.72) / 0.18)).toFixed(3);
+        return { over: { z: 3, pclip: t < 0.66 ? 'inset(0 0 100% 0)' : e >= 1 ? 'none' : 'inset(' + (P.by * k).toFixed(1) + 'px ' + ((SW - P.bx - P.bw) * k).toFixed(1) + 'px ' + ((HS - P.by - P.bh) * k).toFixed(1) + 'px ' + (P.bx * k).toFixed(1) + 'px round ' + (6 + 12 * e).toFixed(1) + 'px)' },
+                 under: { z: 2, dim: 0.4 * (1 - r) } };
       },
-      // the limits come first: a boundary is drawn, and only then does anything appear inside it
+      // three proposed actions meet the policy engine: one is allowed through, one waits for the PIN and then
+      // goes, one is blocked; then the tray opens into the page
       mandate: function (t, s) {
-        var b = s.el.querySelector('.wt-bound');
-        if (b) {
-          b.style.visibility = t > 0.001 && t < 0.999 ? 'visible' : 'hidden';
-          b.style.setProperty('--d', (1 - io(t / 0.45)).toFixed(4));
-          b.style.opacity = (1 - sm((t - 0.82) / 0.18)).toFixed(3);
+        var P = piece(s, '.wt-gate');
+        if (!P) return { over: { z: 3 }, under: { z: 2 } };
+        if (P.key !== SW + 'x' + HS) {
+          P.key = SW + 'x' + HS;
+          P.tr = P.el.querySelector('.wg-tray');
+          P.tw = Math.round(Math.min(760, SW * 0.62)); P.th = 340;
+          P.tx = Math.round((SW - P.tw) / 2); P.ty = Math.round((HS - P.th) / 2);
+          P.tr.style.cssText = 'left:' + P.tx + 'px;top:' + P.ty + 'px;width:' + P.tw + 'px;height:' + P.th + 'px';
+          P.c = [].slice.call(P.el.querySelectorAll('.wg-c')).map(function (e) { return { e: e, st: e.querySelector('.wg-st'), d: [].slice.call(e.querySelectorAll('.wg-pad em')) }; });
         }
-        var c = (1 - io((t - 0.38) / 0.62)) * 50;
-        return { over: { z: 3, pclip: c <= 0.01 ? 'none' : 'inset(' + c.toFixed(2) + '% round 18px)' }, under: { z: 2, dim: 0.4 * t } };
+        vis(P, t > 0.001 && t < 0.999);
+        var a = eo(t / 0.16);
+        P.tr.style.transform = 'translate3d(0,' + ((1 - a) * 44).toFixed(1) + 'px,0)';
+        P.tr.style.setProperty('--lift', (2 + 16 * (1 - a)).toFixed(1) + 'px');
+        P.el.style.opacity = (sm(t / 0.08) * (1 - sm((t - 0.8) / 0.16))).toFixed(3);
+        P.c.forEach(function (c, i) {
+          var ar = io((t - 0.12 - i * 0.06) / 0.16), d = io((t - 0.38 - i * 0.08) / 0.14), y = -46 * (1 - ar), stamp = 0;
+          if (i === 0) { y += 144 * d; stamp = sm((d - 0.5) / 0.4); }
+          else if (i === 1) {
+            c.d.forEach(function (x, k) { x.style.opacity = (0.18 + 0.82 * sm((t - 0.5 - k * 0.028) / 0.02)).toFixed(3); });
+            stamp = sm((t - 0.47) / 0.04); y += 144 * io((t - 0.62) / 0.13);
+          }
+          else { y -= 10 * d; stamp = sm((d - 0.3) / 0.4); c.e.style.setProperty('--x', d.toFixed(3)); }
+          c.e.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
+          c.e.style.opacity = sm(ar * 1.6).toFixed(3);
+          c.st.style.opacity = stamp.toFixed(3);
+        });
+        var e = io((t - 0.74) / 0.24), k = 1 - e;
+        return { over: { z: 3, pclip: t < 0.74 ? 'inset(0 0 100% 0)' : e >= 1 ? 'none' : 'inset(' + (P.ty * k).toFixed(1) + 'px ' + (P.tx * k).toFixed(1) + 'px ' + ((HS - P.ty - P.th) * k).toFixed(1) + 'px ' + (P.tx * k).toFixed(1) + 'px round ' + (10 + 8 * e).toFixed(1) + 'px)' },
+                 under: { z: 2, dim: 0.4 * a } };
       }
     };
+    // an arrival's own pieces: one per station, found once, laid out again only when the bench changes size
+    function piece(s, sel) {
+      var P = s._pc || (s._pc = { el: s.el.querySelector(sel), key: '', v: null });
+      return P.el ? P : null;
+    }
+    function vis(P, on) { if (P.v !== on) { P.v = on; P.el.style.visibility = on ? 'visible' : 'hidden'; } }
     function arrive(id) { return ARR[id] || ARR.nfadb; }
     // Gambit's squares sit on NFA's 120px graph grid, so the cells you are looking at are the ones that turn
     var tiles = null;
@@ -411,8 +537,7 @@
     function quiet(s) {
       // an arrival's own pieces put away once it is over
       if (s.id === 'gambit') paintTiles(s, 1);
-      var x = s.el.querySelectorAll('.wt-lip, .wt-scan, .wt-bound');
-      for (var i = 0; i < x.length; i++) if (x[i].style.visibility !== 'hidden') x[i].style.visibility = 'hidden';
+      if (s._pc && s._pc.el) vis(s._pc, false);
     }
 
     function paintRun(p, fromGlide) {

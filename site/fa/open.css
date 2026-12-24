@@ -1,4 +1,4 @@
-/* Field Alive: the opening (fa/open.js). A black box on the bench, opened, and the camera goes down into it. */
+/* Field Alive: the opening (fa/open.js). A sealed enclosure on the bench, unlocked, and the camera goes down into it. */
 .fa-open, .fo-skip { display: none; }
 .fa-intro .fa-open { display: block; position: fixed; inset: 0; z-index: 59; overflow: hidden; pointer-events: auto; contain: strict; }
 .fa-intro .fo-skip { display: inline-flex; }
@@ -22,13 +22,25 @@
 .fa-still .fo-floor { display: block; transform-origin: 50% 50%; background: radial-gradient(60% 70% at 50% 46%, #fff1d4, #f0c178 55%, #b9773a); }
 
 .fo-svg { width: 100%; height: 100%; overflow: visible; }
-.fo-tape { fill: var(--oxblood, #a23327); }
-.fo-rim { fill: #0c0907; fill-rule: evenodd; stroke: rgba(255,226,182,0.14); stroke-width: 1; }
-.fo-flaps polygon:not(.fo-tape) { stroke: rgba(255,226,182,0.08); stroke-width: 1; stroke-linejoin: round; }
+/* the machined lip: anodised black, a chamfer catching the lamp on its inner edge */
+.fo-rim { fill: #0d0b0a; fill-rule: evenodd; stroke: rgba(255,226,182,0.16); stroke-width: 1; }
+/* the lid panels: matte black under the fixed lamp, a fine break on every edge */
+.fo-panel { stroke: rgba(255,226,182,0.07); stroke-width: 1; }
+/* their inner faces, lit warm from the room below once the seal opens, and the gasket that sealed them */
+.fo-side { fill: #3b2717; }
+.fo-seal { fill: #7d2a20; }
+/* the mounting frame and its standoffs: dark metal, a thread of room light on the inner edge */
+.fo-frame { fill: #15110e; fill-rule: evenodd; stroke: rgba(255,214,160,0.2); stroke-width: 1; }
+.fo-stud { fill: #a87a3a; stroke: #4a3218; stroke-width: 1.5; }
+/* the brass cam lock, its tongue, the slot, and the shadow it puts on the lid */
+.fo-cam { fill: #b98a43; stroke: #5d401d; stroke-width: 1.2; }
+.fo-tongue { fill: #8e6630; stroke: #4e3618; stroke-width: 1; }
+.fo-slot { stroke: #4a3216; stroke-linecap: round; }
+.fo-camsh { fill: rgba(0,0,0,0.55); }
 
-/* light through the crack */
-.fo-seam { inset: auto; left: 0; top: 0; width: 100px; height: 2px; margin-top: -1px; transform-origin: 0 50%; opacity: 0;
-  background: #ffe3b0; box-shadow: 0 0 10px 3px rgba(255,196,120,0.75), 0 0 34px 8px rgba(240,160,80,0.35); border-radius: 2px; }
+/* light leaking along the seam */
+.fo-seam { inset: auto; left: 0; top: 0; width: 100px; height: 1.5px; margin-top: -0.75px; transform-origin: 0 50%; opacity: 0;
+  background: #ffe6b8; box-shadow: 0 0 6px 1px rgba(255,200,130,0.8), 0 0 22px 4px rgba(240,160,80,0.3); border-radius: 2px; }
 
 .fa-open.fo-fade { transition: opacity 0.6s ease; opacity: 0 !important; }
 

@@ -835,17 +835,17 @@
     #orbit .obj:nth-child(7) { left: 66% !important; top: 74.5% !important; }
   }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=63">
-<link rel="stylesheet" href="fa/life.css?v=63">
-<link rel="stylesheet" href="fa/cursor.css?v=63">
-<link rel="stylesheet" href="fa/alive.css?v=63">
-<link rel="stylesheet" href="fa/bench.css?v=63">
-<link rel="stylesheet" href="fa/stepback.css?v=63">
-<link rel="stylesheet" href="fa/reel.css?v=63">
-<link rel="stylesheet" href="fa/travel.css?v=63">
-<link rel="stylesheet" href="fa/about.css?v=63">
-<link rel="stylesheet" href="fa/run.css?v=63">
-<link rel="stylesheet" href="fa/open.css?v=63">
+<link rel="stylesheet" href="fa/exploded.css?v=64">
+<link rel="stylesheet" href="fa/life.css?v=64">
+<link rel="stylesheet" href="fa/cursor.css?v=64">
+<link rel="stylesheet" href="fa/alive.css?v=64">
+<link rel="stylesheet" href="fa/bench.css?v=64">
+<link rel="stylesheet" href="fa/stepback.css?v=64">
+<link rel="stylesheet" href="fa/reel.css?v=64">
+<link rel="stylesheet" href="fa/travel.css?v=64">
+<link rel="stylesheet" href="fa/about.css?v=64">
+<link rel="stylesheet" href="fa/run.css?v=64">
+<link rel="stylesheet" href="fa/open.css?v=64">
 </head>
 <body>
 <!-- the opening: a black box on the bench, and the camera goes down into it (fa/open.js) -->
@@ -854,19 +854,27 @@
   <i class="fo-floor"></i><i class="fo-ao"></i>
   <svg class="fo-svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
     <defs>
-      <linearGradient class="fo-wg" id="foW0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6e4c2c"/><stop offset="0.4" stop-color="#2c1e14"/><stop offset="1" stop-color="#0e0a08"/></linearGradient>
-      <linearGradient class="fo-wg" id="foW1" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#634426"/><stop offset="0.4" stop-color="#271a11"/><stop offset="1" stop-color="#0c0907"/></linearGradient>
-      <linearGradient class="fo-wg" id="foW2" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#573b22"/><stop offset="0.4" stop-color="#22170f"/><stop offset="1" stop-color="#0b0806"/></linearGradient>
-      <linearGradient class="fo-wg" id="foW3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#684829"/><stop offset="0.4" stop-color="#2a1c13"/><stop offset="1" stop-color="#0d0a08"/></linearGradient>
+      <linearGradient class="fo-wg" id="foW0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5e4128"/><stop offset="0.45" stop-color="#241911"/><stop offset="1" stop-color="#0b0807"/></linearGradient>
+      <linearGradient class="fo-wg" id="foW1" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#553a22"/><stop offset="0.45" stop-color="#20160f"/><stop offset="1" stop-color="#0a0706"/></linearGradient>
+      <linearGradient class="fo-wg" id="foW2" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4b331e"/><stop offset="0.45" stop-color="#1c130d"/><stop offset="1" stop-color="#090605"/></linearGradient>
+      <linearGradient class="fo-wg" id="foW3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5a3e25"/><stop offset="0.45" stop-color="#231810"/><stop offset="1" stop-color="#0b0807"/></linearGradient>
+      <linearGradient id="foLamp" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#312a23"/><stop offset="0.5" stop-color="#171412"/><stop offset="1" stop-color="#0e0c0b"/></linearGradient>
     </defs>
     <g class="fo-walls"><polygon fill="url(#foW0)"/><polygon fill="url(#foW1)"/><polygon fill="url(#foW2)"/><polygon fill="url(#foW3)"/></g>
+    <path class="fo-frame"/>
+    <circle class="fo-stud"/><circle class="fo-stud"/><circle class="fo-stud"/><circle class="fo-stud"/>
+    <polygon class="fo-side fo-sa"/><polygon class="fo-side fo-sb"/>
+    <polygon class="fo-panel fo-pa" fill="url(#foLamp)"/><polygon class="fo-panel fo-pb" fill="url(#foLamp)"/>
+    <polygon class="fo-seal fo-ga"/><polygon class="fo-seal fo-gb"/>
     <path class="fo-rim"/>
-    <g class="fo-flaps"></g>
   </svg>
   <i class="fo-seam"></i>
+  <svg class="fo-svg fo-top" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <circle class="fo-camsh"/><polygon class="fo-tongue"/><circle class="fo-cam"/><line class="fo-slot"/>
+  </svg>
 </div>
 <button type="button" class="fo-skip" id="faSkip">Skip intro</button>
-<script src="fa/open.js?v=63"></script>
+<script src="fa/open.js?v=64"></script>
 
 <div class="cursorlight" id="cursorLight" aria-hidden="true"></div>
 
@@ -1130,29 +1138,29 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/motion.js?v=63"></script>
-<script src="fa/dive.js?v=63"></script>
-<script src="fa/flourish.js?v=63"></script>
-<script src="fa/stage.js?v=63"></script>
-<script src="fa/bench.js?v=63"></script>
-<script src="fa/projects.js?v=63"></script>
-<script src="fa/hard.js?v=63"></script>
-<script src="fa/tags.js?v=63"></script>
-<script src="fa/journey.js?v=63"></script>
-<script src="fa/travel.js?v=63"></script>
-<script src="fa/notebook.js?v=63"></script>
-<script src="fa/reel.js?v=63"></script>
-<script src="fa/exploded.js?v=63"></script>
-<script src="fa/run.js?v=63"></script>
-<script src="fa/alphabeta.js?v=63"></script>
-<script src="fa/life.js?v=63"></script>
-<script src="fa/cursor.js?v=63"></script>
-<script src="fa/signal.js?v=63"></script>
-<script src="fa/lamp.js?v=63"></script>
-<script src="fa/about.js?v=63"></script>
-<script src="fa/toss.js?v=63"></script>
-<script src="fa/stepback.js?v=63"></script>
-<script src="fa/scenes.js?v=63"></script>
+<script src="fa/motion.js?v=64"></script>
+<script src="fa/dive.js?v=64"></script>
+<script src="fa/flourish.js?v=64"></script>
+<script src="fa/stage.js?v=64"></script>
+<script src="fa/bench.js?v=64"></script>
+<script src="fa/projects.js?v=64"></script>
+<script src="fa/hard.js?v=64"></script>
+<script src="fa/tags.js?v=64"></script>
+<script src="fa/journey.js?v=64"></script>
+<script src="fa/travel.js?v=64"></script>
+<script src="fa/notebook.js?v=64"></script>
+<script src="fa/reel.js?v=64"></script>
+<script src="fa/exploded.js?v=64"></script>
+<script src="fa/run.js?v=64"></script>
+<script src="fa/alphabeta.js?v=64"></script>
+<script src="fa/life.js?v=64"></script>
+<script src="fa/cursor.js?v=64"></script>
+<script src="fa/signal.js?v=64"></script>
+<script src="fa/lamp.js?v=64"></script>
+<script src="fa/about.js?v=64"></script>
+<script src="fa/toss.js?v=64"></script>
+<script src="fa/stepback.js?v=64"></script>
+<script src="fa/scenes.js?v=64"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
