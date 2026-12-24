@@ -38,6 +38,15 @@
      build, or labelled as an example. */
   function byteSpans(list) { return list.map(function (b) { return '<b>' + b + '</b>'; }).join(''); }
   var EXTRA = {
+    // NFA: the playground, as a card on the bench. Two lines are typed, Run is pressed, and the text goes the way
+    // it really goes: into run_nfa, through the interpreter compiled to WebAssembly, and back out as output
+    nfa: '<div class="wt-play" aria-hidden="true"><div class="wp-card">'
+      + '<div class="wp-top"><span class="wp-tab">playground</span><span class="wp-run"><i></i>Run</span></div>'
+      + '<div class="wp-panes"><div class="wp-ed"><p><u>1</u><span class="wp-l"><em>let</em> x = <b>6</b> * <b>7</b></span><i class="wp-car"></i></p><p><u>2</u><span class="wp-l"><em>print</em>(x)</span><i class="wp-car"></i></p></div>'
+      + '<div class="wp-term"><span class="wp-tl">output</span><p class="wp-out">&gt; 42</p></div></div>'
+      + '<div class="wp-path"><i class="wp-wire"></i>'
+      + [['run_nfa', 'web_bridge.c'], ['nfa.wasm', 'lexer, parser, evaluator'], ['output', 'back to the page']].map(function (x) { return '<span class="wp-s"><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('')
+      + '</div><p class="wp-cap">the C interpreter, compiled to WebAssembly, runs in the page: no server</p></div></div>',
     // NFA-DB: the row record.cpp encodes, as its values, then as its bytes
     nfadb: '<div class="wt-rec" aria-hidden="true"><i class="wr-paper"></i><div class="wr-row">'
       + [['(', null], ['7', ['07', '00', '00', '00'], 'id, INTEGER', 'k'], [', ', null], ['"Alice"', ['05', '00', '00', '00', '41', '6C', '69', '63', '65'], 'length, then UTF-8', 't'], [', ', null], ['30', ['1E', '00', '00', '00'], 'age, INTEGER', 'k'], [')', null]]
@@ -328,14 +337,43 @@
       return pts.length ? 'polygon(' + pts.join(',') + ')' : 'inset(0 0 100% 0)';
     }
     var ARR = {
-      // the index is read away like source: line by line, a token at a time, down to NFA's graph paper
-      nfa: function (t) {
-        var N = 9, R = [], st = 0.045, dur = 1 - st * (N - 1);
-        for (var i = 0; i < N; i++) {
-          var q = c01((t - i * st) / dur), x0 = q <= 0 ? 0 : SW * Math.min(1, Math.ceil(q * 15) / 15);
-          R.push([x0, HS * i / N, SW + 2, HS * (i + 1) / N + (i === N - 1 ? 2 : 0.6)]);
+      // the playground is set down on the index; two lines are typed and run, the source goes through run_nfa and
+      // nfa.wasm and comes back as output, then the card opens into NFA's graph paper
+      nfa: function (t, s) {
+        var P = piece(s, '.wt-play');
+        if (!P) return { over: { z: 3 }, under: { z: 2 } };
+        if (P.key !== SW + 'x' + HS) {
+          P.key = SW + 'x' + HS;
+          P.c = P.el.querySelector('.wp-card');
+          P.cw = Math.round(Math.min(760, SW * 0.6)); P.c.style.width = P.cw + 'px';
+          P.ch = P.c.offsetHeight || 330;
+          P.cx = Math.round((SW - P.cw) / 2); P.cy = Math.round((HS - P.ch) / 2);
+          P.c.style.left = P.cx + 'px'; P.c.style.top = P.cy + 'px';
+          P.l = [].slice.call(P.el.querySelectorAll('.wp-l')); P.car = [].slice.call(P.el.querySelectorAll('.wp-car'));
+          P.run = P.el.querySelector('.wp-run'); P.w = P.el.querySelector('.wp-wire');
+          P.st = [].slice.call(P.el.querySelectorAll('.wp-s')); P.out = P.el.querySelector('.wp-out');
         }
-        return { under: { clip: rectsPoly(R), z: 3 }, over: { z: 2, tf: 'scale(' + (0.985 + 0.015 * sm(t)).toFixed(4) + ')' } };
+        vis(P, t > 0.001 && t < 0.999);
+        var a = eo(t / 0.2);
+        P.c.style.transform = 'translate3d(0,' + ((1 - a) * (HS - P.cy + 24)).toFixed(1) + 'px,0)';
+        P.c.style.setProperty('--lift', (2 + 18 * (1 - a)).toFixed(1) + 'px');
+        P.el.style.opacity = (1 - sm((t - 0.8) / 0.16)).toFixed(3);
+        // typed a character at a time: 13 on the first line, 8 on the second
+        var n = Math.floor(c01((t - 0.16) / 0.26) * 21 + 0.001), n1 = Math.min(13, n), n2 = Math.max(0, n - 13);
+        P.l[0].style.width = n1 + 'ch'; P.l[1].style.width = n2 + 'ch';
+        P.car[0].style.opacity = n < 13 && t > 0.1 ? '1' : '0';
+        P.car[1].style.opacity = n >= 13 && t < 0.5 ? '1' : '0';
+        // Run goes down under the finger and comes back up
+        var pr = Math.sin(Math.PI * c01((t - 0.43) / 0.07));
+        P.run.style.transform = 'translate3d(0,' + (2 * pr).toFixed(2) + 'px,0)';
+        P.run.style.setProperty('--pr', pr.toFixed(3));
+        var w = io((t - 0.5) / 0.2);
+        P.w.style.transform = 'scaleX(' + w.toFixed(4) + ')';
+        P.st.forEach(function (x, i) { x.style.setProperty('--on', sm((w - i * 0.42) / 0.12).toFixed(3)); });
+        P.out.style.opacity = sm((t - 0.68) / 0.04).toFixed(3);
+        var e = io((t - 0.74) / 0.24), k = 1 - e;
+        return { over: { z: 3, pclip: t < 0.74 ? 'inset(0 0 100% 0)' : e >= 1 ? 'none' : 'inset(' + (P.cy * k).toFixed(1) + 'px ' + (P.cx * k).toFixed(1) + 'px ' + ((HS - P.cy - P.ch) * k).toFixed(1) + 'px ' + (P.cx * k).toFixed(1) + 'px round ' + (10 + 8 * e).toFixed(1) + 'px)' },
+                 under: { z: 2, dim: 0.34 * a } };
       },
       // graph paper's cells turn into walnut squares, corner to corner, until the board is the whole surface
       gambit: function (t, s) {
@@ -358,7 +396,10 @@
         }
         vis(P, t > 0.001 && t < 0.999);
         var y0 = Math.round((HS - P.bh) / 2), a = eo(t / 0.24);
-        P.el.style.transform = 'translate3d(0,' + ((1 - a) * (HS - y0 + 16)).toFixed(1) + 'px,0)';
+        var yy = (1 - a) * (HS - y0 + 16);
+        P.el.style.transform = 'translate3d(0,' + yy.toFixed(1) + 'px,0)';
+        // it comes up from behind the bench's front edge, so nothing of it shows below the bench
+        P.el.style.clipPath = 'inset(-40px -12px ' + Math.max(0, y0 + yy + P.bh - HS).toFixed(1) + 'px -12px)';
         P.el.style.setProperty('--lift', (2 + 16 * (1 - a)).toFixed(1) + 'px');
         P.g.forEach(function (g, i) {
           var q = c01((t - 0.25 - i * 0.1) / 0.2), n = g.b.length;
