@@ -205,6 +205,9 @@
     root.classList.remove('fa-intro', 'fa-still');
     gone();
     off();
+    // the hero was scaled while the camera came in, so anything that measured it during the opening (the dive,
+    // the wire) measured a shrunken room: have everything measure again now that it is at rest
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
   }
 
   // ---------- what ends it early ----------

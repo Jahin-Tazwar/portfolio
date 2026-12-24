@@ -5,13 +5,13 @@
    folder: `ls ~/bench` prints the seven builds one line at a time as you keep scrolling, and each line
    opens that build. Then the pin lets go, the screen scrolls away, and the byte wire leaves from under it.
    Everything is tied to scroll position, so it runs backwards as well as forwards.
-   Phones, short windows and reduced motion get the plain hero: the class is never added. */
+   Phones, very short windows (under 460px, a laptop at high scaling still dives) and reduced motion get the plain hero. */
 (function () {
   var doc = document.documentElement;
   var hero = document.getElementById('top'), pin = document.getElementById('heroPin'), inside = document.getElementById('inside');
   if (!hero || !pin || !inside) return;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var wide = window.matchMedia('(min-width: 921px) and (min-height: 620px)');
+  var wide = window.matchMedia('(min-width: 921px) and (min-height: 460px)');
   if (reduce || !wide.matches) { window.FA = window.FA || {}; FA.Dive = { on: false }; return; }
   doc.classList.add('dive');
 
@@ -26,6 +26,8 @@
 
   // measure with the camera at rest
   function measure() {
+    // the opening (fa/open.js) scales the whole hero while it plays: measure the room at its real size
+    var heroT = hero.style.transform; if (heroT) hero.style.transform = '';
     scene.style.transform = ''; scene.style.transformOrigin = '';
     if (orbit) orbit.style.scale = ''; if (winL) winL.style.scale = '';
     var pr = pin.getBoundingClientRect(), sr = screen.getBoundingClientRect(), cr = scene.getBoundingClientRect();
@@ -38,6 +40,7 @@
       top: hero.getBoundingClientRect().top + window.scrollY,
       run: Math.max(1, hero.offsetHeight - window.innerHeight)
     };
+    if (heroT) hero.style.transform = heroT;
     var o = ox + 'px ' + oy + 'px';
     scene.style.transformOrigin = o;
     if (orbit) orbit.style.transformOrigin = o;
