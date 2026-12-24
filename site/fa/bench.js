@@ -39,7 +39,7 @@
           return '<span class="nd nd-' + n[3] + '" style="--n:' + i + ';left:' + n[1] + '%;top:' + n[2] + '%">' + esc(n[0]) + '</span>';
         }).join('') + '<span class="pl-note">The parser puts <code>*</code> below <code>+</code>, so it happens first.</span></div></div>'
       + '<div class="pl-row pl-r3"><span class="pl-lab">value</span><div class="pl-val"><span class="pl-gt">&gt;</span><b>7</b></div></div>'
-      + '</div><p class="pl-cap">A worked trace of one line, drawn for this page. The interpreter itself runs on the NFA site, and its token rules run under Try it below.</p>';
+      + '</div><p class="pl-cap">A worked trace of one line, drawn for this page. The interpreter itself runs on the NFA site, and its token rules run under Try it.</p>';
   }
 
   // ---------- Gambit: the board, and how fast it branches ----------

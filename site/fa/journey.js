@@ -1,5 +1,5 @@
 /* Field Alive: the build log as a cable. The spine is three copper strands braided inside one sheath. After
-   "Went for the hard builds early" the sheath tears open and the strands unbraid, one to each flagship build
+   the second entry (the turn to the hard parts) the sheath tears open and the strands unbraid, one to each flagship build
    (copper to NFA, brass to the Gambit, oxblood to NFA-DB), the way the history really went: three builds side
    by side. They come back together at CUET, braid again under a brass crimp, and run on as one cable.
    Everything is inked by scroll position (never by hijacking the scroll): a line 60% down the viewport is

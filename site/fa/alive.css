@@ -26,10 +26,12 @@
 /* the byte is a block cursor: it rides the wire, and blinks whenever it stops */
 .sig-byte { position: absolute; top: 0; left: 0; z-index: 3; width: 10px; height: 14px; margin: -7px 0 0 -5px; pointer-events: none; opacity: 0; will-change: transform; }
 .sig-byte::before { content: ""; position: absolute; inset: 0; background: var(--dusk-1); border: 1.5px solid var(--wood); border-radius: 2px; }
-.sig-byte.born { opacity: 1; animation: sigBorn var(--dur-med) var(--ease-enter); }
+.sig-byte.born { opacity: 1; transition: opacity 0.2s var(--ease-enter); animation: sigBorn var(--dur-med) var(--ease-enter); }
 /* when it stops it blinks four times, like a cursor waiting, and then holds still so it never nags */
 .sig-byte.born:not(.moving):not(.start)::before { animation: sigBlink 1.06s steps(1) 4; }
 .sig-byte.born.home { opacity: 0; transition: opacity var(--dur-med) var(--ease-exit); }
+/* inside a pinned scene the scene carries the signal; the byte waits out of sight and comes out of the bottom with the wire */
+.sig-byte.born.in { opacity: 0; transition: opacity 0.18s var(--ease-exit); }
 @keyframes sigBorn { from { opacity: 0; scale: 0.2; } }
 @keyframes sigBlink { 50% { opacity: 0; } }
 @media (max-width: 720px) { .sig-byte { width: 8px; height: 11px; margin: -5.5px 0 0 -4px; } }
@@ -381,6 +383,7 @@
 .gx-mode button[aria-pressed="true"] { background: var(--dusk-1); color: #1a130a; }
 .gx-mode button:focus-visible, .gx-btn:focus-visible { outline: 2px solid var(--dusk-1); outline-offset: 2px; }
 .gx-mode button, .gx-btn, .hd-again { -webkit-tap-highlight-color: transparent; }
+.gx { container-type: inline-size; }
 .gx-body { display: grid; grid-template-columns: minmax(250px, 320px) minmax(0, 1fr); gap: 1.4rem; align-items: start; }
 .gx.numbers .gx-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 /* the board */
@@ -492,7 +495,7 @@
 /* Curiosity: a hover only previews (dashed); a pick is drawn solid. On a phone the answer opens under its question. */
 .thread.prev path { stroke-dasharray: 2 5; opacity: 0.7; }
 .thread.prev circle { opacity: 0.6; }
-.q[aria-pressed="true"] { box-shadow: inset 3px 0 0 var(--copper); }
+/* the chosen question is marked by its dot on the wire and its colour; a bar beside it said the same thing a third time */
 @media (max-width: 920px) {
   .qlist > .answer { margin: 0.2rem 0 0.9rem; }
   .q[aria-pressed="true"] { border-bottom-color: transparent; }
@@ -507,4 +510,10 @@
   footer a { display: inline-flex; align-items: center; min-height: 40px; }
   /* the switch is drawn small; its hit area is not */
   .lamp-switch::after { content: ""; position: absolute; inset: -8px; }
+}
+
+/* the demo sits in panels of many widths (a card, the bench inspector, a phone): it answers to its own width, not the window's */
+@container (max-width: 640px) {
+  .gx-body, .gx.numbers .gx-body { grid-template-columns: minmax(0, 1fr); }
+  .gx-left { max-width: 420px; }
 }

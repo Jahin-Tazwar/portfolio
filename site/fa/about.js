@@ -44,11 +44,11 @@
     'M262 78H382V150H334V164H354V172H296V164H316V150H262Z'                                // the screen <- the builds
   ];
   var FACTS = [
-    { n: '2020', l: 'taught myself to program, out of plain curiosity' },
-    { n: 'C/C++', l: 'since school, by choice' },
-    { n: 'CUET', l: 'first-year CSE, in Chittagong' },
+    { n: '2020', l: 'still the same question: what is underneath?' },
+    { n: 'C/C++', l: 'for building from the ground up, by choice' },
+    { n: 'CUET', l: 'the theory behind what I built first' },
     { n: 'contests', l: null },
-    { n: '3', l: 'builds you can run on this page' }
+    { n: '3', l: 'builds, each honest about what it can\'t do yet' }
   ];
 
   // the lamp's path: [progress, head x, head y, aim x, aim y] in desk units
@@ -94,8 +94,8 @@
     // the last sentence of the intro is the caption under the shadow: the habit itself
     var habit = '';
     if (sub) {
-      var m = sub.innerHTML.match(/^(.*?\.)\s*(Building[^]*)$/);
-      if (m) { habit = m[2]; sub.innerHTML = m[1]; }
+      var hs = sub.querySelector('.ab-habit');
+      if (hs) { habit = hs.innerHTML; hs.remove(); sub.innerHTML = sub.innerHTML.trim(); }
     }
     if (h2) words.appendChild(h2);
     if (sub) words.appendChild(sub);

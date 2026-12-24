@@ -1,0 +1,744 @@
+/* Field Alive: Work, the bench run.
+   One camera travels along the bench. It starts on the printed index (the seven folders from the monitor's
+   `ls ~/bench`); as it moves off the paper the seven names lift off the sheet and settle into a rail along
+   the bench's front edge, which stays with you for the rest of Work. Then each build comes into focus on a
+   surface of its own: it arrives in its own way, comes apart into the parts it is made from, and holds
+   still so you can use it, before the camera travels on. After the last build the camera lifts off the
+   bench and the page turns into Curiosity. Every frame is a function of scroll position, so it all runs
+   backwards too. The page is held (sticky) for the stretch, never driven: the wheel is never taken.
+   The longer material for each build (how it works, every part, why it is hard, the numbers, Try it) is in
+   its inspector, opened on purpose. Opening it pauses the bench where it is: the page scroll is held
+   (wheel, touch and scroll keys outside the inspector are stopped before Lenis sees them) and the inspector
+   scrolls on its own. "Back to the bench", Escape, a rail jump, a nav link or focus leaving ends it, and the
+   camera is exactly where it was, because the page never moved.
+   Narrow or short screens and reduced motion: the builds stack in the document and scroll normally. Each
+   arrives and comes apart as it rises (reduced motion: finished), the inspector opens inline, and a small
+   picker at the foot of the screen stands in for the rail.
+   FA.Run.mount(o) -> { go(id, opts), mode(), focus(id) }
+   o: { section, host, intro, projects, flags, reduce, touch, lenis, scrollToY(y, now), buildTry(p, el), now } */
+(function () {
+  function c01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function sm(t) { t = c01(t); return t * t * (3 - 2 * t); }
+  function io(t) { t = c01(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function esc(s) { return String(s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); }
+  function strip(s) { return String(s).replace(/<[^>]*>/g, ''); }
+  function div(c, html) { var d = document.createElement('div'); d.className = c; if (html) d.innerHTML = html; return d; }
+  function r3(v) { return Math.round(v * 1000) / 1000; }
+  var DIR = { nfa: 'nfa/', gambit: 'gambit/', nfadb: 'nfa-db/', drawer: 'drawer-cloud/', repo: 'repo-explainer/', cbam: 'cbam-certify/', mandate: 'moneywise/' };
+  var EXT = '<svg class="ext" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h6.5V10M12.5 3.5L4 12"/></svg>';
+  var ARROW = '<svg class="arr" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+  // NFA and Gambit draw their "why it is hard" on the bench itself, so their inspectors skip that drawing
+  var BENCH_SAYS_HARD = { nfa: true, gambit: true };
+
+  function mount(o) {
+    var section = o.section, host = o.host; if (!section || !host || !window.FA || !FA.Reel || !FA.Bench) return null;
+    var P = o.projects.filter(function (p) { return !p.offBench; });
+    var FL = o.flags, reduce = !!o.reduce, touch = !!o.touch, lenis = o.lenis || null, NOW = o.now || {};
+    var n = P.length;
+    var runMq = window.matchMedia('(min-width: 921px) and (min-height: 640px)'), phoneMq = window.matchMedia('(max-width: 720px)');
+
+    // ---------- markup ----------
+    function hasTry(p) { return p.exp === 'nfa' || p.exp === 'gambit' || p.exp === 'nfadb'; }
+    function codeLinks(p) {
+      var h = '';
+      (p.code || []).forEach(function (c) {
+        h += '<a class="ws-b ws-quiet" href="' + c.url + '" target="_blank" rel="noopener">' + (p.code.length > 1 ? 'Code: ' + c.label : 'View code')
+          + '<span class="sr">, ' + esc(strip(p.name)) + ' on GitHub (opens in a new tab)</span></a>';
+      });
+      if (p.codePending) h += '<span class="ws-pending">repository link pending</span>';
+      return h;
+    }
+    function actsHtml(p) {
+      var h = '', inspectSaid = false;
+      (p.go || []).forEach(function (g, i) {
+        var cls = 'ws-b ' + (i === 0 ? 'ws-main' : 'ws-quiet');
+        if (g.code) { h += codeLinks(p); return; }
+        if (g.live) { h += '<a class="' + cls + '" href="' + p.live + (g.hash || '') + '" target="_blank" rel="noopener">' + g.label + EXT + '<span class="sr"> (opens in a new tab)</span></a>'; return; }
+        if (g.act === 'try') { h += '<button type="button" class="' + cls + '" data-insp="try">' + g.label + '</button>'; return; }
+        if (g.act === 'view') { inspectSaid = true; h += '<button type="button" class="' + cls + '" data-insp="how">' + g.label + '</button>'; }
+      });
+      if (!inspectSaid) h += '<button type="button" class="ws-b ws-quiet" data-insp="how">Inspect the build</button>';
+      return h;
+    }
+    function nowHtml(p) {
+      var t = NOW[p.id]; if (!t) return '';
+      return '<p class="ws-now"><b' + (t.wip ? ' class="wip"' : '') + ' aria-hidden="true"></b><span><strong>' + t.h + '</strong> ' + t.t + '</span></p>';
+    }
+    function exitHtml(i) {
+      var nx = P[i + 1];
+      var next = nx
+        ? '<button type="button" class="ws-next" data-to="' + nx.id + '"><span>Next on the bench</span> <b>' + nx.name + '</b>' + ARROW + '</button>'
+        : '<button type="button" class="ws-next" data-to="curiosity"><span>Off the bench, on to</span> <b>Curiosity</b>' + ARROW + '</button>';
+      return '<nav class="ws-exit" aria-label="After ' + esc(strip(P[i].name)) + '">' + next
+        + '<button type="button" class="ws-back" data-to="index">All seven builds</button></nav>';
+    }
+    function inspHtml(p, i) {
+      var id = p.id, tabs = hasTry(p), nm = esc(strip(p.name)), flag = i < FL;
+      return '<aside class="ws-insp feature" id="insp-' + id + '" aria-label="Inside ' + nm + '"><div class="wi-in">'
+        + '<div class="wi-bar"><p class="wi-now" role="status"></p><button type="button" class="wi-out">Back to the bench <kbd>Esc</kbd></button></div>'
+        + (tabs ? '<div class="fx-tabs wi-tabs" role="tablist" aria-label="' + nm + '">'
+          + '<button type="button" role="tab" id="wiTabH-' + id + '" aria-controls="wiH-' + id + '" aria-selected="true">How it&rsquo;s built</button>'
+          + '<button type="button" role="tab" id="wiTabT-' + id + '" aria-controls="wiT-' + id + '" aria-selected="false" tabindex="-1">Try it</button></div>' : '')
+        + '<div class="wi-scroll">'
+          + '<div class="wi-how" id="wiH-' + id + '"' + (tabs ? ' role="tabpanel" aria-labelledby="wiTabH-' + id + '"' : '') + '>'
+            + '<p class="how">' + p.blurb + '</p>'
+            + '<div class="chips">' + p.chips.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>'
+            + '<div class="wi-parts"></div>'
+            + (flag && FA.Hard && NOW[id] && !BENCH_SAYS_HARD[id] ? '<div class="hard"></div>' : '')
+            + (id === 'drawer' ? '<div class="wi-figs">' + FA.Bench.extra('drawer') + '</div>' : '')
+            + ((p.code && p.code.length) || p.codePending ? '<div class="acts wi-src">' + codeLinks(p) + '</div>' : '')
+          + '</div>'
+          + (tabs ? '<div class="fx-try wi-try" id="wiT-' + id + '" role="tabpanel" aria-labelledby="wiTabT-' + id + '" hidden></div>' : '')
+        + '</div></div></aside>';
+    }
+    function stationHtml(p, i) {
+      var id = p.id;
+      return '<article class="ws ws-' + id + (i < FL ? ' ws-flag' : ' ws-small') + '" id="b-' + id + '" data-build-id="' + id + '" data-i="' + i + '" aria-labelledby="bn-' + id + '">'
+        + '<div class="ws-slab" aria-hidden="true"></div>'
+        + '<div class="ws-body">'
+          + '<header class="ws-copy">'
+            + '<h3 class="ws-name" id="bn-' + id + '" tabindex="-1">' + p.name + '</h3>'
+            + '<p class="ws-kind">' + p.kind + '</p>'
+            + '<p class="ws-does">' + (p.does || p.blurb) + '</p>'
+            + nowHtml(p)
+            + '<div class="ws-acts">' + actsHtml(p) + '</div>'
+          + '</header>'
+          + '<div class="ws-stage">'
+            + '<div class="ws-sig sp-art"><div class="ws-fit">' + FA.Bench.art(id) + (id === 'gambit' ? FA.Bench.extra('gambit') : '') + '</div></div>'
+            + '<div class="ws-model"><div class="fx-view"></div></div>'
+          + '</div>'
+          + exitHtml(i)
+          + '<button type="button" class="ws-notes" aria-expanded="false" aria-controls="insp-' + id + '">Open the build notes</button>'
+        + '</div>'
+        + inspHtml(p, i)
+        + '<div class="ws-dim" aria-hidden="true"></div>'
+        + '</article>';
+    }
+
+    // ---------- the parts of the run ----------
+    var track = div('wr'), pin = div('wr-pin'), room = div('wr-room'), world = div('wr-world'), fly = div('wr-fly');
+    room.setAttribute('aria-hidden', 'true'); fly.setAttribute('aria-hidden', 'true');
+    room.innerHTML = '<i class="wr-wall"></i><i class="wr-top"></i><i class="wr-cable"></i><i class="wr-paper"></i>';
+    var rail = document.createElement('nav'); rail.className = 'wr-rail'; rail.setAttribute('aria-label', 'The seven builds');
+    rail.innerHTML = '<div class="wr-tape"><button type="button" class="wr-ix" data-to="index">Index</button><span class="wr-sep" aria-hidden="true"></span>'
+      + P.map(function (p, i) { return (i === FL ? '<span class="wr-sep" aria-hidden="true"></span>' : '') + '<button type="button" data-to="' + p.id + '" data-i="' + i + '">' + (DIR[p.id] || p.id) + '</button>'; }).join('')
+      + '<i class="wr-bar" aria-hidden="true"></i></div>';
+    var pick = document.createElement('nav'); pick.className = 'wr-pick'; pick.setAttribute('aria-label', 'The seven builds');
+    pick.innerHTML = '<button type="button" class="wr-pick-b" aria-expanded="false" aria-controls="wrPickList"><span class="wr-pick-n"></span><span class="wr-pick-c"></span></button>'
+      + '<div class="wr-pick-l" id="wrPickList" hidden><button type="button" data-to="index">Index</button>'
+      + P.map(function (p) { return '<button type="button" data-to="' + p.id + '"><b>' + (DIR[p.id] || p.id) + '</b><span>' + p.name + '</span></button>'; }).join('') + '</div>';
+
+    var idxSt = div('ws ws-index'); idxSt.setAttribute('data-i', '-1');
+    idxSt.innerHTML = '<div class="ws-slab" aria-hidden="true"></div><div class="ws-body"></div><div class="ws-dim" aria-hidden="true"></div>';
+    var stack = div('wr-stack');
+    stack.innerHTML = P.map(stationHtml).join('');
+    host.innerHTML = '';
+    host.appendChild(track);
+    track.appendChild(pin);
+    pin.appendChild(room); pin.appendChild(world); pin.appendChild(fly); pin.appendChild(rail);
+    host.appendChild(pick);
+
+    var S = P.map(function (p, i) {
+      var el = stack.querySelector('#b-' + p.id);
+      return {
+        p: p, i: i, id: p.id, el: el, flag: i < FL,
+        body: el.querySelector('.ws-body'), copy: el.querySelector('.ws-copy'), stage: el.querySelector('.ws-stage'),
+        sig: el.querySelector('.ws-sig'), fit: el.querySelector('.ws-fit'), model: el.querySelector('.ws-model'), view: el.querySelector('.fx-view'),
+        exit: el.querySelector('.ws-exit'), dim: el.querySelector('.ws-dim'), notesBtn: el.querySelector('.ws-notes'),
+        insp: el.querySelector('.ws-insp'), scroller: el.querySelector('.wi-scroll'), now: el.querySelector('.wi-now'),
+        parts: el.querySelector('.wi-parts'), tryEl: el.querySelector('.wi-try'), howEl: el.querySelector('.wi-how'),
+        tabH: el.querySelector('[id^="wiTabH-"]'), tabT: el.querySelector('[id^="wiTabT-"]'),
+        xv: null, hard: null, w: i + 1, last: {}
+      };
+    });
+    var IX = { el: idxSt, body: idxSt.querySelector('.ws-body'), dim: idxSt.querySelector('.ws-dim'), w: 0, last: {} };
+    var intro = o.intro; // the heading and the printed index (.wrap)
+
+    // ---------- the exploded drawings and the "why it is hard" drawings ----------
+    S.forEach(function (s) {
+      var p = s.p;
+      if (p.view && FA.Exploded) {
+        s.xv = FA.Exploded.mount(s.view, p, { reduce: reduce, touch: touch });
+        var below = s.view.querySelector('.xv-below');
+        if (below && s.parts) { s.parts.appendChild(below); s.parts.insertAdjacentHTML('afterbegin', '<h4 class="wi-h">The parts, and what each one does</h4>'); }
+      } else s.view.innerHTML = '<div class="fx-none"><b>No drawing for this one yet.</b>Its source is linked below.</div>';
+      var hardEl = s.insp.querySelector('.hard');
+      if (hardEl && FA.Hard) s.hard = FA.Hard.mount(hardEl, p.id, { reduce: reduce });
+      s.xvEl = s.view.querySelector('.xv');
+    });
+
+    // ---------- the timeline (run mode) ----------
+    // segments in units of U (a share of the viewport height): the index, each build, and the lift into
+    // Curiosity. Inside a build's segment: it arrives (starting while the camera is still travelling in),
+    // comes apart, holds still, and the camera travels on over the last TR units
+    var TR = 0.42;
+    var SEG = [{ k: 'index', L: 1.25 }].concat(S.map(function (s) { return { k: s.id, L: s.flag ? 2.0 : 1.4, s: s }; })).concat([{ k: 'end', L: 0.95 }]);
+    var ST = [], T = 0;
+    SEG.forEach(function (g) { ST.push(T); T += g.L; });
+    var NW = S.length; // world stations are 0 (index) .. NW
+    function shape(s) { return s.flag ? { aEnd: 0.40, xs: 0.37, xd: 0.27 } : { aEnd: 0.30, xs: 0.27, xd: 0.25 }; }
+    function holdU(w) {
+      if (w <= 0) return ST[0] + SEG[0].L * 0.22;
+      var g = SEG[w], sh = shape(g.s), h0 = (sh.xs + sh.xd) * g.L, h1 = g.L - TR;
+      return ST[w] + (h0 + h1) / 2;
+    }
+    function camAt(u) {
+      for (var w = 0; w < NW; w++) {
+        var t0 = ST[w] + SEG[w].L - TR, t1 = ST[w] + SEG[w].L;
+        if (u < t0) return w;
+        if (u < t1) return w + io((u - t0) / TR);
+      }
+      return NW;
+    }
+
+    // ---------- geometry ----------
+    var mode = '', U = 0, VW = 0, VH = 0, M = 0, SW = 0, GAP = 0, NAV = 76, RAILH = 62, scene = null, scenes = [], cur = -2, uNow = 0;
+    var flyLines = [], flyFrom = [], flyTo = [], railBtns = [].slice.call(rail.querySelectorAll('button[data-i]')), railIx = rail.querySelector('.wr-ix'), railBar = rail.querySelector('.wr-bar');
+    var railX = [];
+    function place(st, w) {
+      st.el.style.left = (M + w * (SW + GAP)) + 'px';
+      st.el.style.width = SW + 'px';
+    }
+    function measureRun() {
+      VW = pin.clientWidth || window.innerWidth; VH = window.innerHeight;
+      U = Math.round(VH * 0.62);
+      M = Math.round(VW * 0.05); SW = Math.round(VW * 0.86); GAP = Math.round(VW * 0.035);
+      track.style.height = Math.round(VH + T * U) + 'px';
+      pin.style.setProperty('--nav', NAV + 'px'); pin.style.setProperty('--railh', RAILH + 'px');
+      place(IX, 0); S.forEach(function (s) { place(s, s.w); });
+      // the drawing fills its stage, and the arrival is scaled to sit inside it
+      S.forEach(function (s) {
+        var h = s.stage.clientHeight, w = s.stage.clientWidth;
+        if (s.xvEl && h > 100) s.xvEl.style.setProperty('--xv-h', Math.round(h) + 'px');
+        var fw = s.fit.offsetWidth, fh = s.fit.offsetHeight;
+        if (fw && fh && w && h) s.fit.style.setProperty('--fit', Math.min(1.15, (w * 0.94) / fw, (h * 0.92) / fh).toFixed(3));
+      });
+      measureFly();
+      cur = -2;
+      S.concat([IX]).forEach(function (s) { s.last = {}; });
+    }
+    // where each printed folder name starts on the sheet, and where it ends up on the rail (pin coordinates,
+    // camera at the index); measured with the camera and the sheet at rest
+    function measureFly() {
+      var keepW = world.style.transform, keepB = IX.body.style.transform;
+      world.style.transform = 'none'; IX.body.style.transform = 'none';
+      var pr = pin.getBoundingClientRect();
+      var lines = [].slice.call(IX.body.querySelectorAll('.wi-d'));
+      if (!flyLines.length) {
+        lines.forEach(function (l) { var c = document.createElement('span'); c.className = 'wr-fl'; c.textContent = l.textContent; fly.appendChild(c); flyLines.push(c); });
+      }
+      // the printed names' resting places, from the layout itself: the list may still be mid-reveal
+      // (moved or clipped), which a measured box would include
+      flyFrom = lines.map(function (l) {
+        var x = 0, y = 0, e = l;
+        while (e && e !== pin) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; if (e === world || e === IX.el.parentNode) { break; } }
+        return { x: x, y: y, h: l.offsetHeight, fs: parseFloat(getComputedStyle(l).fontSize) };
+      });
+      flyTo = railBtns.map(function (b) {
+        var r = b.getBoundingClientRect(), cs = getComputedStyle(b);
+        return { x: r.left - pr.left + parseFloat(cs.paddingLeft), y: r.top - pr.top + parseFloat(cs.paddingTop), fs: parseFloat(cs.fontSize) };
+      });
+      railX = railBtns.map(function (b) { var r = b.getBoundingClientRect(), tr = b.parentNode.getBoundingClientRect(); return { x: r.left - tr.left, w: r.width }; });
+      flyLines.forEach(function (c, i) {
+        var f = flyFrom[i]; if (!f) return;
+        c.style.fontSize = f.fs + 'px'; c.style.lineHeight = f.h + 'px';
+      });
+      world.style.transform = keepW; IX.body.style.transform = keepB;
+    }
+
+    // ---------- painting one frame of the run ----------
+    function setv(s, el, key, prop, v) {
+      if (s.last[key] === v) return; s.last[key] = v;
+      if (prop.charAt(0) === '-') el.style.setProperty(prop, v); else el.style[prop] = v;
+    }
+    // the lowest name leaves the sheet first, so the seven never cross on their way down to the rail
+    function flyT(u, i) { var L0 = SEG[0].L; return io((u - 0.36 * L0 - (n - 1 - i) * 0.045) / (0.46 * L0)); }
+    /* A jump from the rail or the index does not scroll through the builds in between: each would play its
+       arrival and explode in a blur. The page goes straight to the target, and the camera glides there along the
+       bench on its own clock, pulling back a little for the trip; the builds it passes stay closed. */
+    var glide = null, lastP = 0, glideRaf = 0;
+    function glideTick() {
+      glideRaf = 0;
+      if (!glide) return;
+      paintRun(lastP, true);
+      if (glide) glideRaf = requestAnimationFrame(glideTick);
+    }
+    function startGlide(k0, k1) {
+      var dk = Math.abs(k1 - k0);
+      if (dk < 0.05) return;
+      glide = { k0: k0, k1: k1, t0: performance.now(), d: Math.min(1250, 560 + 170 * dk), p: -1 };
+      if (!glideRaf) glideRaf = requestAnimationFrame(glideTick);
+    }
+    function paintRun(p, fromGlide) {
+      // a scroll of the visitor's own during the glide takes the camera back at once
+      if (glide && !fromGlide) { if (glide.p < 0) glide.p = p; else if (Math.abs(p - glide.p) > 0.0015) glide = null; }
+      lastP = p;
+      var u = p * T; uNow = u;
+      var k = camAt(u), fr = k - Math.floor(k), dip = Math.sin(Math.PI * fr);
+      if (glide) {
+        var gt = Math.min(1, (performance.now() - glide.t0) / glide.d), ge = gt < 0.5 ? 4 * gt * gt * gt : 1 - Math.pow(-2 * gt + 2, 3) / 2;
+        k = glide.k0 + (glide.k1 - glide.k0) * ge;
+        fr = 0.5; dip = Math.sin(Math.PI * gt) * Math.min(1, 0.55 + 0.15 * Math.abs(glide.k1 - glide.k0));
+        if (gt >= 1) { glide = null; k = camAt(u); fr = k - Math.floor(k); dip = Math.sin(Math.PI * fr); }
+      }
+      var e = c01((u - ST[NW + 1]) / SEG[NW + 1].L), ee = io(e);
+      // the camera: across the bench, easing back a little between builds; at the end it lifts off the bench
+      var camX = k * (SW + GAP), z = (1 - 0.075 * dip) * (1 - 0.3 * ee), lift = -14 * dip - VH * 0.18 * ee;
+      world.style.transformOrigin = (camX + VW / 2).toFixed(1) + 'px ' + (VH * 0.55).toFixed(1) + 'px';
+      world.style.transform = 'translate3d(' + (-camX).toFixed(1) + 'px,' + lift.toFixed(1) + 'px,0) scale(' + z.toFixed(4) + ')';
+      room.style.setProperty('--pan', (-camX * 0.35).toFixed(1) + 'px');
+      pin.style.setProperty('--end', r3(ee));
+      // the index: the sheet lies back onto the bench and its seven names lift off into the rail
+      var L0 = SEG[0].L, tilt = io((u - 0.42 * L0) / (0.5 * L0));
+      paintStation(IX, k, null);
+      setv(IX, IX.body, 'tf', 'transform', 'perspective(1400px) rotateX(' + (tilt * 52).toFixed(2) + 'deg) translateY(' + (tilt * 6).toFixed(2) + '%) scale(' + (1 - tilt * 0.1).toFixed(4) + ')');
+      var anyFly = false;
+      flyLines.forEach(function (c, i) {
+        var f = flyT(u, i), a = flyFrom[i], b = flyTo[i];
+        if (!a || !b) return;
+        var orig = IX.body.querySelectorAll('.wi-d')[i];
+        if (f <= 0 || f >= 1) {
+          if (c.style.visibility !== 'hidden') c.style.visibility = 'hidden';
+          if (orig && orig.style.opacity !== (f <= 0 ? '' : '0')) orig.style.opacity = f <= 0 ? '' : '0';
+          return;
+        }
+        anyFly = true;
+        if (orig && orig.style.opacity !== '0') orig.style.opacity = '0';
+        // where the printed name is now: carried by the camera and the tilting sheet
+        var x0 = VW / 2 + (a.x - camX - VW / 2) * z, y0 = lift + VH * 0.55 + (a.y - VH * 0.55) * z;
+        var sc = (1 + (b.fs / a.fs - 1) * f), x = x0 + (b.x - x0) * f, y = y0 + (b.y - y0) * f - Math.sin(Math.PI * f) * VH * 0.08;
+        c.style.visibility = 'visible';
+        c.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + sc.toFixed(4) + ')';
+        c.style.opacity = (1 - sm((f - 0.86) / 0.14)).toFixed(3);
+      });
+      fly.classList.toggle('on', anyFly);
+      // the rail: each name appears as its printed copy lands; it leaves as the camera lifts off the bench
+      var railIn = sm((u - 0.8 * L0) / (0.3 * L0)) * (1 - sm((e - 0.25) / 0.35));
+      rail.style.opacity = railIn.toFixed(3);
+      rail.classList.toggle('live', railIn > 0.6);
+      railBtns.forEach(function (b, i) { var f = flyT(u, i); b.style.opacity = sm((f - 0.82) / 0.18).toFixed(3); });
+      if (railIn > 0.6) rail.removeAttribute('inert'); else rail.setAttribute('inert', '');
+      // the rail's brass bar follows the camera between the names
+      var kb = Math.max(0, Math.min(NW, k)) - 1;
+      if (railX.length) {
+        var i0 = Math.max(0, Math.min(railX.length - 1, Math.floor(kb))), i1 = Math.min(railX.length - 1, i0 + 1), t = kb < 0 ? 0 : c01(kb - i0);
+        var bx = railX[i0].x + (railX[i1].x - railX[i0].x) * t, bw = railX[i0].w + (railX[i1].w - railX[i0].w) * t;
+        railBar.style.transform = 'translate3d(' + bx.toFixed(1) + 'px,0,0) scaleX(' + (bw / 100).toFixed(4) + ')';
+        railBar.style.opacity = kb < -0.5 ? '0' : '1';
+      }
+      S.forEach(function (s) { paintStation(s, k, u); });
+      var c = Math.round(k);
+      if (c !== cur) {
+        cur = c;
+        railBtns.forEach(function (b, i) { b.setAttribute('aria-current', i === c - 1 ? 'true' : 'false'); });
+        railIx.setAttribute('aria-current', c === 0 ? 'true' : 'false');
+        S.forEach(function (s) { s.el.classList.toggle('cur', s.w === c); });
+        IX.el.classList.toggle('cur', c === 0);
+        pickLabel(c - 1);
+      }
+    }
+    function paintStation(s, k, u) {
+      var d = s.w - k, ad = Math.abs(d);
+      var vis = ad < 1.9;
+      setv(s, s.el, 'vis', 'visibility', vis ? '' : 'hidden');
+      if (!vis) {
+        // off the bench: still told where it is, so a jump past it leaves it put back together
+        if (s.xv && u != null) { var g0 = SEG[s.w], sh0 = shape(s); s.xv.progress(c01(((u - ST[s.w] - sh0.xs * g0.L) / (sh0.xd * g0.L) - 0.24) / 0.76)); }
+        return;
+      }
+      // off to the side, a build turns away a little and sits back; the one in front faces you
+      setv(s, s.el, 'org', 'transformOrigin', d > 0 ? '0% 50%' : '100% 50%');
+      setv(s, s.el, 'tf', 'transform', ad < 0.0005 ? 'none' : 'perspective(1800px) rotateY(' + (c01(ad) * (d > 0 ? -7 : 7)).toFixed(2) + 'deg) translateZ(' + (-c01(ad) * 80).toFixed(1) + 'px)');
+      setv(s, s.dim, 'dim', 'opacity', (c01(ad) * 0.58).toFixed(3));
+      if (!s.p) return;
+      setv(s, s.copy, 'cx', 'transform', 'translate3d(' + (d * -46).toFixed(1) + 'px,0,0)');
+      setv(s, s.stage, 'sx', 'transform', 'translate3d(' + (d * -110).toFixed(1) + 'px,0,0)');
+      var g = SEG[s.w], sh = shape(s), ul = u - ST[s.w];
+      var a = c01((ul + TR * 0.8) / (sh.aEnd * g.L + TR * 0.8));
+      var x = c01((ul - sh.xs * g.L) / (sh.xd * g.L));
+      var hold = sm((ul - (sh.xs + sh.xd) * g.L) / 0.12) * (1 - sm((ul - (g.L - TR)) / 0.16));
+      // passed on a glide: shown closed, its arrival in place and its drawing put away (the target's neighbours
+      // keep their true state, so nothing they show changes when the camera lands)
+      if (glide && Math.abs(s.w - glide.k1) >= 1.5 && Math.abs(s.w - glide.k0) >= 0.5) { a = 1; x = 0; hold = 0; }
+      setv(s, s.sig, 'a', '--a', String(r3(a)));
+      setv(s, s.copy, 'a', '--a', String(r3(a)));
+      // the arrival steps back and lies down on the bench; the drawing comes up out of it
+      var m = io(x / 0.34), xr = io(x);
+      setv(s, s.sig, 'stf', 'transform', 'translate3d(0,' + (xr * 7).toFixed(2) + '%,0) rotateX(' + (xr * 58).toFixed(2) + 'deg) scale(' + (1 - xr * 0.2).toFixed(4) + ')');
+      setv(s, s.sig, 'sop', 'opacity', (1 - xr * 0.82).toFixed(3));
+      setv(s, s.model, 'mclip', 'clipPath', m >= 1 ? 'none' : 'inset(' + ((1 - m) * 100).toFixed(2) + '% 0 0 0 round 12px)');
+      setv(s, s.model, 'mtf', 'transform', 'translate3d(0,' + ((1 - m) * 46).toFixed(1) + 'px,0)');
+      setv(s, s.model, 'mvis', 'visibility', x <= 0 ? 'hidden' : '');
+      setv(s, s.exit, 'h', 'opacity', hold.toFixed(3));
+      setv(s, s.exit, 'hv', 'visibility', hold < 0.02 ? 'hidden' : '');
+      if (s.xv) {
+        s.xv.progress(c01((x - 0.24) / 0.76));
+        // the drawing only answers the pointer while the camera is still
+        var moving = ad > 0.004;
+        if (s.moving !== moving) { s.moving = moving; if (s.xv.still) s.xv.still(!moving); }
+      }
+    }
+
+    // ---------- stacked (narrow, short or reduced motion) ----------
+    // stacked, the words are simply there; only the arrival plays, as it rises
+    function paintStack(s, a) { s.sig.style.setProperty('--a', String(r3(a))); s.copy.style.setProperty('--a', '1'); }
+
+    // ---------- modes ----------
+    function clear() {
+      if (scene) { scene.remove(); scene = null; }
+      scenes.forEach(function (x) { x.remove(); }); scenes = [];
+    }
+    function resetStyles(s) {
+      ['left', 'width', 'transform', 'transformOrigin', 'visibility'].forEach(function (k) { s.el.style[k] = ''; });
+      s.dim.style.opacity = '';
+      if (s.p) {
+        s.copy.style.transform = s.stage.style.transform = '';
+        ['transform', 'opacity'].forEach(function (k) { s.sig.style[k] = ''; });
+        ['clipPath', 'transform', 'visibility'].forEach(function (k) { s.model.style[k] = ''; });
+        s.exit.style.opacity = s.exit.style.visibility = '';
+        if (s.xv && s.xv.still) s.xv.still(true);
+        s.moving = false;
+      } else s.body.style.transform = '';
+      s.last = {};
+    }
+    function outLabels() {
+      S.forEach(function (s) { s.insp.querySelector('.wi-out').innerHTML = mode === 'run' ? 'Back to the bench <kbd>Esc</kbd>' : 'Close the build notes'; });
+    }
+    var portEl = intro.querySelector('[data-port="work"]');
+    function toRun() {
+      mode = 'run';
+      section.classList.add('wr-run'); section.classList.remove('wr-stacked');
+      IX.body.appendChild(intro);
+      world.appendChild(IX.el);
+      // the page's copper wire (fa/signal.js) plugs into the bench itself, not into a heading the camera moves
+      if (portEl) { portEl.removeAttribute('data-port'); track.setAttribute('data-port', 'work'); }
+      S.forEach(function (s) { world.appendChild(s.el); notesShut(s, true); });
+      if (stack.parentNode) stack.remove();
+      pin.style.display = '';
+      outLabels();
+      measureRun();
+      scene = FA.Reel.add(track, { range: function () { var t = track.getBoundingClientRect().top + window.scrollY; return [t, t + T * U]; }, update: paintRun });
+    }
+    function toStack() {
+      mode = 'stack';
+      section.classList.remove('wr-run'); section.classList.add('wr-stacked');
+      flyLines.forEach(function (c) { c.style.visibility = 'hidden'; });
+      [].forEach.call(intro.querySelectorAll('.wi-d'), function (l) { l.style.opacity = ''; });
+      host.insertBefore(intro, track);
+      if (portEl) { track.removeAttribute('data-port'); portEl.setAttribute('data-port', 'work'); }
+      track.style.height = '';
+      pin.style.display = 'none';
+      host.insertBefore(stack, pick);
+      outLabels();
+      resetStyles(IX);
+      S.forEach(function (s) {
+        resetStyles(s); stack.appendChild(s.el);
+        s.xvEl && s.xvEl.style.setProperty('--xv-h', (s.p.view && s.p.view.h || 380) + 'px');
+        s.fit.style.removeProperty('--fit');
+        if (reduce) { paintStack(s, 1); if (s.xv) s.xv.progress(1); return; }
+        scenes.push(FA.Reel.add(s.sig, { start: [0, 0.95], end: [0.55, 0.62], update: function (q) { paintStack(s, q); } }));
+        if (s.xv) {
+          var st = s.xvEl.querySelector('.xv-stage') || s.model;
+          scenes.push(FA.Reel.add(st, { start: [0, 0.9], end: [0.55, 0.5], update: function (q) { s.xv.progress(q); } }));
+        }
+      });
+      // the picker follows the build in view
+      cur = -2;
+    }
+    function setMode() {
+      var want = !reduce && runMq.matches ? 'run' : 'stack';
+      if (insp >= 0) uninspect();
+      if (want === mode) {
+        if (mode === 'run') { measureRun(); FA.Reel.refresh(); } else FA.Reel.refresh();
+        return;
+      }
+      clear();
+      if (want === 'run') toRun(); else toStack();
+      FA.Reel.refresh();
+    }
+
+    // ---------- going places ----------
+    function wOf(id) {
+      if (id === 'index') return 0;
+      if (typeof id === 'number') return id + 1;
+      for (var i = 0; i < S.length; i++) if (S[i].id === id) return i + 1;
+      return -1;
+    }
+    function jump(y, now) { o.scrollToY(y, now); }
+    function go(id, opts) {
+      opts = opts || {};
+      if (insp >= 0) uninspect();
+      if (id === 'curiosity') { var b = document.getElementById('build'); if (b) jump(b.getBoundingClientRect().top + window.scrollY - 70, opts.now); return; }
+      var w = wOf(id); if (w < 0) return;
+      if (mode === 'run') {
+        var top = track.getBoundingClientRect().top + window.scrollY, y = top + holdU(w) * U;
+        var onBench = window.scrollY >= top - 2 && window.scrollY <= top + T * U + 2;
+        // already on the bench: glide the camera, land the page in one step
+        if (onBench && !reduce && !opts.now) { startGlide(camAt(uNow), w); jump(y, true); }
+        else jump(y, opts.now);
+      } else {
+        var el = w === 0 ? intro : S[w - 1].el;
+        jump(el.getBoundingClientRect().top + window.scrollY - (w === 0 ? 90 : 64), opts.now);
+      }
+      if (opts.focus !== false && w > 0) setTimeout(function () { var h = S[w - 1].el.querySelector('.ws-name'); if (h) h.focus({ preventScroll: true }); }, reduce ? 40 : 1100);
+    }
+    function onTo(e) {
+      var b = e.target.closest('[data-to]'); if (!b) return;
+      var to = b.getAttribute('data-to');
+      go(to, { focus: to !== 'index' && to !== 'curiosity' });
+      if (to === 'index' && mode === 'run') setTimeout(function () { var a = intro.querySelector('.wi'); if (a) a.focus({ preventScroll: true }); }, reduce ? 40 : 1100);
+    }
+    rail.addEventListener('click', onTo);
+    S.forEach(function (s) { s.exit.addEventListener('click', onTo); });
+
+    // keyboard: moving focus into a build that is off to the side brings the camera to it
+    world.addEventListener('focusin', function (e) {
+      if (mode !== 'run' || insp >= 0) return;
+      pin.scrollLeft = 0; pin.scrollTop = 0;
+      var st = e.target.closest('.ws'); if (!st) return;
+      var w = +st.getAttribute('data-i') + 1;
+      if (Math.abs(camAt(uNow) - w) > 0.02) go(w === 0 ? 'index' : w - 1, { now: true, focus: false });
+    });
+
+    // ---------- the picker (stacked) ----------
+    var pickB = pick.querySelector('.wr-pick-b'), pickL = pick.querySelector('.wr-pick-l');
+    function pickLabel(i) {
+      pick.querySelector('.wr-pick-n').textContent = i < 0 ? 'Index' : (DIR[S[i].id] || S[i].id);
+      pick.querySelector('.wr-pick-c').textContent = i < 0 ? '7 builds' : (i + 1) + ' of ' + n;
+      [].forEach.call(pickL.querySelectorAll('[data-to]'), function (b) { b.setAttribute('aria-current', b.getAttribute('data-to') === (i < 0 ? 'index' : S[i].id) ? 'true' : 'false'); });
+    }
+    function pickOpen(on, back) {
+      pickB.setAttribute('aria-expanded', String(on)); pickL.hidden = !on; pick.classList.toggle('open', on);
+      if (on) { var c = pickL.querySelector('[aria-current="true"]') || pickL.querySelector('button'); c.focus(); }
+      else if (back) pickB.focus();
+    }
+    pickB.addEventListener('click', function () { pickOpen(pickL.hidden, false); });
+    pickL.addEventListener('click', function (e) { var b = e.target.closest('[data-to]'); if (!b) return; pickOpen(false, false); onTo(e); });
+    pick.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pickL.hidden) { e.stopPropagation(); pickOpen(false, true); } });
+    document.addEventListener('click', function (e) { if (!pickL.hidden && !pick.contains(e.target)) pickOpen(false, false); });
+    if ('IntersectionObserver' in window) {
+      // shown only while a build is on the screen, and it says which one
+      var seen = {};
+      var pio = new IntersectionObserver(function (es) {
+        es.forEach(function (en) { seen[en.target.id || 'ix'] = en.isIntersecting ? en.intersectionRatio : 0; });
+        if (mode !== 'stack') { pick.classList.remove('show'); return; }
+        var best = null, bv = 0;
+        Object.keys(seen).forEach(function (k) { if (seen[k] > bv) { bv = seen[k]; best = k; } });
+        pick.classList.toggle('show', !!best && best !== 'ix');
+        if (best && best !== 'ix') { var i = S.map(function (s) { return 'b-' + s.id; }).indexOf(best); if (i >= 0) pickLabel(i); }
+        if (!best || best === 'ix') pickOpen(false, false);
+      }, { threshold: [0, 0.15, 0.3, 0.5, 0.75], rootMargin: '-20% 0px -20% 0px' });
+      S.forEach(function (s) { pio.observe(s.el); });
+    }
+
+    // ---------- the inspector ----------
+    var insp = -1, nudgeT = 0, opener = null;
+    function tab(s, which, focus) {
+      if (!s.tabH) return;
+      var on = which === 'try';
+      s.tabH.setAttribute('aria-selected', String(!on)); s.tabT.setAttribute('aria-selected', String(on));
+      s.tabH.tabIndex = on ? -1 : 0; s.tabT.tabIndex = on ? 0 : -1;
+      if (on && !s.tryEl.getAttribute('data-built')) { s.tryEl.setAttribute('data-built', '1'); if (o.buildTry) o.buildTry(s.p, s.tryEl); }
+      var show = on ? s.tryEl : s.howEl, hide = on ? s.howEl : s.tryEl;
+      if (show.hidden || !hide.hidden) {
+        hide.hidden = true; show.hidden = false;
+        if (!reduce && show.animate) show.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+      }
+      s.insp.classList.toggle('trying', on);
+      s.el.classList.toggle('trying', on);
+      if (mode === 'run') s.scroller.scrollTop = 0;
+      if (focus) (on ? s.tabT : s.tabH).focus();
+    }
+    S.forEach(function (s) {
+      if (!s.tabH) return;
+      s.tabH.addEventListener('click', function () { tab(s, 'how'); });
+      s.tabT.addEventListener('click', function () { tab(s, 'try'); });
+      [s.tabH, s.tabT].forEach(function (b) { b.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); tab(s, b === s.tabH ? 'try' : 'how', true); }
+      }); });
+    });
+    function inC(t) { return insp >= 0 && t && t.closest && t.closest('.ws.inspect .wi-scroll'); }
+    function nudge() {
+      var b = S[insp] && S[insp].insp.querySelector('.wi-out'); if (!b) return;
+      clearTimeout(nudgeT); b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge');
+      nudgeT = setTimeout(function () { b.classList.remove('nudge'); }, 700);
+    }
+    function onWheel(e) {
+      var c = inC(e.target);
+      if (c) {
+        // the inspector scrolls; at its ends the wheel stops there instead of moving the page on
+        e.stopPropagation();
+        var atTop = c.scrollTop <= 0, atEnd = c.scrollTop + c.clientHeight >= c.scrollHeight - 1;
+        if ((e.deltaY < 0 && atTop) || (e.deltaY > 0 && atEnd)) e.preventDefault();
+        return;
+      }
+      if (e.target.closest && e.target.closest('.ws.inspect .xv-stage')) { e.preventDefault(); e.stopPropagation(); return; }
+      e.preventDefault(); e.stopPropagation(); nudge();
+    }
+    var tY = 0;
+    function onTouchStart(e) { tY = e.touches[0] ? e.touches[0].clientY : 0; }
+    function onTouch(e) {
+      var c = inC(e.target);
+      if (c) {
+        var dy = tY - (e.touches[0] ? e.touches[0].clientY : tY);
+        var atTop = c.scrollTop <= 0, atEnd = c.scrollTop + c.clientHeight >= c.scrollHeight - 1;
+        if ((dy < 0 && atTop) || (dy > 0 && atEnd)) e.preventDefault();
+        return;
+      }
+      e.preventDefault();
+    }
+    var SCROLL_KEYS = { ' ': 1, PageDown: 1, PageUp: 1, Home: 1, End: 1, ArrowDown: 1, ArrowUp: 1 };
+    function onKey(e) {
+      if (e.key === 'Escape') { if (document.querySelector('.wr-pick.open')) return; e.preventDefault(); uninspect(true); return; }
+      if (!SCROLL_KEYS[e.key] || e.altKey || e.ctrlKey || e.metaKey) return;
+      var t = e.target;
+      if (inC(t)) return; // inside the inspector the keys scroll it natively
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.key === ' ' && t && t.matches && t.matches('button, a, summary, [role="button"], [role="tab"]')) return;
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && t && t.closest && t.closest('.xv-stage')) return; // the drawing turns with the arrows
+      // the page is held: the keys read the inspector instead
+      e.preventDefault();
+      var C = S[insp].scroller, pg = C.clientHeight * 0.85;
+      var dy = { ' ': e.shiftKey ? -pg : pg, PageDown: pg, PageUp: -pg, ArrowDown: 60, ArrowUp: -60, Home: -1e6, End: 1e6 }[e.key];
+      C.scrollBy({ top: dy, behavior: reduce ? 'auto' : 'smooth' });
+    }
+    function onDocClick(e) {
+      // jumping somewhere else on the page ends inspecting first, so the jump is never held
+      var a = e.target.closest && e.target.closest('a[href^="#"], [data-build], .nav a, #drawer a, .wr-rail [data-to]');
+      if (a && !(S[insp] && S[insp].el.contains(a))) uninspect();
+    }
+    function onFocusOut(e) {
+      var s = S[insp], to = e.relatedTarget;
+      if (s && to && !s.el.contains(to) && !rail.contains(to)) uninspect();
+    }
+    function lock() {
+      window.addEventListener('wheel', onWheel, { capture: true, passive: false });
+      window.addEventListener('touchstart', onTouchStart, { capture: true, passive: true });
+      window.addEventListener('touchmove', onTouch, { capture: true, passive: false });
+      window.addEventListener('keydown', onKey, true);
+      document.addEventListener('click', onDocClick, true);
+      world.addEventListener('focusout', onFocusOut);
+    }
+    function unlock() {
+      window.removeEventListener('wheel', onWheel, { capture: true });
+      window.removeEventListener('touchstart', onTouchStart, { capture: true });
+      window.removeEventListener('touchmove', onTouch, { capture: true });
+      window.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('click', onDocClick, true);
+      world.removeEventListener('focusout', onFocusOut);
+    }
+    function scrollerTo(s, el) {
+      if (!el) return;
+      var y = el.getBoundingClientRect().top - s.scroller.getBoundingClientRect().top + s.scroller.scrollTop;
+      s.scroller.scrollTo({ top: Math.max(0, y - 6), behavior: reduce ? 'auto' : 'smooth' });
+    }
+    function inspect(i, which, opts) {
+      opts = opts || {};
+      var s = S[i];
+      if (mode !== 'run') { notesShut(s, false, which); return; }
+      if (insp === i) { if (which) tab(s, which, true); return; }
+      if (insp >= 0) uninspect();
+      var top = track.getBoundingClientRect().top + window.scrollY, w = s.w, hu = holdU(w);
+      // it has to be the build in front, held still: if the camera is moving or it has not come apart
+      // yet, take it to the middle of its hold first
+      var start = function () {
+        insp = i; opener = opts.from || document.activeElement;
+        if (lenis) lenis.scrollTo(window.scrollY, { immediate: true, force: true }); // no momentum carried in
+        pin.classList.add('inspecting'); s.el.classList.add('inspect');
+        s.insp.removeAttribute('inert');
+        s.scroller.setAttribute('data-lenis-prevent', ''); s.scroller.setAttribute('tabindex', '-1');
+        s.scroller.setAttribute('role', 'region'); s.scroller.setAttribute('aria-label', 'Notes on ' + strip(s.p.name));
+        s.now.innerHTML = '<span>Inspecting <b>' + s.p.name + '</b></span>';
+        tab(s, which === 'try' ? 'try' : 'how');
+        lock();
+        if (opts.part) setTimeout(function () { scrollerTo(s, s.parts); }, 60);
+        setTimeout(function () {
+          if (insp !== i) return;
+          var f = which === 'try' && s.tabT ? s.tabT : (opts.part ? null : s.insp.querySelector('.wi-out'));
+          if (f) f.focus({ preventScroll: true });
+        }, reduce ? 0 : 380);
+      };
+      var u = uNow, g = SEG[w], sh = shape(s), h0 = ST[w] + (sh.xs + sh.xd) * g.L, h1 = ST[w] + g.L - TR;
+      if (u < h0 || u > h1 || Math.abs(camAt(u) - w) > 0.002) {
+        var y = top + hu * U;
+        if (Math.abs(window.scrollY - y) < 4) start();
+        else if (lenis) lenis.scrollTo(y, { duration: reduce ? 0 : 0.6, force: true, onComplete: start });
+        else { window.scrollTo({ top: y, behavior: 'instant' }); start(); }
+      } else start();
+    }
+    function uninspect(back) {
+      if (insp < 0) return;
+      var s = S[insp];
+      unlock(); insp = -1;
+      pin.classList.remove('inspecting'); s.el.classList.remove('inspect', 'trying');
+      s.insp.setAttribute('inert', '');
+      s.scroller.removeAttribute('data-lenis-prevent'); s.scroller.removeAttribute('tabindex'); s.scroller.removeAttribute('role'); s.scroller.removeAttribute('aria-label');
+      s.now.textContent = '';
+      if (lenis) lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+      if (back) {
+        var f = opener && s.el.contains(opener) && !s.insp.contains(opener) ? opener : s.el.querySelector('[data-insp]');
+        if (f) f.focus({ preventScroll: true });
+      }
+      opener = null;
+    }
+    // stacked: the same inspector opens inline, under the build, and the page scrolls on through it
+    function notesShut(s, shut, which) {
+      var open = !shut;
+      if (mode === 'run') { s.insp.setAttribute('inert', ''); s.insp.classList.remove('open'); s.notesBtn.setAttribute('aria-expanded', 'false'); return; }
+      var was = s.insp.classList.contains('open');
+      if (open && which) tab(s, which === 'try' ? 'try' : 'how');
+      if (open === was) { if (open && which) scrollIntoNotes(s); return; }
+      s.insp.classList.toggle('open', open);
+      if (open) s.insp.removeAttribute('inert'); else s.insp.setAttribute('inert', '');
+      s.notesBtn.setAttribute('aria-expanded', String(open));
+      s.notesBtn.textContent = open ? 'Close the build notes' : 'Open the build notes';
+      if (open) setTimeout(function () { scrollIntoNotes(s); FA.Reel.refresh(); }, reduce ? 0 : 120);
+      else {
+        setTimeout(function () { FA.Reel.refresh(); }, 500);
+        var bt = s.notesBtn.getBoundingClientRect().top;
+        if (bt < 60) jump(window.scrollY + bt - 140);
+      }
+    }
+    function scrollIntoNotes(s) {
+      var t = s.insp.getBoundingClientRect().top;
+      if (t > window.innerHeight * 0.7 || t < 0) jump(window.scrollY + t - 90);
+    }
+    S.forEach(function (s, i) {
+      s.insp.setAttribute('inert', '');
+      s.el.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-insp]');
+        if (b && s.el.contains(b)) { inspect(i, b.getAttribute('data-insp'), { from: b }); }
+      });
+      s.notesBtn.addEventListener('click', function () { notesShut(s, s.insp.classList.contains('open')); });
+      s.insp.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && mode === 'stack' && s.insp.classList.contains('open')) { e.preventDefault(); notesShut(s, true); s.notesBtn.focus({ preventScroll: true }); }
+      });
+      s.insp.querySelector('.wi-out').addEventListener('click', function () {
+        if (mode === 'run') uninspect(true); else { notesShut(s, true); s.notesBtn.focus({ preventScroll: true }); }
+      });
+      // picking a part of the build in front (in the drawing or a balloon) opens its notes at that part
+      var down = null;
+      s.model.addEventListener('pointerdown', function (e) { down = [e.clientX, e.clientY]; }, true);
+      s.model.addEventListener('click', function (e) {
+        if (mode !== 'run' || insp === i) return;
+        if (!e.target.closest('.xv-part, .xv-tag')) return;
+        if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; // that was a drag to turn it
+        setTimeout(function () { inspect(i, 'how', { part: true, from: e.target.closest('.xv-stage') }); }, 0);
+      }, true);
+    });
+
+    setMode();
+    var rz = 0;
+    window.addEventListener('resize', function () { cancelAnimationFrame(rz); rz = requestAnimationFrame(setMode); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (mode === 'run') { measureRun(); FA.Reel.refresh(); } });
+
+    return {
+      go: go,
+      mode: function () { return mode; },
+      inspecting: function () { return insp; },
+      inspect: function (id, which) { var w = wOf(id); if (w > 0) inspect(w - 1, which); }
+    };
+  }
+  window.FA = window.FA || {};
+  FA.Run = { mount: mount };
+})();

@@ -48,11 +48,12 @@
 /* ---------- Curiosity: the trail of thought ---------- */
 .curio.trail .qlist { position: relative; padding-left: 1.9rem; }
 .qtrail { position: absolute; left: 0; top: 0; width: 20px; overflow: visible; pointer-events: none; }
-.qtrail path { fill: none; stroke: var(--ink-faint, #9b917c); stroke-width: 1.4; stroke-linecap: round; }
-.qtrail circle { fill: var(--paper, #f3ecdc); stroke: var(--ink-faint, #9b917c); stroke-width: 1.4; transition: fill 0.25s, stroke 0.25s; }
-.qtrail circle.on { fill: var(--oxblood); stroke: var(--oxblood); }
-.qtrail circle.tip { fill: var(--ink, #241c14); stroke: none; transition: opacity 0.2s; }
-/* wide screens: each question gets room to be read before the next one asks itself */
+.qtrail path { fill: none; stroke: var(--copper); stroke-width: 1.6; stroke-linecap: round; }
+/* this line is the page's copper wire passing through the questions (fa/signal.js hands it over at the top),
+   so its marks are the wire's own: bone sockets that fill with copper as the signal reaches them */
+.qtrail circle { fill: var(--bone, #efe6d2); stroke: var(--copper); stroke-opacity: 0.5; stroke-width: 1.2; transition: fill 0.25s, stroke-opacity 0.25s; }
+.qtrail circle.on { fill: var(--copper); stroke-opacity: 1; }
+.qtrail circle.tip { fill: var(--dusk-1); stroke: var(--wood); stroke-width: 1.5; stroke-opacity: 1; transition: opacity 0.2s; }
 .curio.trail-live .q { min-height: clamp(120px, 21vh, 210px); align-items: center; }
 
 /* ---------- Say: the visit as shell history ---------- */

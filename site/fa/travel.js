@@ -3,7 +3,7 @@
    and follows each strand down its own lane: the NFA lane is a line of code taken apart (tokens, a tree, the
    answer), the Gambit lane is a board with the positions a full search would have to read, the NFA-DB lane is a
    row of fixed-size pages with the real header bytes. Each lane ends at the lesson that build taught. The strands
-   braid back together under a crimp at CUET, and past "now" the cable runs on downhill: deeper, not wider.
+   braid back together under a crimp at CUET, and past "now" the cable runs on downhill, toward what comes next.
    Every word is read from the flat build log in the page (the .jstep entries and the lesson notes), so there is
    one copy of the story. The flat log stays for reduced motion, short screens and no JavaScript.
    Scroll only moves a camera (one transform on one element, plus per-object fades), and it is a pure function

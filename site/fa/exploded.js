@@ -414,8 +414,10 @@
     //  - a new part has to stay under the pointer for two frames before it takes over, and the preview only
     //    clears after the pointer has been off every part for 120ms (edges and gaps between faces);
     //  - when the drawing settles under a still pointer (scroll stopped, camera arrived) it samples again.
-    var ptr = null, cand = null, candN = 0, gapT = 0, hRaf = 0;
-    function settled() { return state === 'exploded' && !drag && !root.classList.contains('scrub') && !root.classList.contains('crouch') && performance.now() >= until; }
+    var ptr = null, cand = null, candN = 0, gapT = 0, hRaf = 0, calm = true;
+    // calm: the page says whether the drawing itself is being carried (a camera move on the bench); while it
+    // is, the preview holds what it had, exactly as while the parts move
+    function settled() { return calm && state === 'exploded' && !drag && !root.classList.contains('scrub') && !root.classList.contains('crouch') && performance.now() >= until; }
     function hitAt(x, y) {
       var e = document.elementFromPoint(x, y);
       if (!e || !stage.contains(e) || e.closest('.xv-hud')) return null;
@@ -602,6 +604,7 @@
     return {
       explode: function (on) { setState(on === false ? 'assembled' : 'exploded'); },
       progress: progress,
+      still: function (on) { on = on !== false; if (on === calm) return; calm = on; if (on) askHover(); },
       destroy: function () {
         if (ro) ro.disconnect(); else window.removeEventListener('resize', relayout);
         if (onMove) window.removeEventListener('pointermove', onMove);
