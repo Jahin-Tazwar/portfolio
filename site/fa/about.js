@@ -151,12 +151,14 @@
     function layout() {
       W = pin.clientWidth; H = pin.clientHeight;
       var phone = W < 1000; narrow = phone;
-      deskY = Math.round(H * (phone ? 0.74 : 0.72));
+      // a tall screen gets the desk higher and the drawing bigger, so the wall is not a long empty dark
+      var tall = H > W * 1.15;
+      deskY = Math.round(H * (tall ? 0.68 : phone ? 0.74 : 0.72));
       pin.style.setProperty('--desk', deskY + 'px');
       shade.setAttribute('viewBox', '0 0 ' + W + ' ' + H); shade.setAttribute('width', W); shade.setAttribute('height', H);
       var cr = shade.querySelector('.cr'); cr.setAttribute('width', W); cr.setAttribute('height', deskY);
       // the desk drawing: its desk top sits on the desk line
-      var dw = phone ? Math.min(W * 0.98, 560) : Math.min(W * 0.66, 1000);
+      var dw = phone ? (W < 600 ? W * 0.98 : Math.min(W * 0.88, 780)) : Math.min(W * 0.66, 1000);
       var dh = dw * 250 / 780;
       desk.style.width = dw + 'px'; desk.style.height = dh + 'px';
       desk.style.left = (phone ? (W - dw) / 2 : W - dw - Math.max(20, W * 0.04)) + 'px';
@@ -164,7 +166,7 @@
       var dl = parseFloat(desk.style.left), dt = parseFloat(desk.style.top);
       M = { a: dw / 780, e: dl, f: dt };
       // the figure on the wall, sitting on the desk line
-      var fw = phone ? Math.min(W * 0.62, 300) : Math.min(W * 0.3, H * 0.56 * 4 / 3, 460), fs = fw / 400;
+      var fw = phone ? Math.min(W * (tall ? 0.7 : 0.62), tall ? 420 : 300) : Math.min(W * 0.3, H * 0.56 * 4 / 3, 460), fs = fw / 400;
       var fx = phone ? (W - fw) / 2 : Math.max(W * 0.1, (W - dw - Math.max(20, W * 0.04)) - fw * 0.85), fy = deskY - 300 * fs;
       src = []; dst = []; centers = [];
       obs.forEach(function (g, i) {
@@ -262,7 +264,7 @@
       obs.forEach(function (g, i) {
         var c = centers[i]; if (!c) return;
         var off = Math.abs(wrapA(deg(Math.atan2(c[1] - by, c[0] - bx)) - th)), l = on ? clamp(1 - (off - 6) / 22, 0, 1) : 0;
-        g.style.setProperty('--lit', l.toFixed(2));
+        var ls = l.toFixed(2); if (g._lit !== ls) { g._lit = ls; g.style.setProperty('--lit', ls); }
         var shown = still ? !narrow : (p >= REVEAL[i] || focusI === i);
         if (narrow && !still && focusI < 0) shown = shown && (i === REVEAL.length - 1 || p < REVEAL[i + 1]) && mo < 0.3;
         if (narrow && focusI >= 0) shown = focusI === i;

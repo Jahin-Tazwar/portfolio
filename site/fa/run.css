@@ -341,3 +341,21 @@
   .wr-run .ws-insp, .wr-pick, .wr-pick-l, .wr-stacked .ws-insp.open { transition: none; animation: none; }
   .wi-out.nudge { animation: none; outline: 2px solid var(--dusk-1); }
 }
+
+/* ---------- the arrivals' own pieces (fa/run.js ARR) ---------- */
+.wt-tiles, .wt-lip, .wt-scan, .wt-bound { display: none; }
+.wr-run .wt-tiles { display: block; position: absolute; inset: 0; z-index: 7; border-radius: 18px; overflow: hidden; pointer-events: none; visibility: hidden; }
+.wt-tiles i { position: absolute; width: 120px; height: 120px; transform: scale(0); transform-origin: 50% 50%;
+  background: var(--grain, none) 0 0 / var(--sw) var(--sh), linear-gradient(160deg, #3a2a1b 0%, #2a1e13 55%, #1f160e 100%) 0 0 / var(--sw) var(--sh);
+  box-shadow: inset 0 0 0 1px rgba(255,220,170,0.05); }
+/* while they are still coming in, the squares read as a board */
+.wt-tiles i.d::after { content: ""; position: absolute; inset: 0; background: #f1dfbf; opacity: var(--chk, 0); mix-blend-mode: soft-light; }
+.wr-run .wt-lip { display: block; position: absolute; left: -6px; right: -6px; top: -13px; height: 26px; z-index: 7; visibility: hidden; pointer-events: none; border-radius: 6px;
+  background: var(--grain, none) 0 0 / 100% 100%, linear-gradient(180deg, #5a4029, #3a281a 55%, #24180f);
+  box-shadow: 0 10px 18px -6px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,220,170,0.25); }
+.wr-run .wt-lip::after { content: ""; position: absolute; left: 50%; top: 50%; width: 120px; height: 8px; margin: -4px 0 0 -60px; border-radius: 4px;
+  background: linear-gradient(180deg, #e3b468, #a8752c); box-shadow: 0 2px 3px rgba(0,0,0,0.5); }
+.wr-run .wt-scan { display: block; position: absolute; left: 0; right: 0; top: -1px; height: 2px; z-index: 7; visibility: hidden; pointer-events: none;
+  background: var(--brass); box-shadow: 0 0 14px 2px rgba(194,136,46,0.55); }
+.wr-run .wt-bound { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; overflow: visible; visibility: hidden; pointer-events: none; }
+.wt-bound rect { width: calc(100% - 3px); height: calc(100% - 3px); fill: none; stroke: var(--oxblood); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: var(--d, 1); }

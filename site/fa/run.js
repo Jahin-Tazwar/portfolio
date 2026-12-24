@@ -1,10 +1,13 @@
 /* Field Alive: Work, the bench run.
-   One camera travels along the bench. It starts on the printed index (the seven folders from the monitor's
-   `ls ~/bench`); as it moves off the paper the seven names lift off the sheet and settle into a rail along
-   the bench's front edge, which stays with you for the rest of Work. Then each build comes into focus on a
-   surface of its own: it arrives in its own way, comes apart into the parts it is made from, and holds
-   still so you can use it, before the camera travels on. After the last build the camera lifts off the
-   bench and the page turns into Curiosity. Every frame is a function of scroll position, so it all runs
+   One spot on the bench, and the builds are laid down on it one after another, each on its own material. It
+   starts on the printed index (the seven folders from the monitor's `ls ~/bench`): the seven names lift off
+   the sheet and settle into a rail along the bench's front edge, which stays for the rest of Work, and the
+   sheet itself is read away line by line, the way a lexer reads source, down to NFA's graph paper. From there
+   each build arrives in the way its own material would: graph cells turn into walnut squares for Gambit, a
+   printout feeds up over the walnut for NFA-DB, a drawer pulls open for Drawer Cloud, a directory tree fills
+   the page for Repo Explainer, a document is dealt onto the pile and read for CBAM, and a boundary is drawn
+   before anything inside it for MoneyWise. Each then comes apart into the parts it is made from and holds
+   still so you can use it. After the last build the camera lifts off the bench into Curiosity. Every frame is a function of scroll position, so it all runs
    backwards too. The page is held (sticky) for the stretch, never driven: the wheel is never taken.
    The longer material for each build (how it works, every part, why it is hard, the numbers, Try it) is in
    its inspector, opened on purpose. Opening it pauses the bench where it is: the page scroll is held
@@ -29,6 +32,13 @@
   var ARROW = '<svg class="arr" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
   // NFA and Gambit draw their "why it is hard" on the bench itself, so their inspectors skip that drawing
   var BENCH_SAYS_HARD = { nfa: true, gambit: true };
+  // the pieces some arrivals draw with (run mode only): the drawer's front edge, the line that reads a
+  // document, the boundary drawn before anything inside it
+  var EXTRA = {
+    drawer: '<i class="wt-lip" aria-hidden="true"></i>',
+    cbam: '<i class="wt-scan" aria-hidden="true"></i>',
+    mandate: '<svg class="wt-bound" aria-hidden="true"><rect x="1.5" y="1.5" rx="17" pathLength="1"/></svg>'
+  };
 
   function mount(o) {
     var section = o.section, host = o.host; if (!section || !host || !window.FA || !FA.Reel || !FA.Bench) return null;
@@ -112,6 +122,7 @@
         + '</div>'
         + inspHtml(p, i)
         + '<div class="ws-dim" aria-hidden="true"></div>'
+        + (EXTRA[id] || '')
         + '</article>';
     }
 
@@ -151,7 +162,7 @@
         xv: null, hard: null, w: i + 1, last: {}
       };
     });
-    var IX = { el: idxSt, body: idxSt.querySelector('.ws-body'), dim: idxSt.querySelector('.ws-dim'), w: 0, last: {} };
+    var IX = { id: 'index', el: idxSt, body: idxSt.querySelector('.ws-body'), dim: idxSt.querySelector('.ws-dim'), w: 0, last: {} };
     var intro = o.intro; // the heading and the printed index (.wrap)
 
     // ---------- the exploded drawings and the "why it is hard" drawings ----------
@@ -171,8 +182,8 @@
     // segments in units of U (a share of the viewport height): the index, each build, and the lift into
     // Curiosity. Inside a build's segment: it arrives (starting while the camera is still travelling in),
     // comes apart, holds still, and the camera travels on over the last TR units
-    var TR = 0.42;
-    var SEG = [{ k: 'index', L: 1.25 }].concat(S.map(function (s) { return { k: s.id, L: s.flag ? 2.0 : 1.4, s: s }; })).concat([{ k: 'end', L: 0.95 }]);
+    var TR = 0.5;
+    var SEG = [{ k: 'index', L: 1.5 }].concat(S.map(function (s) { return { k: s.id, L: s.flag ? 2.0 : 1.4, s: s }; })).concat([{ k: 'end', L: 0.95 }]);
     var ST = [], T = 0;
     SEG.forEach(function (g) { ST.push(T); T += g.L; });
     var NW = S.length; // world stations are 0 (index) .. NW
@@ -192,20 +203,23 @@
     }
 
     // ---------- geometry ----------
-    var mode = '', U = 0, VW = 0, VH = 0, M = 0, SW = 0, GAP = 0, NAV = 76, RAILH = 62, scene = null, scenes = [], cur = -2, uNow = 0;
+    var mode = '', U = 0, VW = 0, VH = 0, M = 0, SW = 0, GAP = 0, HS = 0, NAV = 76, RAILH = 62, scene = null, scenes = [], cur = -2, uNow = 0;
     var flyLines = [], flyFrom = [], flyTo = [], railBtns = [].slice.call(rail.querySelectorAll('button[data-i]')), railIx = rail.querySelector('.wr-ix'), railBar = rail.querySelector('.wr-bar');
     var railX = [];
-    function place(st, w) {
-      st.el.style.left = (M + w * (SW + GAP)) + 'px';
+    // every surface lies in the same spot; the next one arrives over (or out from under) the one in front
+    function place(st) {
+      st.el.style.left = M + 'px';
       st.el.style.width = SW + 'px';
     }
     function measureRun() {
       VW = pin.clientWidth || window.innerWidth; VH = window.innerHeight;
       U = Math.round(VH * 0.62);
-      M = Math.round(VW * 0.05); SW = Math.round(VW * 0.86); GAP = Math.round(VW * 0.035);
+      M = Math.round(VW * 0.045); SW = Math.round(VW * 0.91); GAP = Math.round(VW * 0.035);
       track.style.height = Math.round(VH + T * U) + 'px';
       pin.style.setProperty('--nav', NAV + 'px'); pin.style.setProperty('--railh', RAILH + 'px');
-      place(IX, 0); S.forEach(function (s) { place(s, s.w); });
+      place(IX); S.forEach(function (s) { place(s); });
+      HS = IX.el.offsetHeight || (VH - NAV - RAILH - 22);
+      buildTiles();
       // the drawing fills its stage, and the arrival is scaled to sit inside it
       S.forEach(function (s) {
         var h = s.stage.clientHeight, w = s.stage.clientWidth;
@@ -252,7 +266,7 @@
       if (prop.charAt(0) === '-') el.style.setProperty(prop, v); else el.style[prop] = v;
     }
     // the lowest name leaves the sheet first, so the seven never cross on their way down to the rail
-    function flyT(u, i) { var L0 = SEG[0].L; return io((u - 0.36 * L0 - (n - 1 - i) * 0.045) / (0.46 * L0)); }
+    function flyT(u, i) { var L0 = SEG[0].L; return io((u - 0.2 * L0 - (n - 1 - i) * 0.045) / (0.36 * L0)); }
     /* A jump from the rail or the index does not scroll through the builds in between: each would play its
        arrival and explode in a blur. The page goes straight to the target, and the camera glides there along the
        bench on its own clock, pulling back a little for the trip; the builds it passes stay closed. */
@@ -264,34 +278,169 @@
       if (glide) glideRaf = requestAnimationFrame(glideTick);
     }
     function startGlide(k0, k1) {
-      var dk = Math.abs(k1 - k0);
-      if (dk < 0.05) return;
-      glide = { k0: k0, k1: k1, t0: performance.now(), d: Math.min(1250, 560 + 170 * dk), p: -1 };
+      var from = Math.round(k0), to = Math.round(k1);
+      if (from === to) return;
+      glide = { k0: k0, k1: k1, from: from, to: to, t0: performance.now(), d: 980, p: -1 };
       if (!glideRaf) glideRaf = requestAnimationFrame(glideTick);
     }
+
+    // ---------- the arrivals ----------
+    /* Each build arrives in its own way, over the surface before it (or that surface leaves from on top of it).
+       arrive(t, over, under): t 0 = the earlier surface alone, 1 = the later one alone; scrolling back runs the
+       same frames backwards. A jump between builds far apart plays the target's own arrival over the one you
+       left. Each returns what to set on the two stations; anything extra it draws, it draws itself. */
+    function rectsPoly(R) {
+      // several rectangles as one clip: each traced on its own, joined along a spine just off the left edge
+      var pts = [], X = -24;
+      R.forEach(function (r) {
+        if (r[2] - r[0] < 0.5 || r[3] - r[1] < 0.5) return;
+        var a = r[0].toFixed(1) + 'px ', b = r[2].toFixed(1) + 'px ', y0 = r[1].toFixed(1) + 'px', y1 = r[3].toFixed(1) + 'px';
+        pts.push(X + 'px ' + y0, a + y0, b + y0, b + y1, a + y1, a + y0, X + 'px ' + y0);
+      });
+      return pts.length ? 'polygon(' + pts.join(',') + ')' : 'inset(0 0 100% 0)';
+    }
+    var ARR = {
+      // the index is read away like source: line by line, a token at a time, down to NFA's graph paper
+      nfa: function (t) {
+        var N = 9, R = [], st = 0.045, dur = 1 - st * (N - 1);
+        for (var i = 0; i < N; i++) {
+          var q = c01((t - i * st) / dur), x0 = q <= 0 ? 0 : SW * Math.min(1, Math.ceil(q * 15) / 15);
+          R.push([x0, HS * i / N, SW + 2, HS * (i + 1) / N + (i === N - 1 ? 2 : 0.6)]);
+        }
+        return { under: { clip: rectsPoly(R), z: 3 }, over: { z: 2, tf: 'scale(' + (0.985 + 0.015 * sm(t)).toFixed(4) + ')' } };
+      },
+      // graph paper's cells turn into walnut squares, corner to corner, until the board is the whole surface
+      gambit: function (t, s) {
+        paintTiles(s, t);
+        var show = sm((t - 0.8) / 0.12);
+        return { over: { z: 3, part: show }, under: { z: 2 } };
+      },
+      // a printout feeds up over the walnut, a line at a time
+      nfadb: function (t) {
+        var y = Math.ceil((1 - t) * (HS + 60) / 22) * 22;
+        return { over: { z: 3, tf: 'translate3d(0,' + y + 'px,0)' }, under: { z: 2, dim: 0.45 * t } };
+      },
+      // the bench opens a drawer: its inside comes out from under the front edge, toward you
+      drawer: function (t, s) {
+        var lip = s.el.querySelector('.wt-lip');
+        if (lip) { lip.style.visibility = t > 0.001 && t < 0.999 ? 'visible' : 'hidden'; lip.style.transform = 'translate3d(0,' + (t * HS).toFixed(1) + 'px,0)'; }
+        return { over: { z: 3, clip: 'inset(0 0 ' + ((1 - t) * 100).toFixed(2) + '% 0 round 18px)', btf: 'translate3d(0,' + (-(1 - t) * 70).toFixed(1) + 'px,0)' },
+                 under: { z: 2, dim: 0.5 * t, tf: 'scale(' + (1 - 0.03 * t).toFixed(4) + ')' } };
+      },
+      // a directory tree grows down the page, its branches reach across, and the rows fill in
+      repo: function (t) {
+        // the rows sit at the depths of a real tree (src/, its files, test/ ...), so it reads as one
+        var DEP = [0, 1, 2, 2, 1, 2, 0, 1], R = [], rows = DEP.length, rh = HS / rows, tx = SW * 0.05, ind = SW * 0.035, trunk = HS * eo(t / 0.42);
+        R.push([tx - 2, 0, tx + 2, trunk]);
+        for (var i = 0; i < rows; i++) {
+          var yc = (i + 0.5) * rh, st = (yc / HS) * 0.42, x0 = tx + DEP[i] * ind, len = io((t - st) / 0.28) * (SW * 0.34 - DEP[i] * ind);
+          if (len <= 0) continue;
+          if (DEP[i]) R.push([tx + (DEP[i] - 1) * ind, yc - 1.25, x0, yc + 1.25]);
+          var f = io((t - 0.5 - i * 0.025) / 0.32), th = 2.5 + (rh + 1 - 2.5) * f;
+          R.push([x0 * (1 - f), yc - th / 2, x0 + len + (SW - x0 - len) * f, yc + th / 2]);
+        }
+        return { over: { z: 3, clip: t >= 0.999 ? 'none' : rectsPoly(R) }, under: { z: 2, dim: 0.35 * t } };
+      },
+      // a document is dealt onto the pile, then read top to bottom
+      cbam: function (t, s) {
+        var r = 1 - t, scan = s.el.querySelector('.wt-scan');
+        if (scan) {
+          var q = c01((t - 0.62) / 0.36);
+          scan.style.visibility = q > 0 && q < 1 ? 'visible' : 'hidden';
+          scan.style.transform = 'translate3d(0,' + (q * HS).toFixed(1) + 'px,0)';
+          scan.style.opacity = Math.sin(Math.PI * q).toFixed(3);
+        }
+        return { over: { z: 3, tf: 'translate3d(' + (r * SW * 0.78).toFixed(1) + 'px,' + (r * 46).toFixed(1) + 'px,0) rotate(' + (r * 7).toFixed(2) + 'deg)' }, under: { z: 2, dim: 0.42 * t } };
+      },
+      // the limits come first: a boundary is drawn, and only then does anything appear inside it
+      mandate: function (t, s) {
+        var b = s.el.querySelector('.wt-bound');
+        if (b) {
+          b.style.visibility = t > 0.001 && t < 0.999 ? 'visible' : 'hidden';
+          b.style.setProperty('--d', (1 - io(t / 0.45)).toFixed(4));
+          b.style.opacity = (1 - sm((t - 0.82) / 0.18)).toFixed(3);
+        }
+        var c = (1 - io((t - 0.38) / 0.62)) * 50;
+        return { over: { z: 3, pclip: c <= 0.01 ? 'none' : 'inset(' + c.toFixed(2) + '% round 18px)' }, under: { z: 2, dim: 0.4 * t } };
+      }
+    };
+    function arrive(id) { return ARR[id] || ARR.nfadb; }
+    // Gambit's squares sit on NFA's 120px graph grid, so the cells you are looking at are the ones that turn
+    var tiles = null;
+    function buildTiles() {
+      var g = S.filter(function (s) { return s.id === 'gambit'; })[0]; if (!g) return;
+      if (!tiles) { tiles = div('wt-tiles'); tiles.setAttribute('aria-hidden', 'true'); g.el.appendChild(tiles); }
+      var C = 120, cols = Math.ceil(SW / C), rows = Math.ceil(HS / C), h = '';
+      for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++)
+        h += '<i style="left:' + c * C + 'px;top:' + r * C + 'px;background-position:' + (-c * C) + 'px ' + (-r * C) + 'px,' + (-c * C) + 'px ' + (-r * C) + 'px" data-k="' + ((c + r) / Math.max(1, cols + rows - 2)).toFixed(3) + '"' + ((c + r) % 2 ? ' class="d"' : '') + '></i>';
+      tiles.innerHTML = h;
+      tiles.style.setProperty('--sw', SW + 'px'); tiles.style.setProperty('--sh', HS + 'px');
+      tiles.cells = [].slice.call(tiles.children).map(function (e) { return { e: e, k: +e.getAttribute('data-k'), v: '' }; });
+      tiles.on = null;
+    }
+    function paintTiles(s, t) {
+      if (!tiles) return;
+      var on = t > 0.001 && t < 0.999;
+      if (tiles.on !== on) { tiles.on = on; tiles.style.visibility = on ? 'visible' : 'hidden'; }
+      if (!on) return;
+      tiles.style.setProperty('--chk', (0.5 * (1 - sm((t - 0.7) / 0.28))).toFixed(3));
+      // once the board is whole the squares give way to the surface itself, with the build on it
+      tiles.style.opacity = (1 - sm((t - 0.84) / 0.15)).toFixed(3);
+      tiles.cells.forEach(function (c) {
+        var q = c01((t - c.k * 0.5) / 0.3), v = q <= 0 ? 'scale(0)' : 'scale(' + (0.18 + 0.84 * eo(q)).toFixed(3) + ')';
+        if (c.v !== v) { c.v = v; c.e.style.transform = v; }
+      });
+    }
+    function eo(t) { t = c01(t); return 1 - Math.pow(1 - t, 3); }
+    // what a station is told when no arrival is touching it
+    var REST = {};
+    function applyRole(s, spec) {
+      spec = spec || REST;
+      setv(s, s.el, 'xz', 'zIndex', spec.z ? String(spec.z) : '');
+      setv(s, s.el, 'xtf', 'transform', spec.tf || 'none');
+      setv(s, s.el, 'xclip', 'clipPath', spec.clip || 'none');
+      setv(s, s.dim, 'xdim', 'opacity', (spec.dim || 0).toFixed(3));
+      var part = spec.part == null ? '' : spec.part.toFixed(3);
+      var slab = s.el.querySelector('.ws-slab');
+      setv(s, slab, 'xsop', 'opacity', part);
+      setv(s, s.body, 'xbop', 'opacity', part);
+      setv(s, slab, 'xpc', 'clipPath', spec.pclip || 'none');
+      setv(s, s.body, 'xbc', 'clipPath', spec.pclip || 'none');
+      if (s !== IX) setv(s, s.body, 'xbtf', 'transform', spec.btf || 'none');
+    }
+    function quiet(s) {
+      // an arrival's own pieces put away once it is over
+      if (s.id === 'gambit') paintTiles(s, 1);
+      var x = s.el.querySelectorAll('.wt-lip, .wt-scan, .wt-bound');
+      for (var i = 0; i < x.length; i++) if (x[i].style.visibility !== 'hidden') x[i].style.visibility = 'hidden';
+    }
+
     function paintRun(p, fromGlide) {
       // a scroll of the visitor's own during the glide takes the camera back at once
       if (glide && !fromGlide) { if (glide.p < 0) glide.p = p; else if (Math.abs(p - glide.p) > 0.0015) glide = null; }
       lastP = p;
       var u = p * T; uNow = u;
-      var k = camAt(u), fr = k - Math.floor(k), dip = Math.sin(Math.PI * fr);
+      var k = camAt(u), A = Math.floor(k), B = A + 1, t = k - A;
+      if (t < 0.0005) { B = -1; t = 0; }
       if (glide) {
         var gt = Math.min(1, (performance.now() - glide.t0) / glide.d), ge = gt < 0.5 ? 4 * gt * gt * gt : 1 - Math.pow(-2 * gt + 2, 3) / 2;
-        k = glide.k0 + (glide.k1 - glide.k0) * ge;
-        fr = 0.5; dip = Math.sin(Math.PI * gt) * Math.min(1, 0.55 + 0.15 * Math.abs(glide.k1 - glide.k0));
-        if (gt >= 1) { glide = null; k = camAt(u); fr = k - Math.floor(k); dip = Math.sin(Math.PI * fr); }
+        A = Math.min(glide.from, glide.to); B = Math.max(glide.from, glide.to); t = glide.to > glide.from ? ge : 1 - ge;
+        k = glide.from + (glide.to - glide.from) * ge;
+        if (gt >= 1) { glide = null; k = camAt(u); A = Math.floor(k); B = A + 1; t = k - A; if (t < 0.0005) { B = -1; t = 0; } }
       }
+      if (B > NW) B = -1;
+      var dip = B < 0 ? 0 : Math.sin(Math.PI * t);
       var e = c01((u - ST[NW + 1]) / SEG[NW + 1].L), ee = io(e);
-      // the camera: across the bench, easing back a little between builds; at the end it lifts off the bench
-      var camX = k * (SW + GAP), z = (1 - 0.075 * dip) * (1 - 0.3 * ee), lift = -14 * dip - VH * 0.18 * ee;
-      world.style.transformOrigin = (camX + VW / 2).toFixed(1) + 'px ' + (VH * 0.55).toFixed(1) + 'px';
-      world.style.transform = 'translate3d(' + (-camX).toFixed(1) + 'px,' + lift.toFixed(1) + 'px,0) scale(' + z.toFixed(4) + ')';
-      room.style.setProperty('--pan', (-camX * 0.35).toFixed(1) + 'px');
+      // the camera holds its spot; between builds it rises a little and settles again, and at the end it lifts
+      // off the bench
+      var camX = 0, z = (1 - 0.03 * dip) * (1 - 0.3 * ee), lift = -10 * dip - VH * 0.18 * ee;
+      world.style.transformOrigin = (VW / 2).toFixed(1) + 'px ' + (VH * 0.55).toFixed(1) + 'px';
+      world.style.transform = 'translate3d(0,' + lift.toFixed(1) + 'px,0) scale(' + z.toFixed(4) + ')';
+      room.style.setProperty('--pan', (-k * 90).toFixed(1) + 'px');
       pin.style.setProperty('--end', r3(ee));
-      // the index: the sheet lies back onto the bench and its seven names lift off into the rail
-      var L0 = SEG[0].L, tilt = io((u - 0.42 * L0) / (0.5 * L0));
-      paintStation(IX, k, null);
-      setv(IX, IX.body, 'tf', 'transform', 'perspective(1400px) rotateX(' + (tilt * 52).toFixed(2) + 'deg) translateY(' + (tilt * 6).toFixed(2) + '%) scale(' + (1 - tilt * 0.1).toFixed(4) + ')');
+      // the index: the sheet settles onto the bench and its seven names lift off into the rail
+      var L0 = SEG[0].L, tilt = io((u - 0.25 * L0) / (0.5 * L0));
+      setv(IX, IX.body, 'tf', 'transform', 'perspective(1400px) rotateX(' + (tilt * 14).toFixed(2) + 'deg) scale(' + (1 - tilt * 0.035).toFixed(4) + ')');
       var anyFly = false;
       flyLines.forEach(function (c, i) {
         var f = flyT(u, i), a = flyFrom[i], b = flyTo[i];
@@ -304,7 +453,6 @@
         }
         anyFly = true;
         if (orig && orig.style.opacity !== '0') orig.style.opacity = '0';
-        // where the printed name is now: carried by the camera and the tilting sheet
         var x0 = VW / 2 + (a.x - camX - VW / 2) * z, y0 = lift + VH * 0.55 + (a.y - VH * 0.55) * z;
         var sc = (1 + (b.fs / a.fs - 1) * f), x = x0 + (b.x - x0) * f, y = y0 + (b.y - y0) * f - Math.sin(Math.PI * f) * VH * 0.08;
         c.style.visibility = 'visible';
@@ -313,20 +461,29 @@
       });
       fly.classList.toggle('on', anyFly);
       // the rail: each name appears as its printed copy lands; it leaves as the camera lifts off the bench
-      var railIn = sm((u - 0.8 * L0) / (0.3 * L0)) * (1 - sm((e - 0.25) / 0.35));
+      var railIn = sm((u - 0.42 * L0) / (0.25 * L0)) * (1 - sm((e - 0.25) / 0.35));
       rail.style.opacity = railIn.toFixed(3);
       rail.classList.toggle('live', railIn > 0.6);
       railBtns.forEach(function (b, i) { var f = flyT(u, i); b.style.opacity = sm((f - 0.82) / 0.18).toFixed(3); });
       if (railIn > 0.6) rail.removeAttribute('inert'); else rail.setAttribute('inert', '');
-      // the rail's brass bar follows the camera between the names
+      // the rail's brass bar follows the bench from name to name
       var kb = Math.max(0, Math.min(NW, k)) - 1;
       if (railX.length) {
-        var i0 = Math.max(0, Math.min(railX.length - 1, Math.floor(kb))), i1 = Math.min(railX.length - 1, i0 + 1), t = kb < 0 ? 0 : c01(kb - i0);
-        var bx = railX[i0].x + (railX[i1].x - railX[i0].x) * t, bw = railX[i0].w + (railX[i1].w - railX[i0].w) * t;
+        var i0 = Math.max(0, Math.min(railX.length - 1, Math.floor(kb))), i1 = Math.min(railX.length - 1, i0 + 1), tb = kb < 0 ? 0 : c01(kb - i0);
+        var bx = railX[i0].x + (railX[i1].x - railX[i0].x) * tb, bw = railX[i0].w + (railX[i1].w - railX[i0].w) * tb;
         railBar.style.transform = 'translate3d(' + bx.toFixed(1) + 'px,0,0) scaleX(' + (bw / 100).toFixed(4) + ')';
         railBar.style.opacity = kb < -0.5 ? '0' : '1';
       }
-      S.forEach(function (s) { paintStation(s, k, u); });
+      // who is on the bench: the one in front, or the two an arrival is between
+      var ALL = [IX].concat(S), spec = null;
+      if (B >= 0) spec = arrive(ALL[B].id)(t, ALL[B], ALL[A]);
+      ALL.forEach(function (s) {
+        var role = s.w === A ? (B < 0 ? 'solo' : 'under') : s.w === B ? 'over' : 'off';
+        setv(s, s.el, 'vis', 'visibility', role === 'off' ? 'hidden' : '');
+        applyRole(s, role === 'under' ? spec.under : role === 'over' ? spec.over : null);
+        if (role !== 'over') quiet(s);
+        if (s.p) paintStation(s, u, role);
+      });
       var c = Math.round(k);
       if (c !== cur) {
         cur = c;
@@ -337,29 +494,18 @@
         pickLabel(c - 1);
       }
     }
-    function paintStation(s, k, u) {
-      var d = s.w - k, ad = Math.abs(d);
-      var vis = ad < 1.9;
-      setv(s, s.el, 'vis', 'visibility', vis ? '' : 'hidden');
-      if (!vis) {
+    function paintStation(s, u, role) {
+      var g = SEG[s.w], sh = shape(s), ul = u - ST[s.w];
+      if (role === 'off') {
         // off the bench: still told where it is, so a jump past it leaves it put back together
-        if (s.xv && u != null) { var g0 = SEG[s.w], sh0 = shape(s); s.xv.progress(c01(((u - ST[s.w] - sh0.xs * g0.L) / (sh0.xd * g0.L) - 0.24) / 0.76)); }
+        if (s.xv) s.xv.progress(c01(((ul - sh.xs * g.L) / (sh.xd * g.L) - 0.24) / 0.76));
         return;
       }
-      // off to the side, a build turns away a little and sits back; the one in front faces you
-      setv(s, s.el, 'org', 'transformOrigin', d > 0 ? '0% 50%' : '100% 50%');
-      setv(s, s.el, 'tf', 'transform', ad < 0.0005 ? 'none' : 'perspective(1800px) rotateY(' + (c01(ad) * (d > 0 ? -7 : 7)).toFixed(2) + 'deg) translateZ(' + (-c01(ad) * 80).toFixed(1) + 'px)');
-      setv(s, s.dim, 'dim', 'opacity', (c01(ad) * 0.58).toFixed(3));
-      if (!s.p) return;
-      setv(s, s.copy, 'cx', 'transform', 'translate3d(' + (d * -46).toFixed(1) + 'px,0,0)');
-      setv(s, s.stage, 'sx', 'transform', 'translate3d(' + (d * -110).toFixed(1) + 'px,0,0)');
-      var g = SEG[s.w], sh = shape(s), ul = u - ST[s.w];
       var a = c01((ul + TR * 0.8) / (sh.aEnd * g.L + TR * 0.8));
       var x = c01((ul - sh.xs * g.L) / (sh.xd * g.L));
       var hold = sm((ul - (sh.xs + sh.xd) * g.L) / 0.12) * (1 - sm((ul - (g.L - TR)) / 0.16));
-      // passed on a glide: shown closed, its arrival in place and its drawing put away (the target's neighbours
-      // keep their true state, so nothing they show changes when the camera lands)
-      if (glide && Math.abs(s.w - glide.k1) >= 1.5 && Math.abs(s.w - glide.k0) >= 0.5) { a = 1; x = 0; hold = 0; }
+      // arriving on a jump: it comes in as it will be when the camera lands
+      if (glide && role === 'over') hold = 0;
       setv(s, s.sig, 'a', '--a', String(r3(a)));
       setv(s, s.copy, 'a', '--a', String(r3(a)));
       // the arrival steps back and lies down on the bench; the drawing comes up out of it
@@ -373,8 +519,8 @@
       setv(s, s.exit, 'hv', 'visibility', hold < 0.02 ? 'hidden' : '');
       if (s.xv) {
         s.xv.progress(c01((x - 0.24) / 0.76));
-        // the drawing only answers the pointer while the camera is still
-        var moving = ad > 0.004;
+        // the drawing only answers the pointer while nothing is arriving
+        var moving = role !== 'solo';
         if (s.moving !== moving) { s.moving = moving; if (s.xv.still) s.xv.still(!moving); }
       }
     }
@@ -389,8 +535,12 @@
       scenes.forEach(function (x) { x.remove(); }); scenes = [];
     }
     function resetStyles(s) {
-      ['left', 'width', 'transform', 'transformOrigin', 'visibility'].forEach(function (k) { s.el.style[k] = ''; });
+      ['left', 'width', 'transform', 'transformOrigin', 'visibility', 'zIndex', 'clipPath'].forEach(function (k) { s.el.style[k] = ''; });
       s.dim.style.opacity = '';
+      var slab = s.el.querySelector('.ws-slab');
+      slab.style.opacity = slab.style.clipPath = '';
+      s.body.style.opacity = s.body.style.clipPath = s.body.style.transform = '';
+      quiet(s);
       if (s.p) {
         s.copy.style.transform = s.stage.style.transform = '';
         ['transform', 'opacity'].forEach(function (k) { s.sig.style[k] = ''; });

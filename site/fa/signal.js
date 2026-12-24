@@ -272,7 +272,8 @@
     }
     function frame() {
       raf = 0;
-      var diff = tgt - cur, step = Math.max(-42, Math.min(42, diff * 0.16));
+      // a long jump still reads as travel, but it lands within about a second
+      var diff = tgt - cur, cap = Math.max(42, Math.abs(diff) / 36), step = Math.max(-cap, Math.min(cap, diff * 0.16));
       if (Math.abs(diff) < 0.6) cur = tgt; else cur += step;
       paint();
       if (cur !== tgt) { byte.classList.add('moving'); raf = requestAnimationFrame(frame); }

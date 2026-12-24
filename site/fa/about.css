@@ -137,3 +137,6 @@
 @media (prefers-reduced-motion: reduce) {
   .ab-label, .ab-label::after, .ab-cap, .ab-shade, .ab-glow, .ab-lit { transition: none !important; }
 }
+
+/* lite devices: the warm glow is laid on plainly instead of blended, which is far cheaper to repaint as the lamp moves */
+.lite .ab.on .ab-glow { mix-blend-mode: normal; opacity: calc((0.4 + var(--dk) * 0.6) * 0.42); }

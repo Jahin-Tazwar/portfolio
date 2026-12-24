@@ -1,0 +1,43 @@
+/* Field Alive: the opening (fa/open.js). A black box on the bench, opened, and the camera goes down into it. */
+.fa-open, .fo-skip { display: none; }
+.fa-intro .fa-open { display: block; position: fixed; inset: 0; z-index: 59; overflow: hidden; pointer-events: auto; contain: strict; }
+.fa-intro .fo-skip { display: inline-flex; }
+.fa-open > *, .fo-desk > i { position: absolute; inset: 0; pointer-events: none; }
+
+/* the bench, from above, under a lamp; it shares the box's floor plane, so it scales with the descent */
+.fo-desk { background: #120d09; }
+.fo-wood { transform-origin: 50% 50%; will-change: transform; background:
+    radial-gradient(42% 52% at 47% 44%, rgba(240,193,120,0.16), transparent 72%),
+    var(--grain, none) 0 0 / 100% 100%,
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.12) 0 2px, transparent 2px 120px),
+    linear-gradient(180deg, #2c2016 0%, #20170f 60%, #17100a 100%); }
+
+/* the box's shadow on the bench, and the light it lets out once it is open */
+.fo-shadow { transform-origin: 50% 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.7), rgba(0,0,0,0.35) 70%, transparent); }
+.fo-glow { transform-origin: 50% 50%; opacity: 0; background: radial-gradient(closest-side, rgba(255,210,150,0.5), rgba(240,170,96,0.16) 48%, transparent 74%); }
+
+/* the floor of the box: the room, darker in its corners where the walls meet it */
+.fo-ao { transform-origin: 50% 50%; box-shadow: inset 0 0 170px 30px rgba(18,12,7,0.62), inset 0 0 40px rgba(18,12,7,0.5); }
+.fo-floor { display: none; }
+.fa-still .fo-floor { display: block; transform-origin: 50% 50%; background: radial-gradient(60% 70% at 50% 46%, #fff1d4, #f0c178 55%, #b9773a); }
+
+.fo-svg { width: 100%; height: 100%; overflow: visible; }
+.fo-tape { fill: var(--oxblood, #a23327); }
+.fo-rim { fill: #0c0907; fill-rule: evenodd; stroke: rgba(255,226,182,0.14); stroke-width: 1; }
+.fo-flaps polygon:not(.fo-tape) { stroke: rgba(255,226,182,0.08); stroke-width: 1; stroke-linejoin: round; }
+
+/* light through the crack */
+.fo-seam { inset: auto; left: 0; top: 0; width: 100px; height: 2px; margin-top: -1px; transform-origin: 0 50%; opacity: 0;
+  background: #ffe3b0; box-shadow: 0 0 10px 3px rgba(255,196,120,0.75), 0 0 34px 8px rgba(240,160,80,0.35); border-radius: 2px; }
+
+.fa-open.fo-fade { transition: opacity 0.6s ease; opacity: 0 !important; }
+
+.fo-skip { position: fixed; z-index: 61; right: max(1.1rem, env(safe-area-inset-right)); bottom: max(1.1rem, env(safe-area-inset-bottom));
+  align-items: center; gap: 0.5rem; font: 500 0.82rem/1 var(--body, system-ui); color: #efe3cc; background: rgba(20,14,9,0.6);
+  border: 1px solid rgba(255,226,182,0.2); border-radius: 100px; padding: 0.65rem 1rem; cursor: pointer;
+  animation: foSkip 0.4s 0.5s ease-out both; transition: background-color 0.2s ease, border-color 0.2s ease; }
+.fo-skip:active { transform: scale(0.97); }
+.fo-skip:focus-visible { outline: 2px solid var(--dusk-1, #f0c178); outline-offset: 2px; }
+@media (hover: hover) { .fo-skip:hover { background: rgba(20,14,9,0.85); border-color: rgba(255,226,182,0.4); } }
+@keyframes foSkip { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fo-skip { animation: none; } }

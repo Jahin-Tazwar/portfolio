@@ -158,7 +158,8 @@
       track.style.height = Math.round(H * (mode === 'book' ? 7.2 : 7.8)) + 'px';
       var top = hud ? hud.offsetHeight + 70 : 90;
       if (mode === 'book') { pw = Math.min(540, (W - 140) / 2); ph = Math.min(pw * 1.28, (H - top - 40) / 0.96); pw = Math.min(pw, ph / 1.2); }
-      else { pw = Math.min(W - 36, 460); ph = Math.min(pw * 1.62, (H - top - 30) / 0.92); }
+      // one page at a time: a phone gets a tall page, a tablet a wider one, so neither is a long empty strip
+      else { var wide = W >= 700; pw = Math.min(W - 36, wide ? 600 : 460); ph = Math.min(pw * (wide ? 1.2 : 1.62), (H - top - 30) / 0.92); }
       book.style.width = (mode === 'book' ? pw * 2 : pw) + 'px'; book.style.height = ph + 'px';
       book.style.setProperty('--pw', pw + 'px'); book.style.setProperty('--ph', ph + 'px');
       stage.style.paddingTop = top + 'px';

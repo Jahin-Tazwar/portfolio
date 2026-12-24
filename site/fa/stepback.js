@@ -176,6 +176,8 @@
     var about = document.getElementById('about'); if (!about || reduce) return;
     var last = -1;
     part(about, function (vh) {
+      // the after-hours room (fa/about.js) does its own dark, and hides this layer: nothing to do
+      if (about.classList.contains('ab-on')) return;
       var r = about.getBoundingClientRect();
       // darkest when the room fills the screen, back to day as it leaves either way
       var mid = r.top + r.height / 2, d = Math.abs(mid - vh / 2) / (vh * 0.5 + r.height * 0.5);
@@ -227,6 +229,9 @@
     var room = document.createElement('div'); room.className = 'sb-room'; room.setAttribute('aria-hidden', 'true');
     var foot = document.querySelector('footer'); if (foot) foot.after(room); else document.body.appendChild(room);
     var last = -1;
+    // a screen taller than it is wide pulls back into the thing in your hand, not a tall monitor on a stand
+    function shape() { document.documentElement.classList.toggle('sb-hand', window.innerHeight > window.innerWidth * 1.1); }
+    shape();
     function run(vh) {
       var left = document.documentElement.scrollHeight - (window.scrollY + vh);
       var p = clamp(1 - left / (vh * 0.6), 0, 1); p = p * p * (3 - 2 * p);
@@ -237,7 +242,7 @@
       document.documentElement.classList.toggle('sb-out', p > 0.98);
     }
     part(say, run);
-    window.addEventListener('resize', function () { last = -1; queue(); });
+    window.addEventListener('resize', function () { shape(); last = -1; queue(); });
   }
 
   function mount() {

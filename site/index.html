@@ -43,10 +43,16 @@
   { "@context": "https://schema.org", "@type": "WebSite", "name": "Jahin Tazwar", "url": "https://jahintazwar.netlify.app" }
 </script>
 <script>
-  /* the entrance plays on every load, except under reduced motion or when the page opens at an anchor */
+  /* the opening (fa/open.js) plays on every load and reload, except when the page opens at an anchor;
+     under reduced motion it is a still frame and a fade */
   (function () {
     try {
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash) document.documentElement.classList.add('fa-intro');
+      if (!location.hash) { document.documentElement.classList.add('fa-intro'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; }
+      if (!location.hash && matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('fa-still');
+      // a less capable device (few cores, little memory, or data saver on) gets the same page with the
+      // costliest textures left out; nothing that carries meaning changes
+      var n = navigator, c = n.connection;
+      if ((n.hardwareConcurrency && n.hardwareConcurrency <= 4) || (n.deviceMemory && n.deviceMemory <= 4) || (c && c.saveData)) document.documentElement.classList.add('lite');
     } catch (e) {}
   })();
 </script>
@@ -482,6 +488,13 @@
   footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
 
   /* ---------------- responsive ---------------- */
+  /* the nav pill never wraps: on the narrowest phones it tightens instead */
+  .nav .brand, .nav .cta { white-space: nowrap; }
+  @media (max-width: 400px) {
+    .nav { gap: 0.5rem; padding-left: 0.8rem; }
+    .nav .brand { font-size: 0.94rem; gap: 0.45rem; }
+    .nav .cta { font-size: 0.8rem; padding: 0.5rem 0.8rem; }
+  }
   @media (max-width: 920px) {
     .nav .links { display: none; }
     .nav .burger { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 100px; background: var(--wood); color: var(--paper-hi); border: none; cursor: pointer; }
@@ -605,15 +618,6 @@
   }
   .hero .name .bytes i.sp { color: color-mix(in srgb, var(--brass) calc(var(--lit, 0) * 100%), var(--ink-faint)); }
   /* the entrance: until the letters land, the heading shows only its bytes */
-  .fa-intro .hero .name:not(.split) { visibility: hidden; animation: faShow 0s 2.5s forwards; }
-  @keyframes faShow { to { visibility: visible; } }
-  .hero .name .ch.wait { visibility: hidden; }
-  .fa-intro .hero .name .bytes i { opacity: 0.9; color: var(--ink-soft); }
-  .hero .name .bytes i.hit { animation: byteHit 0.7s var(--out); }
-  @keyframes byteHit { from { color: var(--oxblood); opacity: 1; } }
-  .fa-fly { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
-  .fa-glyph { position: fixed; display: inline-block; white-space: pre; transform-origin: 50% 60%; }
-  .monitor.printing .screen { box-shadow: 0 0 0 2px var(--wood-hi), 0 22px 44px rgba(0,0,0,0.45), 0 0 70px rgba(143,227,176,0.22); }
   /* desk objects take their shadow from the same light */
   .obj .pad { box-shadow: var(--ox, 0px) var(--oy, 10px) 20px rgba(30,27,22,0.17); }
   .obj:focus-visible .pad, .obj.near .pad { box-shadow: calc(var(--ox, 0px) * 1.5) calc(var(--oy, 10px) * 1.5 + 4px) 28px rgba(30,27,22,0.22), 0 0 26px rgba(240,193,120,0.5); } @media (hover: hover) { .obj:hover .pad { box-shadow: calc(var(--ox, 0px) * 1.5) calc(var(--oy, 10px) * 1.5 + 4px) 28px rgba(30,27,22,0.22), 0 0 26px rgba(240,193,120,0.5); } }
@@ -681,6 +685,9 @@
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='260' viewBox='0 0 720 260' preserveAspectRatio='none'%3E%3Cfilter id='w' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.22' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.8 0 0 0 0 0.6 0.36 0 0 0 -0.19'/%3E%3C/filter%3E%3Crect width='720' height='260' filter='url(%23w)'/%3E%3C/svg%3E");
     --grain-size: 100% 100%;
   }
+  /* lite devices: the wood keeps its colour and lines, without the noise texture (re-rasterised per surface size) */
+  .lite { --grain: none; }
+  .lite .wt-tiles i.d::after, .lite .fo-wood { mix-blend-mode: normal; }
 
   /* --- the room: the window sits over the desk, the desk is a real top and front edge --- */
   .window { top: 3%; right: 21%; width: 58%; height: 47%; }
@@ -828,18 +835,38 @@
     #orbit .obj:nth-child(7) { left: 66% !important; top: 74.5% !important; }
   }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=59">
-<link rel="stylesheet" href="fa/life.css?v=59">
-<link rel="stylesheet" href="fa/cursor.css?v=59">
-<link rel="stylesheet" href="fa/alive.css?v=59">
-<link rel="stylesheet" href="fa/bench.css?v=59">
-<link rel="stylesheet" href="fa/stepback.css?v=59">
-<link rel="stylesheet" href="fa/reel.css?v=59">
-<link rel="stylesheet" href="fa/travel.css?v=59">
-<link rel="stylesheet" href="fa/about.css?v=59">
-<link rel="stylesheet" href="fa/run.css?v=59">
+<link rel="stylesheet" href="fa/exploded.css?v=61">
+<link rel="stylesheet" href="fa/life.css?v=61">
+<link rel="stylesheet" href="fa/cursor.css?v=61">
+<link rel="stylesheet" href="fa/alive.css?v=61">
+<link rel="stylesheet" href="fa/bench.css?v=61">
+<link rel="stylesheet" href="fa/stepback.css?v=61">
+<link rel="stylesheet" href="fa/reel.css?v=61">
+<link rel="stylesheet" href="fa/travel.css?v=61">
+<link rel="stylesheet" href="fa/about.css?v=61">
+<link rel="stylesheet" href="fa/run.css?v=61">
+<link rel="stylesheet" href="fa/open.css?v=61">
 </head>
 <body>
+<!-- the opening: a black box on the bench, and the camera goes down into it (fa/open.js) -->
+<div class="fa-open" id="faOpen" aria-hidden="true">
+  <div class="fo-desk"><i class="fo-wood"></i><i class="fo-shadow"></i><i class="fo-glow"></i></div>
+  <i class="fo-floor"></i><i class="fo-ao"></i>
+  <svg class="fo-svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <defs>
+      <linearGradient class="fo-wg" id="foW0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6e4c2c"/><stop offset="0.4" stop-color="#2c1e14"/><stop offset="1" stop-color="#0e0a08"/></linearGradient>
+      <linearGradient class="fo-wg" id="foW1" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#634426"/><stop offset="0.4" stop-color="#271a11"/><stop offset="1" stop-color="#0c0907"/></linearGradient>
+      <linearGradient class="fo-wg" id="foW2" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#573b22"/><stop offset="0.4" stop-color="#22170f"/><stop offset="1" stop-color="#0b0806"/></linearGradient>
+      <linearGradient class="fo-wg" id="foW3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#684829"/><stop offset="0.4" stop-color="#2a1c13"/><stop offset="1" stop-color="#0d0a08"/></linearGradient>
+    </defs>
+    <g class="fo-walls"><polygon fill="url(#foW0)"/><polygon fill="url(#foW1)"/><polygon fill="url(#foW2)"/><polygon fill="url(#foW3)"/></g>
+    <path class="fo-rim"/>
+    <g class="fo-flaps"></g>
+  </svg>
+  <i class="fo-seam"></i>
+</div>
+<button type="button" class="fo-skip" id="faSkip">Skip intro</button>
+<script src="fa/open.js?v=61"></script>
 
 <div class="cursorlight" id="cursorLight" aria-hidden="true"></div>
 
@@ -1103,30 +1130,29 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/motion.js?v=59"></script>
-<script src="fa/dive.js?v=59"></script>
-<script src="fa/flourish.js?v=59"></script>
-<script src="fa/stage.js?v=59"></script>
-<script src="fa/bench.js?v=59"></script>
-<script src="fa/projects.js?v=59"></script>
-<script src="fa/hard.js?v=59"></script>
-<script src="fa/tags.js?v=59"></script>
-<script src="fa/journey.js?v=59"></script>
-<script src="fa/travel.js?v=59"></script>
-<script src="fa/notebook.js?v=59"></script>
-<script src="fa/reel.js?v=59"></script>
-<script src="fa/exploded.js?v=59"></script>
-<script src="fa/run.js?v=59"></script>
-<script src="fa/alphabeta.js?v=59"></script>
-<script src="fa/life.js?v=59"></script>
-<script src="fa/entrance.js?v=59"></script>
-<script src="fa/cursor.js?v=59"></script>
-<script src="fa/signal.js?v=59"></script>
-<script src="fa/lamp.js?v=59"></script>
-<script src="fa/about.js?v=59"></script>
-<script src="fa/toss.js?v=59"></script>
-<script src="fa/stepback.js?v=59"></script>
-<script src="fa/scenes.js?v=59"></script>
+<script src="fa/motion.js?v=61"></script>
+<script src="fa/dive.js?v=61"></script>
+<script src="fa/flourish.js?v=61"></script>
+<script src="fa/stage.js?v=61"></script>
+<script src="fa/bench.js?v=61"></script>
+<script src="fa/projects.js?v=61"></script>
+<script src="fa/hard.js?v=61"></script>
+<script src="fa/tags.js?v=61"></script>
+<script src="fa/journey.js?v=61"></script>
+<script src="fa/travel.js?v=61"></script>
+<script src="fa/notebook.js?v=61"></script>
+<script src="fa/reel.js?v=61"></script>
+<script src="fa/exploded.js?v=61"></script>
+<script src="fa/run.js?v=61"></script>
+<script src="fa/alphabeta.js?v=61"></script>
+<script src="fa/life.js?v=61"></script>
+<script src="fa/cursor.js?v=61"></script>
+<script src="fa/signal.js?v=61"></script>
+<script src="fa/lamp.js?v=61"></script>
+<script src="fa/about.js?v=61"></script>
+<script src="fa/toss.js?v=61"></script>
+<script src="fa/stepback.js?v=61"></script>
+<script src="fa/scenes.js?v=61"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1167,11 +1193,10 @@
   }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.reveal, .jstep').forEach(function (el) { io.observe(el); });
 
-  // ---------- first-load entrance state (see fa/entrance.js) ----------
+  // ---------- the opening (see fa/open.js): the camera goes down into a black box, and the room is its floor ----------
   var root = document.documentElement;
-  var intro = { on: root.classList.contains('fa-intro') && !reduce && window.scrollY < 40 && !!(window.FA && FA.Entrance) && !!Element.prototype.animate,
-                chars: [], bytes: [], lightOn: null };
-  if (!intro.on) root.classList.remove('fa-intro');
+  var opening = window.FA && FA.Open ? FA.Open : null;
+  var intro = { on: !!(opening && opening.on), lightOn: null };
 
   // ---------- the cursor is the room's light: the name and desk objects cast shadows away from it ----------
   (function () {
@@ -1193,10 +1218,6 @@
       byRow.appendChild(b); bys.push(b);
     });
     nm.appendChild(byRow);
-    intro.chars = chs.filter(function (c) { return c.textContent.trim() !== ''; }); // trim() also drops the no-break space
-    intro.bytes = bys.filter(function (b) { return b.className !== 'sp'; });
-    intro.name = nm;
-    if (intro.on) intro.chars.forEach(function (c) { c.classList.add('wait'); });
     nm.classList.add('split');
     function placeBytes() {
       for (var i = 0; i < chs.length; i++) {
@@ -1262,8 +1283,8 @@
     document.documentElement.addEventListener('pointerleave', function () { follow = false; kick(); });
     window.addEventListener('scroll', kick, { passive: true });
     window.addEventListener('resize', kick);
-    // while the name is landing the light waits, then switches on
-    if (intro.on) intro.lightOn = kick; else setTimeout(kick, 250);
+    // the light switches on once the camera has landed in the room
+    if (intro.on) opening.landed(function () { setTimeout(kick, 160); }); else setTimeout(kick, 250);
   })();
 
   // ---------- cursor light follows ----------
@@ -1436,58 +1457,28 @@
         { t:'row (<span class="c-num">7</span>, <span class="c-str">"Alice"</span>, <span class="c-num">30</span>)\n', d:620 },
         { t:'<span class="c-out">07 00 00 00 05 00 00 00 41 6c 69\n63 65 1e 00 00 00</span>\n', d:2600 } ]
     ];
-    var pidx = 0, ptimer = null, heroOn = true, mon = document.getElementById('monitor'), flight = null, extra = null;
-    // a frame with "out" is program output, printed one span per character so each can be measured
-    function frameHtml(f) {
-      if (!f.out) return f.t;
-      return '<span class="c-out">' + f.out.split('').map(function (c) { return c === ' ' ? ' ' : '<span class="oc">' + c + '</span>'; }).join('') + '</span>\n';
-    }
-    // the printed name leaves the screen and lands on its bytes in the heading
-    function launch(chars) {
-      if (!intro.chars.length) return;
-      intro.chars.forEach(function (c) { c.classList.add('wait'); });
-      if (mon) mon.classList.add('printing');
-      flight = FA.Entrance.fly({
-        from: chars, to: intro.chars, font: intro.name,
-        onLand: function (i) {
-          intro.chars[i].classList.remove('wait');
-          var b = intro.bytes[i]; if (b) { b.classList.add('hit'); setTimeout(function () { b.classList.remove('hit'); }, 720); }
-        },
-        onDone: function () { flight = null; if (mon) mon.classList.remove('printing'); settle(); }
-      });
-    }
-    // the name is in place: drop the entrance state and let the room's light switch on
-    function settle() {
-      intro.chars.forEach(function (c) { c.classList.remove('wait'); });
-      root.classList.remove('fa-intro');
-      if (intro.lightOn) { var on = intro.lightOn; intro.lightOn = null; setTimeout(on, 120); }
-    }
-    function playProg(fly) {
+    var pidx = 0, ptimer = null, heroOn = true, mon = document.getElementById('monitor'), extra = null;
+    function frameHtml(f) { return f.out ? '<span class="c-out">' + f.out + '</span>\n' : f.t; }
+    // first: whoami.nfa is already written when the box opens; the run waits for the camera to land in the
+    // room, so the name prints on the screen as you arrive
+    function playProg(first) {
       clearTimeout(ptimer); ptimer = null;
-      if (flight) flight.finish();
       var frames = extra || P[pidx];
       if (reduce) { term.innerHTML = frames.map(frameHtml).join(''); extra = null; return; }
-      var i = 0, buf = '', fonts = null;
-      if (fly) {
-        // the file is already written when the page opens; only the run is watched
-        while (i < frames.length - 2) buf += frameHtml(frames[i++]);
-        fonts = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 900); })]) : Promise.resolve();
-      }
+      var i = 0, buf = '', gate = null;
+      if (first) { while (i < frames.length - 2) buf += frameHtml(frames[i++]); term.innerHTML = buf + '<span class="cursor"></span>'; gate = new Promise(function (r) { opening.landed(r); }); }
       (function stepf() {
-        if (!heroOn) { ptimer = null; if (fly && !flight) settle(); return; }
+        if (!heroOn) { ptimer = null; return; }
         if (i >= frames.length) { if (extra) extra = null; else pidx = (pidx + 1) % P.length; ptimer = setTimeout(playProg, 400); return; }
+        if (gate) { var g = gate; gate = null; g.then(function () { ptimer = setTimeout(stepf, 240); }); return; }
         var f = frames[i];
-        if (fly && f.out && fonts) { var wait = fonts; fonts = null; wait.then(stepf); return; }
         buf += frameHtml(f); term.innerHTML = buf + '<span class="cursor"></span>';
-        if (fly && f.out) launch([].slice.call(term.querySelectorAll('.oc')));
-        var d = fly && i === frames.length - 2 ? 300 : f.d; i++; ptimer = setTimeout(stepf, d);
+        var d = first && i === frames.length - 2 ? 420 : f.d; i++; ptimer = setTimeout(stepf, d);
       })();
     }
     playProg(intro.on);
-    // never leave the heading empty, whatever happens to the timers
-    if (intro.on) setTimeout(function () { if (!flight && root.classList.contains('fa-intro')) settle(); }, 4000);
-    // clicking the monitor runs the next program; coming back round to whoami.nfa sends the name again
-    if (mon) mon.addEventListener('click', function () { pidx = (pidx + 1) % P.length; playProg(pidx === 0 && !reduce && !!(window.FA && FA.Entrance)); });
+    // clicking the monitor runs the next program
+    if (mon) mon.addEventListener('click', function () { pidx = (pidx + 1) % P.length; playProg(); });
     // an object dropped onto the monitor runs its own program; objects without one leave a true comment
     var FEED = {
       'tool:C': [ { t:'<span class="c-dim">// C: the language NFA is written in</span>\n', d:450 },
@@ -1507,7 +1498,6 @@
                 { t:'<span class="c-fn">print</span>(visitor)\n', d:450 },
                 { t:'<span class="c-dim">$ cat hello.nfa | ./lang</span>\n', d:620 },
                 { t:'<span class="c-out">' + name + '</span>\n', d:6500 } ];
-      if (flight) flight.finish();
       if (heroOn || reduce) playProg();
     }, adopt: function (codeHtml, outHtml) {
       // a program written in the console at the bottom: it joins the loop for the rest of the visit
@@ -1517,10 +1507,8 @@
                    { t:'<span class="c-out">' + outHtml + '</span>\n', d:4200 } ];
       if (P.mine != null) P[P.mine] = mine; else { P.mine = P.length; P.push(mine); }
       extra = mine;
-      if (flight) flight.finish();
       if (heroOn || reduce) playProg();
     }, feed: function (key) {
-      if (flight) flight.finish();
       if (FEEDP[key] != null) { extra = null; pidx = FEEDP[key]; } else if (FEED[key]) extra = FEED[key]; else return;
       heroOn = true; playProg();
     } };
@@ -2620,7 +2608,7 @@
   var signal = null;
   if (window.FA && FA.Signal) signal = FA.Signal.mount({
     reduce: reduce, start: document.getElementById('monitor'), end: document.getElementById('repl'), hero: document.getElementById('top'), floor: document.getElementById('stage'), out: !!(window.FA && FA.Dive && FA.Dive.on),
-    delay: intro.on ? 2600 : 500
+    delay: intro.on ? opening.left() + 450 : 500
   });
 
   // ---------- the desk objects can be picked up, thrown, and fed to the monitor (see fa/toss.js) ----------
