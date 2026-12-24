@@ -64,7 +64,7 @@
     + '<path class="wallp" d="M4 40L65 4L126 40V122H4Z"/><rect class="mon" x="64" y="52" width="46" height="30" rx="2"/><rect class="scrn" x="67" y="55" width="40" height="24" rx="1"/>'
     + '<path class="pen2" d="M58 96h58M62 96v26M112 96v26M87 82v14M79 96h16"/>'
     + '<g class="old"><rect x="12" y="98" width="11" height="20" rx="2"/><rect x="27" y="98" width="11" height="20" rx="2"/><rect x="42" y="98" width="11" height="20" rx="2"/></g>'
-    + '<text class="lbl" x="33" y="92">photo cloud</text><text class="zz" x="118" y="48">z z</text></svg></div>';
+    + '<text class="lbl" x="33" y="92">everyday tech</text><text class="zz" x="118" y="48">z z</text></svg></div>';
 
   var COVER = '<div class="lf-cover-art"><span class="lf-band" aria-hidden="true"></span><p class="lf-label">off the clock</p></div>';
 
@@ -72,8 +72,7 @@
     { k: 'madrid', h: 'Real Madrid', p: '<p>Madridista, a Ronaldo guy. The part of the week that is not a problem to solve.</p>', scene: PITCH, toy: 'play the counter' },
     { k: 'val', h: 'Valorant, Initiator main', p: '<p>The role that reads the round and sets up the team. Not an accident that it is the one I play.</p>', scene: MAP, toy: 'throw recon' },
     { k: 'film', h: 'Mind-benders', p: '<p>The ones you reassemble afterward. Same pull as opening a system to see how it runs.</p>', scene: FILM, toy: null },
-    { k: 'lab', h: 'Rabbit holes', p: '<ul class="lf-list"><li><b>A photo cloud</b> of my own, Google Photos style, running on old Android phones.</li>'
-      + '<li><b>A home lab</b> for reaching my PC from anywhere: Tailscale, Wake&#8209;on&#8209;LAN and Sunshine.</li>'
+    { k: 'lab', h: 'Rabbit holes', p: '<ul class="lf-list"><li><b>A home lab</b> for reaching my PC from anywhere: Tailscale, Wake&#8209;on&#8209;LAN and Sunshine.</li>'
       + '<li><b>Everyday tech</b>, opened up to see how it works underneath.</li></ul>', scene: LAB, toy: 'trace a wake-up' }
   ];
   var SPOTS = [[204, 26], [130, 96], [224, 98], [96, 38], [158, 150], [236, 60], [104, 80]];

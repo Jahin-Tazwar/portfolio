@@ -44,11 +44,11 @@
     'M262 78H382V150H334V164H354V172H296V164H316V150H262Z'                                // the screen <- the builds
   ];
   var FACTS = [
-    { n: '2020', l: 'still the same question: what is underneath?' },
+    { n: 'notebook', l: 'still the same question: what is underneath?' },
     { n: 'C/C++', l: 'for building from the ground up, by choice' },
-    { n: 'CUET', l: 'the theory behind what I built first' },
+    { n: 'CSE', l: 'the theory under the things I build' },
     { n: 'contests', l: null },
-    { n: '3', l: 'builds, each honest about what it can\'t do yet' }
+    { n: '3 flagship builds', l: 'each honest about what it can\'t do yet' }
   ];
 
   // the lamp's path: [progress, head x, head y, aim x, aim y] in desk units
