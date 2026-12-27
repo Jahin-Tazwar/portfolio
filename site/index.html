@@ -49,9 +49,25 @@
     try {
       if (!location.hash) { document.documentElement.classList.add('fa-intro'); if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; }
       if (!location.hash && matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('fa-still');
+      var n = navigator, c = n.connection;
+      // one scroll position for every scene in a frame. Asking the page for it (window.scrollY) after a scene has
+      // written its styles makes the browser lay the page out again on the spot, once per scene; Lenis already
+      // knows the number, and without Lenis it is read once, as the scroll event starts, before anything writes
+      window.FA = window.FA || {};
+      var nat = window.scrollY || 0, dh = 0, dro = null;
+      window.addEventListener('scroll', function () { if (!FA._lenis) nat = window.scrollY; }, { passive: true, capture: true });
+      FA.sy = function () { var l = FA._lenis; return l ? l.animatedScroll : nat; };
+      // the window's height too: on a phone, asking for it lays the page out first
+      var wh = window.innerHeight;
+      window.addEventListener('resize', function () { wh = window.innerHeight; }, { capture: true });
+      FA.vh = function () { return wh; };
+      // the page's height, read again only when the page changes size
+      FA.docH = function () {
+        if (!dro && document.body && window.ResizeObserver) { dro = new ResizeObserver(function () { dh = 0; }); dro.observe(document.body); }
+        return dh || (dh = document.documentElement.scrollHeight);
+      };
       // a less capable device (few cores, little memory, or data saver on) gets the same page with the
       // costliest textures left out; nothing that carries meaning changes
-      var n = navigator, c = n.connection;
       if ((n.hardwareConcurrency && n.hardwareConcurrency <= 4) || (n.deviceMemory && n.deviceMemory <= 4) || (c && c.saveData)) document.documentElement.classList.add('lite');
     } catch (e) {}
   })();
@@ -767,6 +783,7 @@
   .in-term [style*="--k"].on { clip-path: inset(0 -1ch 0 0); }
   .in-cur { display: inline-block; width: 0.6em; height: 1.05em; margin-left: 0.4ch; vertical-align: -0.18em; background: var(--brass); animation: inBlink 1.05s steps(1) infinite; }
   @keyframes inBlink { 50% { opacity: 0; } }
+  .fa-away { animation-play-state: paused !important; }
 
   /* --- headings assemble like the exploded drawings: words slide home along one axis, leaders retract --- */
   @property --t { syntax: '<number>'; inherits: true; initial-value: 0; }
@@ -835,17 +852,17 @@
     #orbit .obj:nth-child(7) { left: 66% !important; top: 74.5% !important; }
   }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=67">
-<link rel="stylesheet" href="fa/life.css?v=67">
-<link rel="stylesheet" href="fa/cursor.css?v=67">
-<link rel="stylesheet" href="fa/alive.css?v=67">
-<link rel="stylesheet" href="fa/bench.css?v=67">
-<link rel="stylesheet" href="fa/stepback.css?v=67">
-<link rel="stylesheet" href="fa/reel.css?v=67">
-<link rel="stylesheet" href="fa/travel.css?v=67">
-<link rel="stylesheet" href="fa/about.css?v=67">
-<link rel="stylesheet" href="fa/run.css?v=67">
-<link rel="stylesheet" href="fa/open.css?v=67">
+<link rel="stylesheet" href="fa/exploded.css?v=68">
+<link rel="stylesheet" href="fa/life.css?v=68">
+<link rel="stylesheet" href="fa/cursor.css?v=68">
+<link rel="stylesheet" href="fa/alive.css?v=68">
+<link rel="stylesheet" href="fa/bench.css?v=68">
+<link rel="stylesheet" href="fa/stepback.css?v=68">
+<link rel="stylesheet" href="fa/reel.css?v=68">
+<link rel="stylesheet" href="fa/travel.css?v=68">
+<link rel="stylesheet" href="fa/about.css?v=68">
+<link rel="stylesheet" href="fa/run.css?v=68">
+<link rel="stylesheet" href="fa/open.css?v=68">
 </head>
 <body>
 <!-- the opening: a black box on the bench, and the camera goes down into it (fa/open.js) -->
@@ -874,7 +891,7 @@
   </svg>
 </div>
 <button type="button" class="fo-skip" id="faSkip">Skip intro</button>
-<script src="fa/open.js?v=67"></script>
+<script src="fa/open.js?v=68"></script>
 
 <div class="cursorlight" id="cursorLight" aria-hidden="true"></div>
 
@@ -1137,30 +1154,30 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="fa/motion.js?v=67"></script>
-<script src="fa/dive.js?v=67"></script>
-<script src="fa/flourish.js?v=67"></script>
-<script src="fa/stage.js?v=67"></script>
-<script src="fa/bench.js?v=67"></script>
-<script src="fa/projects.js?v=67"></script>
-<script src="fa/hard.js?v=67"></script>
-<script src="fa/tags.js?v=67"></script>
-<script src="fa/journey.js?v=67"></script>
-<script src="fa/travel.js?v=67"></script>
-<script src="fa/notebook.js?v=67"></script>
-<script src="fa/reel.js?v=67"></script>
-<script src="fa/exploded.js?v=67"></script>
-<script src="fa/run.js?v=67"></script>
-<script src="fa/alphabeta.js?v=67"></script>
-<script src="fa/life.js?v=67"></script>
-<script src="fa/cursor.js?v=67"></script>
-<script src="fa/signal.js?v=67"></script>
-<script src="fa/lamp.js?v=67"></script>
-<script src="fa/about.js?v=67"></script>
-<script src="fa/toss.js?v=67"></script>
-<script src="fa/stepback.js?v=67"></script>
-<script src="fa/scenes.js?v=67"></script>
+<script src="fa/lenis.min.js?v=68"></script>
+<script src="fa/motion.js?v=68"></script>
+<script src="fa/dive.js?v=68"></script>
+<script src="fa/flourish.js?v=68"></script>
+<script src="fa/stage.js?v=68"></script>
+<script src="fa/bench.js?v=68"></script>
+<script src="fa/projects.js?v=68"></script>
+<script src="fa/hard.js?v=68"></script>
+<script src="fa/tags.js?v=68"></script>
+<script src="fa/journey.js?v=68"></script>
+<script src="fa/travel.js?v=68"></script>
+<script src="fa/notebook.js?v=68"></script>
+<script src="fa/reel.js?v=68"></script>
+<script src="fa/exploded.js?v=68"></script>
+<script src="fa/run.js?v=68"></script>
+<script src="fa/alphabeta.js?v=68"></script>
+<script src="fa/life.js?v=68"></script>
+<script src="fa/cursor.js?v=68"></script>
+<script src="fa/signal.js?v=68"></script>
+<script src="fa/lamp.js?v=68"></script>
+<script src="fa/about.js?v=68"></script>
+<script src="fa/toss.js?v=68"></script>
+<script src="fa/stepback.js?v=68"></script>
+<script src="fa/scenes.js?v=68"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1170,7 +1187,14 @@
   var lenis = null;
   if (!reduce && !touch && window.Lenis) {
     lenis = new Lenis({ duration: 1.1, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, smoothWheel: true });
-    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    // Lenis rewrites the root's class list every time a scroll starts and stops, and a class change on <html>
+    // restyles the whole page. Nothing here needs those classes to change, so they are set once.
+    lenis.updateClassName = lenis.cleanUpClassName = function () {};
+    window.FA._lenis = lenis;
+    document.documentElement.classList.add('lenis', 'lenis-smooth');
+    // Lenis asks for its next frame first, so it moves the page before any scene of that frame writes a style
+    // (moving it after them would make the browser lay the page out again on the spot)
+    function raf(time) { requestAnimationFrame(raf); lenis.raf(time); }
     requestAnimationFrame(raf);
     lenis.on('scroll', onScroll);
   }
@@ -1237,59 +1261,73 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeBytes);
     window.addEventListener('resize', placeBytes);
     function restPt() { var r = nm.getBoundingClientRect(); return { x: r.left + r.width * 0.26, y: r.top - r.height * 1.5 }; }
+    // every measurement is taken before any style is written, so a frame costs one layout, not one per letter
+    var crs = new Array(chs.length), prs = new Array(objsL.length);
+    // a value is only written when it changes, so a settled light costs the page nothing
+    function sv(el, k, v) { var c = el._lv || (el._lv = {}); if (c[k] !== v) { c[k] = v; el.style.setProperty(k, v); } }
     function paint(lx, ly, k) {
       var r = nm.getBoundingClientRect();
+      for (var q = 0; q < chs.length; q++) crs[q] = chs[q].getBoundingClientRect();
+      for (var w = 0; w < objsL.length; w++) prs[w] = objsL[w].getBoundingClientRect();
       var dx = r.left + r.width / 2 - lx, dy = r.top + r.height / 2 - ly, d = Math.hypot(dx, dy) || 1;
-      var ux = dx / d, uy = dy / d, len = Math.min(36, Math.max(5, d * 0.045)), s = nm.style;
-      s.setProperty('--s1x', (ux * len * 0.28).toFixed(1) + 'px');
-      s.setProperty('--s1y', (uy * len * 0.28).toFixed(1) + 'px');
-      s.setProperty('--s1b', (1 + len * 0.1).toFixed(1) + 'px');
-      s.setProperty('--s1a', (0.26 * k).toFixed(3));
-      s.setProperty('--s2x', (ux * len).toFixed(1) + 'px');
-      s.setProperty('--s2y', (uy * len).toFixed(1) + 'px');
-      s.setProperty('--s2b', (6 + len * 0.7).toFixed(1) + 'px');
-      s.setProperty('--s2a', (0.22 * k).toFixed(3));
-      s.setProperty('--gx', Math.round(lx - r.left) + 'px');
-      s.setProperty('--gy', Math.round(ly - r.top) + 'px');
+      var ux = dx / d, uy = dy / d, len = Math.min(36, Math.max(5, d * 0.045)), s = nm;
+      sv(s, '--s1x', (ux * len * 0.28).toFixed(1) + 'px');
+      sv(s, '--s1y', (uy * len * 0.28).toFixed(1) + 'px');
+      sv(s, '--s1b', (1 + len * 0.1).toFixed(1) + 'px');
+      sv(s, '--s1a', (0.26 * k).toFixed(3));
+      sv(s, '--s2x', (ux * len).toFixed(1) + 'px');
+      sv(s, '--s2y', (uy * len).toFixed(1) + 'px');
+      sv(s, '--s2b', (6 + len * 0.7).toFixed(1) + 'px');
+      sv(s, '--s2a', (0.22 * k).toFixed(3));
+      sv(s, '--gx', Math.round(lx - r.left) + 'px');
+      sv(s, '--gy', Math.round(ly - r.top) + 'px');
       for (var j = 0; j < chs.length; j++) {
-        var cr = chs[j].getBoundingClientRect();
+        var cr = crs[j];
         var hx = Math.abs(cr.left + cr.width / 2 - lx), vy = Math.abs(cr.top + cr.height / 2 - ly);
         var lit = Math.max(0, 1 - hx / 130) * Math.max(0, Math.min(1, 1.25 - vy / 360));
-        bys[j].style.setProperty('--lit', (lit * lit * (3 - 2 * lit) * k).toFixed(2));
+        sv(bys[j], '--lit', (lit * lit * (3 - 2 * lit) * k).toFixed(2));
       }
       for (var i = 0; i < objsL.length; i++) {
-        var pr = objsL[i].getBoundingClientRect();
+        var pr = prs[i];
         var px = pr.left + pr.width / 2 - lx, py = pr.top + pr.height / 2 - ly, pd = Math.hypot(px, py) || 1;
         var pl = Math.min(22, Math.max(5, pd * 0.03)) * k;
-        objsL[i].style.setProperty('--ox', (px / pd * pl).toFixed(1) + 'px');
-        objsL[i].style.setProperty('--oy', (py / pd * pl + 2).toFixed(1) + 'px');
+        sv(objsL[i], '--ox', (px / pd * pl).toFixed(1) + 'px');
+        sv(objsL[i], '--oy', (py / pd * pl + 2).toFixed(1) + 'px');
       }
     }
     if (reduce || touch) {
       var still = function () { var p0 = restPt(); paint(p0.x, p0.y, 1); };
       still(); window.addEventListener('resize', still); return;
     }
-    // light switches on: it starts low on the left, rakes a long shadow across the name, then rises into place
+    // light switches on: it starts low on the left, rakes a long shadow across the name, then rises into place.
+    // The light is kept relative to the name, so a scroll with the pointer elsewhere moves nothing and costs nothing
     var r0 = nm.getBoundingClientRect();
-    var L = { x: r0.left - 60, y: r0.top + r0.height * 0.55, k: 0 }, T = restPt(), follow = false, ease = 0.045, ticking = 0;
+    var L = { x: -60, y: r0.height * 0.55, k: 0 }, P = null, follow = false, ease = 0.045, ticking = 0;
+    // the light only works while the hero is on screen
+    var heroOn = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { heroOn = es[es.length - 1].isIntersecting; if (heroOn) kick(); }).observe(hero);
     function tick() {
-      if (!follow) T = restPt();
-      L.x += (T.x - L.x) * ease; L.y += (T.y - L.y) * ease; L.k += (1 - L.k) * 0.06;
-      if (ease < 0.14 && Math.abs(T.x - L.x) + Math.abs(T.y - L.y) < 40) ease = 0.14;
-      paint(L.x, L.y, L.k);
-      if (Math.abs(T.x - L.x) + Math.abs(T.y - L.y) > 0.4 || L.k < 0.995) ticking = requestAnimationFrame(tick);
+      if (!heroOn) { ticking = 0; return; }
+      var r = nm.getBoundingClientRect();
+      var tx = follow && P ? P.x - r.left : r.width * 0.26, ty = follow && P ? P.y - r.top : -r.height * 1.5;
+      L.x += (tx - L.x) * ease; L.y += (ty - L.y) * ease; L.k += (1 - L.k) * 0.06;
+      if (ease < 0.14 && Math.abs(tx - L.x) + Math.abs(ty - L.y) < 40) ease = 0.14;
+      paint(r.left + L.x, r.top + L.y, L.k);
+      if (Math.abs(tx - L.x) + Math.abs(ty - L.y) > 0.4 || L.k < 0.995) ticking = requestAnimationFrame(tick);
       else ticking = 0;
     }
-    function kick() { if (!ticking) ticking = requestAnimationFrame(tick); }
+    function kick() { if (!ticking && heroOn) ticking = requestAnimationFrame(tick); }
     window.addEventListener('pointermove', function (e) {
+      if (!heroOn) return;
       var hr = hero.getBoundingClientRect();
       var inside = e.clientY >= hr.top && e.clientY <= hr.bottom;
       if (!inside && !follow) return;
-      follow = inside; if (inside) { T = { x: e.clientX, y: e.clientY }; ease = Math.max(ease, 0.1); }
+      follow = inside; if (inside) { P = { x: e.clientX, y: e.clientY }; ease = Math.max(ease, 0.1); }
       kick();
     }, { passive: true });
     document.documentElement.addEventListener('pointerleave', function () { follow = false; kick(); });
-    window.addEventListener('scroll', kick, { passive: true });
+    // a still pointer over the hero meets a different part of the name as the page scrolls
+    window.addEventListener('scroll', function () { if (follow) kick(); }, { passive: true });
     window.addEventListener('resize', kick);
     // the light switches on once the camera has landed in the room
     if (intro.on) opening.landed(function () { setTimeout(kick, 160); }); else setTimeout(kick, 250);
@@ -2649,25 +2687,35 @@
     // viewport is the one being read, and its link fills by how far that line has travelled through it
     var pairs = as.map(function (a) { return { a: a, s: document.getElementById(a.getAttribute('href').slice(1)) }; })
                   .filter(function (p) { return p.s; });
-    var spyRaf = 0;
+    var spyRaf = 0, spyAt = null;
+    // a value is only written when it changes
+    function spySet(el, k, v) { var c = el._sp || (el._sp = {}); if (c[k] !== v) { c[k] = v; el.style.setProperty(k, v); } }
+    // where each section sits on the page, measured again only when the page changes size, so a scroll frame
+    // reads nothing from the layout
+    function spyMeasure() {
+      var y = window.scrollY;
+      spyAt = pairs.map(function (p) { var r = p.s.getBoundingClientRect(); return { top: r.top + y, h: r.height }; });
+    }
+    if ('ResizeObserver' in window) new ResizeObserver(function () { spyAt = null; queueSpy(); }).observe(document.body);
     function spy() {
       spyRaf = 0;
-      var line = window.innerHeight * 0.45, cur = null, frac = 0;
+      if (!spyAt) spyMeasure();
+      var line = (window.FA && FA.vh ? FA.vh() : window.innerHeight) * 0.45, sy = (window.FA && FA.sy ? FA.sy() : window.scrollY), cur = null, frac = 0;
       for (var i = 0; i < pairs.length; i++) {
-        var r = pairs[i].s.getBoundingClientRect();
-        if (r.top <= line && r.bottom > line) { cur = pairs[i]; frac = (line - r.top) / Math.max(1, r.height); break; }
+        var top = spyAt[i].top - sy, bot = top + spyAt[i].h;
+        if (top <= line && bot > line) { cur = pairs[i]; frac = (line - top) / Math.max(1, spyAt[i].h); break; }
       }
       // the contact section has no link; past Off the clock, keep that link full
-      if (!cur && pairs.length && pairs[pairs.length - 1].s.getBoundingClientRect().bottom <= line) { cur = pairs[pairs.length - 1]; frac = 1; }
-      as.forEach(function (x) { x.classList.toggle('active', !!cur && x === cur.a); if (x !== (cur && cur.a)) x.style.setProperty('--sp', 0); });
+      if (!cur && pairs.length) { var lz = spyAt[pairs.length - 1]; if (lz.top + lz.h - sy <= line) { cur = pairs[pairs.length - 1]; frac = 1; } }
+      as.forEach(function (x) { x.classList.toggle('active', !!cur && x === cur.a); if (x !== (cur && cur.a)) spySet(x, '--sp', '0'); });
       links.classList.toggle('home', !cur);
       if (cur) {
-        cur.a.style.setProperty('--sp', Math.min(1, Math.max(0, frac)).toFixed(3));
+        spySet(cur.a, '--sp', Math.min(1, Math.max(0, frac)).toFixed(3));
         if (activeEl !== cur.a) { activeEl = cur.a; if (!links.matches(':hover')) moveTo(activeEl); }
       } else activeEl = null;
       if (prog) {
         var h = document.documentElement;
-        prog.style.setProperty('--p', Math.min(1, Math.max(0, h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight))).toFixed(3));
+        spySet(prog, '--p', Math.min(1, Math.max(0, sy / Math.max(1, (window.FA && FA.docH ? FA.docH() : h.scrollHeight) - (window.FA && FA.vh ? FA.vh() : window.innerHeight)))).toFixed(3));
       }
     }
     function queueSpy() { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }
@@ -2678,6 +2726,13 @@
     as.forEach(function (a) { a.addEventListener('mouseenter', function () { links.classList.remove('home'); }); });
     spy();
     setTimeout(showGlider, 350);
+
+    // the blinking carets and drifting motes never stop on their own, so each one is paused while it is off
+    // screen; otherwise they ask for a style pass every frame and the page never rests
+    if ('IntersectionObserver' in window) setTimeout(function () {
+      var away = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('fa-away', !e.isIntersecting); }); });
+      [].forEach.call(document.querySelectorAll('.cursor, .in-cur, .dr-cur, .scope-state .blk, .mote'), function (el) { away.observe(el); });
+    }, 1200);
   })();
 
   // ---------- mobile drawer ----------

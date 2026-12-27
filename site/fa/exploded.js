@@ -301,6 +301,12 @@
       if (pkSeen) pkStart(300); else pkStop();
     }, { threshold: 0.35 }) : null;
     if (pkIO) pkIO.observe(stage);
+    // Every face of every part is its own 3D layer for the graphics chip, so a drawing far from the screen is
+    // hidden (it keeps its size and place, so nothing around it moves and its ports still measure true).
+    // Hidden, it costs nothing; a weaker phone or laptop otherwise composites every drawing on the page every frame
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) {
+      root.classList.toggle('xv-far', !es[0].isIntersecting);
+    }, { rootMargin: '60% 60%' }).observe(stage);
     function track(ms) { until = Math.max(until, performance.now() + ms); if (!rafId) rafId = requestAnimationFrame(frame); }
 
     // ---------- selection and notes ----------
@@ -449,7 +455,8 @@
       stage.addEventListener('pointerover', track2);
       stage.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'mouse') return; ptr = null; cand = null; gapT = 0; if (hover != null) preview(null); });
       // the page scrolling under a still pointer moves the drawing: look again once it has settled
-      window.addEventListener('scroll', function () { if (ptr) askHover(); }, { passive: true });
+      var scrollT = 0;
+      window.addEventListener('scroll', function () { if (!ptr) return; clearTimeout(scrollT); scrollT = setTimeout(askHover, 120); }, { passive: true });
     }
     stage.addEventListener('click', function (e) {
       if (suppress) { suppress = false; return; }
@@ -508,7 +515,7 @@
       computeFit(); cam.style.transform = camTransform(); draw();
       // the camera eases to its new fit, so the overlay follows it until it settles
       track(reduce ? 60 : 950);
-      if (host.clientWidth !== lastW) { lastW = host.clientWidth; sizeNotes(); }
+      if (host.clientWidth !== lastW) { lastW = host.clientWidth; sizeNotesSoon(); }
     }
     var lastW = host.clientWidth;
     var ro = window.ResizeObserver ? new ResizeObserver(function () { relayout(); }) : null;
@@ -516,7 +523,11 @@
     // the notes may be moved to a column of another width (the bench does this): measure them again there,
     // so a preview can never make the panel taller under the pointer
     var infoW = 0;
-    if (window.ResizeObserver) new ResizeObserver(function () { var w = info.clientWidth; if (w && Math.abs(w - infoW) > 1) { infoW = w; sizeNotes(); } }).observe(info);
+    // measuring writes every entry into the panel, so it waits for an idle moment rather than landing in the middle
+    // of a scroll frame
+    var snIdle = 0;
+    function sizeNotesSoon() { var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 60); }; if (!snIdle) snIdle = idle(function () { snIdle = 0; if (host.isConnected) sizeNotes(); }, { timeout: 600 }); }
+    if (window.ResizeObserver) new ResizeObserver(function () { var w = info.clientWidth; if (w && Math.abs(w - infoW) > 1) { infoW = w; sizeNotesSoon(); } }).observe(info);
 
     // ---------- scroll: the page's scroll can take it apart ----------
     // progress(p), 0..1, comes from the page as the drawing travels up to its viewing position. Nothing is

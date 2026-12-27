@@ -111,19 +111,25 @@
       setState('ring'); point(34);
     }
 
+    var W = {};
     function frame(now) {
       raf = 0;
       if (dirty) { dirty = false; resolve(); }
       else if (state === 'frame' && host) aim(); // the button is still easing toward the pointer
-      dot.style.transform = 'translate(' + P.x + 'px,' + P.y + 'px)';
+      var dt = 'translate(' + P.x + 'px,' + P.y + 'px)';
+      if (dt !== W.d) { W.d = dt; dot.style.transform = dt; }
       var k = state === 'text' ? 0.55 : state === 'read' ? 0.38 : state === 'frame' ? 0.3 : 0.24, moving = false;
       for (var p in T) {
         var d = T[p] - R[p];
         if (Math.abs(d) > 0.15) { R[p] += d * k; moving = true; } else R[p] = T[p];
       }
-      ring.style.width = R.w.toFixed(1) + 'px'; ring.style.height = R.h.toFixed(1) + 'px';
-      ring.style.borderRadius = R.r.toFixed(1) + 'px';
-      ring.style.transform = 'translate(' + (R.x - R.w / 2).toFixed(1) + 'px,' + (R.y - R.h / 2).toFixed(1) + 'px)';
+      // only what changed is written: a ring that has arrived costs nothing
+      var rw = R.w.toFixed(1) + 'px', rh = R.h.toFixed(1) + 'px', rr = R.r.toFixed(1) + 'px';
+      var rt = 'translate(' + (R.x - R.w / 2).toFixed(1) + 'px,' + (R.y - R.h / 2).toFixed(1) + 'px)';
+      if (rw !== W.w) { W.w = rw; ring.style.width = rw; }
+      if (rh !== W.h) { W.h = rh; ring.style.height = rh; }
+      if (rr !== W.r) { W.r = rr; ring.style.borderRadius = rr; }
+      if (rt !== W.t) { W.t = rt; ring.style.transform = rt; }
       if (state === 'read') tag.style.transform = 'translate(' + R.x.toFixed(1) + 'px,' + (R.y - R.h / 2 - 7).toFixed(1) + 'px) translate(-50%,-100%)';
       if (moving || (state === 'frame' && now - lastMove < 600)) raf = requestAnimationFrame(frame);
     }
@@ -139,7 +145,14 @@
       idleT = setTimeout(function () { layer.classList.add('idle'); }, 700);
       kick();
     }, { passive: true });
-    window.addEventListener('scroll', function () { if (seen) { dirty = true; kick(); } }, { passive: true });
+    // the page scrolling under a still pointer: what is under it is looked at again every 120ms at most, and once
+    // more when the scroll stops, not on every frame
+    var scrollT = 0, scrollLast = 0;
+    function rescan() { scrollT = 0; scrollLast = performance.now(); dirty = true; kick(); }
+    window.addEventListener('scroll', function () {
+      if (!seen || scrollT) return;
+      scrollT = setTimeout(rescan, Math.max(0, 120 - (performance.now() - scrollLast)));
+    }, { passive: true });
     window.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'touch') return;
       down = true; layer.classList.add('down'); dirty = true; kick();

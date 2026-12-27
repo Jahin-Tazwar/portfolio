@@ -16,16 +16,19 @@
 .wr-wall { position: absolute; inset: 0 0 32% 0; background:
     radial-gradient(70% 120% at 50% 0%, rgba(240,193,120,0.22), transparent 70%),
     linear-gradient(180deg, var(--bone), #e4d8bf); }
-.wr-top { position: absolute; left: -10%; right: -10%; bottom: 0; height: 36%; background:
-    var(--grain, none) 0 0 / 100% 100%,
+.wr-top { position: absolute; left: -10%; right: -10%; bottom: 0; height: 36%; overflow: hidden; }
+/* the wood is painted once on a wider sheet that slides on its own layer as the camera pans, instead of being
+   painted again every frame; the grain tile stays the width of the bench top, as before */
+.wr-top::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% + 1200px); background:
+    var(--grain, none) 0 0 / calc(100% - 1200px) 100%,
     repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0 2px, transparent 2px 140px),
     linear-gradient(180deg, #4a3522 0%, #36261a 28%, var(--wood) 100%);
-  background-position: var(--pan, 0) 0, var(--pan, 0) 0, 0 0;
-  box-shadow: inset 0 2px 0 rgba(255,220,170,0.16), inset 0 18px 30px -18px rgba(0,0,0,0.6); }
+  transform: translate3d(var(--pan, 0px), 0, 0); will-change: transform; }
+.wr-top::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 2px 0 rgba(255,220,170,0.16), inset 0 18px 30px -18px rgba(0,0,0,0.6); }
 .wr-cable { position: absolute; left: 0; right: 0; bottom: calc(var(--railh) + 6px); height: 2px; background: linear-gradient(90deg, transparent, rgba(196,120,64,0.55) 12%, rgba(196,120,64,0.55) 88%, transparent); }
 
 /* the camera lifts off the bench at the end: the bench darkens away and the page's own paper comes up */
-.wr-pin::after { content: ""; position: absolute; inset: 0; background: var(--bone); opacity: calc(var(--end, 0) * 0.92); pointer-events: none; z-index: 5; }
+.wr-fade { position: absolute; inset: 0; background: var(--bone); opacity: 0; pointer-events: none; z-index: 5; }
 
 /* ---------- a station ---------- */
 .ws { color: var(--ink); }

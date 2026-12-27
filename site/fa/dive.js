@@ -50,7 +50,7 @@
 
   function paint() {
     raf = 0; if (!G) return;
-    var p = clamp((window.scrollY - G.top) / G.run);
+    var p = clamp(((window.FA && FA.sy ? FA.sy() : window.scrollY) - G.top) / G.run);
     if (Math.abs(p - last) < 0.0005) return; last = p;
     // 0 to 0.44: the dolly. The scale grows exponentially, which reads as steady travel.
     var z = inOut(clamp(p / 0.44)), s = Math.pow(G.k, z);

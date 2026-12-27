@@ -21,7 +21,7 @@
   function frame() {
     raf = 0;
     if (dirty) { vh = window.innerHeight; scenes.forEach(measure); dirty = false; }
-    var y = window.scrollY;
+    var y = (window.FA && FA.sy ? FA.sy() : window.scrollY);
     for (var i = 0; i < scenes.length; i++) {
       var s = scenes[i], p = clamp((y - s.y0) / (s.y1 - s.y0));
       if (s.last !== p) { s.last = p; s.update(p, s); }

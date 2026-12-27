@@ -73,6 +73,7 @@
        - An element with [data-carry="x"] draws its own line (Curiosity's pencil trail): the wire steps into
          it at its top, x pixels in, and picks up again at its bottom. */
     function layout() {
+      docH = 0;
       // the wire's own layer is as tall as the page; fold it away before measuring, or the page could never get shorter
       svg.style.height = '0px';
       var W = doc.clientWidth, H = doc.scrollHeight, vh = window.innerHeight;
@@ -230,8 +231,11 @@
       return pts[pts.length - 1];
     }
 
+    // the page's height is read when the page changes size (layout() runs then), never in a scroll frame
+    var docH = 0;
     function scrollTarget() {
-      var vh = window.innerHeight, max = Math.max(1, doc.scrollHeight - vh), y = window.scrollY, pr = Math.min(1, y / max);
+      if (!docH) docH = window.FA && FA.docH ? FA.docH() : doc.scrollHeight;
+      var vh = (window.FA && FA.vh ? FA.vh() : window.innerHeight), max = Math.max(1, docH - vh), y = (window.FA && FA.sy ? FA.sy() : window.scrollY), pr = Math.min(1, y / max);
       if (y >= max - 2) return total;
       return sAtY(y + vh * (0.15 + 0.6 * pr));
     }
@@ -244,21 +248,22 @@
       }
     }
 
-    var lastCur = -1;
+    var lastCur = -1, byteT = '';
     function inScene(c) {
       for (var i = 0; i < seg.length; i++) { var g = seg[i]; if (c <= g.s0 + g.L) return !g.vis && c > g.s0 + 2 && c < g.s0 + g.L - 2; }
       return false;
     }
     function paint() {
-      var q = ptAt(cur);
-      byte.style.transform = 'translate(' + q[0].toFixed(1) + 'px,' + q[1].toFixed(1) + 'px)';
+      var q = ptAt(cur), bt = 'translate(' + q[0].toFixed(1) + 'px,' + q[1].toFixed(1) + 'px)';
+      if (bt !== byteT) { byteT = bt; byte.style.transform = bt; }
       // inside a scene the scene is carrying the signal, so the byte is out of sight
       byte.classList.toggle('in', inScene(cur));
       if (cur !== lastCur) {
         lastCur = cur;
         runs.forEach(function (r) {
           var f = Math.max(0, Math.min(1, (cur - r.s0) / ((r.s1 - r.s0) || 1)));
-          r.trace.style.strokeDashoffset = (r.L * (1 - f)).toFixed(1);
+          var d = (r.L * (1 - f)).toFixed(1);
+          if (d !== r._d) { r._d = d; r.trace.style.strokeDashoffset = d; }
         });
         socks.forEach(function (c) { c.classList.toggle('on', cur >= c._s - 1); });
       }

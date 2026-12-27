@@ -24,6 +24,7 @@
 .xv-touch .xv-stage { cursor: default; }
 
 .xv-persp { position: absolute; inset: 0; perspective: 1700px; perspective-origin: 50% 45%; }
+.xv-far .xv-persp, .xv-far .xv-wires, .xv-far .xv-tags { visibility: hidden; }
 .xv-cam {
   position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d;
   transition: transform var(--xv-dur) var(--out);

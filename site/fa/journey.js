@@ -126,7 +126,7 @@
         root.classList.add('merged');
         return;
       }
-      var line = window.innerHeight * 0.6 - root.getBoundingClientRect().top;
+      var line = (window.FA && FA.vh ? FA.vh() : window.innerHeight) * 0.6 - root.getBoundingClientRect().top;
       strokes.forEach(function (s) {
         var f = Math.max(0, Math.min(1, (line - s.y0) / Math.max(1, s.y1 - s.y0)));
         if (Math.abs(f - s.f) < 0.002) return;

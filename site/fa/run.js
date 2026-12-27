@@ -189,6 +189,8 @@
     var track = div('wr'), pin = div('wr-pin'), room = div('wr-room'), world = div('wr-world'), fly = div('wr-fly');
     room.setAttribute('aria-hidden', 'true'); fly.setAttribute('aria-hidden', 'true');
     room.innerHTML = '<i class="wr-wall"></i><i class="wr-top"></i><i class="wr-cable"></i><i class="wr-paper"></i>';
+    var woodTop = room.querySelector('.wr-top'), fade = div('wr-fade'), lastPan = '', lastFade = '';
+    fade.setAttribute('aria-hidden', 'true');
     var rail = document.createElement('nav'); rail.className = 'wr-rail'; rail.setAttribute('aria-label', 'The seven builds');
     rail.innerHTML = '<div class="wr-tape"><button type="button" class="wr-ix" data-to="index">Index</button><span class="wr-sep" aria-hidden="true"></span>'
       + P.map(function (p, i) { return (i === FL ? '<span class="wr-sep" aria-hidden="true"></span>' : '') + '<button type="button" data-to="' + p.id + '" data-i="' + i + '">' + (DIR[p.id] || p.id) + '</button>'; }).join('')
@@ -205,7 +207,7 @@
     host.innerHTML = '';
     host.appendChild(track);
     track.appendChild(pin);
-    pin.appendChild(room); pin.appendChild(world); pin.appendChild(fly); pin.appendChild(rail);
+    pin.appendChild(room); pin.appendChild(world); pin.appendChild(fly); pin.appendChild(rail); pin.appendChild(fade);
     host.appendChild(pick);
 
     var S = P.map(function (p, i) {
@@ -651,8 +653,12 @@
       var camX = 0, z = (1 - 0.03 * dip) * (1 - 0.3 * ee), lift = -10 * dip - VH * 0.18 * ee;
       world.style.transformOrigin = (VW / 2).toFixed(1) + 'px ' + (VH * 0.55).toFixed(1) + 'px';
       world.style.transform = 'translate3d(0,' + lift.toFixed(1) + 'px,0) scale(' + z.toFixed(4) + ')';
-      room.style.setProperty('--pan', (-k * 90).toFixed(1) + 'px');
-      pin.style.setProperty('--end', r3(ee));
+      // the wood slides on its own layer, and the paper comes up over the bench on one element: neither restyles
+      // anything else
+      var pan = Math.max(-1200, -k * 90).toFixed(1) + 'px';
+      if (pan !== lastPan) { lastPan = pan; woodTop.style.setProperty('--pan', pan); }
+      var fo = (ee * 0.92).toFixed(3);
+      if (fo !== lastFade) { lastFade = fo; fade.style.opacity = fo; }
       // the index: the sheet settles onto the bench and its seven names lift off into the rail
       var L0 = SEG[0].B, tilt = io((u - 0.25 * L0) / (0.5 * L0));
       setv(IX, IX.body, 'tf', 'transform', 'perspective(1400px) rotateX(' + (tilt * 14).toFixed(2) + 'deg) scale(' + (1 - tilt * 0.035).toFixed(4) + ')');

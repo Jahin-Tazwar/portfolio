@@ -21,7 +21,7 @@
   }
 
   var api = {}, parts = [], raf = 0, mounted = false;
-  function tick() { raf = 0; var vh = window.innerHeight; parts.forEach(function (p) { if (p.on) p.run(vh); }); }
+  function tick() { raf = 0; var vh = (window.FA && FA.vh ? FA.vh() : window.innerHeight); parts.forEach(function (p) { if (p.on) p.run(vh); }); }
   function queue() { if (!raf) raf = requestAnimationFrame(tick); }
   function part(el, run) { var p = { on: false, run: run }; parts.push(p); near(el, function (v) { p.on = v; if (v) queue(); else p.run(window.innerHeight); }); return p; }
 
@@ -205,7 +205,7 @@
       run = 0;
       if (!page) page = life.querySelector('.mg-page');
       if (!page) return;
-      var now = performance.now(), dt = Math.min(48, now - lastT) || 16, y = window.scrollY;
+      var now = performance.now(), dt = Math.min(48, now - lastT) || 16, y = (window.FA && FA.sy ? FA.sy() : window.scrollY);
       var vel = (y - lastY) / dt * 16; lastY = y; lastT = now;
       v += (vel - v) * 0.35;
       // the page lags the scroll a little, the way paper on a desk drags when the desk moves
@@ -233,7 +233,7 @@
     function shape() { document.documentElement.classList.toggle('sb-hand', window.innerHeight > window.innerWidth * 1.1); }
     shape();
     function run(vh) {
-      var left = document.documentElement.scrollHeight - (window.scrollY + vh);
+      var left = (window.FA && FA.docH ? FA.docH() : document.documentElement.scrollHeight) - ((window.FA && FA.sy ? FA.sy() : window.scrollY) + vh);
       var p = clamp(1 - left / (vh * 0.6), 0, 1); p = p * p * (3 - 2 * p);
       if (Math.abs(p - last) < 0.003) return;
       last = p;

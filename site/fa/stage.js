@@ -153,7 +153,7 @@
     var on = [], queued = false;
     function frame() {
       queued = false;
-      var vh = window.innerHeight, small = window.innerWidth < 720;
+      var vh = (window.FA && FA.vh ? FA.vh() : window.innerHeight), small = window.innerWidth < 720;
       on.forEach(function (el) {
         var top = el.getBoundingClientRect().top;
         var p = Math.max(0, Math.min(1, (vh - top) / (vh * 0.6)));
