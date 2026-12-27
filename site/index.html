@@ -853,17 +853,18 @@
     #orbit .obj:nth-child(7) { left: 66% !important; top: 74.5% !important; }
   }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=76">
-<link rel="stylesheet" href="fa/life.css?v=76">
-<link rel="stylesheet" href="fa/cursor.css?v=76">
-<link rel="stylesheet" href="fa/alive.css?v=76">
-<link rel="stylesheet" href="fa/bench.css?v=76">
-<link rel="stylesheet" href="fa/stepback.css?v=76">
-<link rel="stylesheet" href="fa/reel.css?v=76">
-<link rel="stylesheet" href="fa/travel.css?v=76">
-<link rel="stylesheet" href="fa/about.css?v=76">
-<link rel="stylesheet" href="fa/run.css?v=76">
-<link rel="stylesheet" href="fa/open.css?v=76">
+<link rel="stylesheet" href="fa/exploded.css?v=77">
+<link rel="stylesheet" href="fa/life.css?v=77">
+<link rel="stylesheet" href="fa/cursor.css?v=77">
+<link rel="stylesheet" href="fa/alive.css?v=77">
+<link rel="stylesheet" href="fa/bench.css?v=77">
+<link rel="stylesheet" href="fa/stepback.css?v=77">
+<link rel="stylesheet" href="fa/reel.css?v=77">
+<link rel="stylesheet" href="fa/travel.css?v=77">
+<link rel="stylesheet" href="fa/about.css?v=77">
+<link rel="stylesheet" href="fa/run.css?v=77">
+<link rel="stylesheet" href="fa/open.css?v=77">
+<link rel="stylesheet" href="fa/apart.css?v=77">
 </head>
 <body>
 <!-- the opening: a black box on the bench, and the camera goes down into it (fa/open.js) -->
@@ -892,7 +893,7 @@
   </svg>
 </div>
 <button type="button" class="fo-skip" id="faSkip">Skip intro</button>
-<script src="fa/open.js?v=76"></script>
+<script src="fa/open.js?v=77"></script>
 
 <div class="cursorlight" id="cursorLight" aria-hidden="true"></div>
 
@@ -1155,30 +1156,31 @@
   </div>
 </div>
 
-<script src="fa/lenis.min.js?v=76"></script>
-<script src="fa/motion.js?v=76"></script>
-<script src="fa/dive.js?v=76"></script>
-<script src="fa/flourish.js?v=76"></script>
-<script src="fa/stage.js?v=76"></script>
-<script src="fa/bench.js?v=76"></script>
-<script src="fa/projects.js?v=76"></script>
-<script src="fa/hard.js?v=76"></script>
-<script src="fa/tags.js?v=76"></script>
-<script src="fa/journey.js?v=76"></script>
-<script src="fa/travel.js?v=76"></script>
-<script src="fa/notebook.js?v=76"></script>
-<script src="fa/reel.js?v=76"></script>
-<script src="fa/exploded.js?v=76"></script>
-<script src="fa/run.js?v=76"></script>
-<script src="fa/alphabeta.js?v=76"></script>
-<script src="fa/life.js?v=76"></script>
-<script src="fa/cursor.js?v=76"></script>
-<script src="fa/signal.js?v=76"></script>
-<script src="fa/lamp.js?v=76"></script>
-<script src="fa/about.js?v=76"></script>
-<script src="fa/toss.js?v=76"></script>
-<script src="fa/stepback.js?v=76"></script>
-<script src="fa/scenes.js?v=76"></script>
+<script src="fa/lenis.min.js?v=77"></script>
+<script src="fa/motion.js?v=77"></script>
+<script src="fa/dive.js?v=77"></script>
+<script src="fa/flourish.js?v=77"></script>
+<script src="fa/stage.js?v=77"></script>
+<script src="fa/bench.js?v=77"></script>
+<script src="fa/projects.js?v=77"></script>
+<script src="fa/hard.js?v=77"></script>
+<script src="fa/tags.js?v=77"></script>
+<script src="fa/journey.js?v=77"></script>
+<script src="fa/travel.js?v=77"></script>
+<script src="fa/notebook.js?v=77"></script>
+<script src="fa/reel.js?v=77"></script>
+<script src="fa/exploded.js?v=77"></script>
+<script src="fa/run.js?v=77"></script>
+<script src="fa/alphabeta.js?v=77"></script>
+<script src="fa/life.js?v=77"></script>
+<script src="fa/cursor.js?v=77"></script>
+<script src="fa/signal.js?v=77"></script>
+<script src="fa/lamp.js?v=77"></script>
+<script src="fa/about.js?v=77"></script>
+<script src="fa/toss.js?v=77"></script>
+<script src="fa/apart.js?v=77"></script>
+<script src="fa/stepback.js?v=77"></script>
+<script src="fa/scenes.js?v=77"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2667,6 +2669,8 @@
       onFeed: function (key) { if (FA.Monitor) FA.Monitor.feed(key); }
     });
   }
+  // ---------- press and hold on empty hero space: the hero comes apart (see fa/apart.js) ----------
+  if (window.FA && FA.Apart && stage) FA.Apart.mount({ pin: document.getElementById('heroPin'), stage: stage, words: document.querySelector('.hero-inner'), objs: objs });
 
   // ---------- nav: sliding glider, scroll progress, scrollspy ----------
   (function () {

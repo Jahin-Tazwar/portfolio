@@ -1,0 +1,37 @@
+/* Field Alive: the hero comes apart (fa/apart.js).
+   html.xo is the whole time it is open or settling back: the two stacks get depth. html.xo-open while it is held,
+   html.xo-lab once the parts have left, which draws the labels out. */
+html.xo .stage, html.xo .hero-pin { perspective: 1500px; }
+html.xo .scene, html.xo .orbit, html.xo .hero-inner { transform-style: preserve-3d; }
+html.xo .scene > .layer, html.xo .hero-inner > * { will-change: transform, translate; }
+html.xo .scene, html.xo .hero-inner { will-change: transform, rotate; }
+html.xo-open, html.xo-open * { user-select: none; -webkit-user-select: none; }
+/* the keycaps keep still while the room is open: their names would fight the labels */
+html.xo .obj .tip { opacity: 0 !important; }
+
+.xo-tags { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; z-index: 9; }
+/* a tag is the part's own box: a dashed outline, a dot at a corner, a short leader, and the tag name */
+.xo-tag { position: absolute; box-sizing: border-box; border: 1px dashed rgba(200,150,62,0.85); border-radius: 3px; opacity: 0; transition: opacity 0.14s ease; }
+.xo-tag::before { content: ""; position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--brass, #c8963e); box-shadow: 0 0 0 2px rgba(251,246,236,0.9); }
+.xo-tag::after { content: ""; position: absolute; background: var(--ink, #1e1b16); opacity: 0.55; transition: transform 0.14s ease; }
+.xo-tag b { position: absolute; white-space: nowrap; font: 600 0.68rem/1 var(--mono, ui-monospace, monospace); letter-spacing: 0; color: var(--paper-hi, #fbf6ec); background: var(--ink, #1e1b16); padding: 0.3rem 0.45rem; border-radius: 5px; box-shadow: 0 6px 14px rgba(30,27,22,0.22); opacity: 0; transition: opacity 0.14s ease, transform 0.14s ease; }
+/* the room's parts: named above the top left corner */
+.xo-tag.u::before { left: -4px; top: -4px; }
+.xo-tag.u::after { left: -0.5px; bottom: calc(100% + 2px); width: 1px; height: 16px; transform: scaleY(0); transform-origin: 50% 100%; }
+.xo-tag.u b { left: -6px; bottom: calc(100% + 18px); transform: translateY(4px); }
+/* a part whose top is covered: named off its left edge */
+.xo-tag.l::before { left: -4px; top: 34%; }
+.xo-tag.l::after { right: calc(100% + 2px); top: calc(34% + 2.5px); width: 16px; height: 1px; transform: scaleX(0); transform-origin: 100% 50%; }
+.xo-tag.l b { right: calc(100% + 18px); top: calc(34% - 7px); transform: translateX(4px); }
+/* the words: named in the gap to their right, level with the first line */
+.xo-tag.r::before { right: -4px; top: 7px; }
+.xo-tag.r::after { left: calc(100% + 2px); top: 9.5px; width: 16px; height: 1px; transform: scaleX(0); transform-origin: 0 50%; }
+.xo-tag.r b { left: calc(100% + 18px); top: 0; transform: translateX(-4px); }
+html.xo-lab .xo-tag { opacity: 1; transition: opacity 0.24s ease var(--d, 0ms); }
+html.xo-lab .xo-tag::after { transform: none; transition: transform 0.26s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--d, 0ms) + 80ms); }
+html.xo-lab .xo-tag b { opacity: 1; transform: none; transition: opacity 0.22s ease calc(var(--d, 0ms) + 160ms), transform 0.32s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--d, 0ms) + 160ms); }
+
+/* the one-time hint beside the pointer */
+.xo-hint { position: fixed; z-index: 90; pointer-events: none; font: 500 0.72rem/1 var(--mono, ui-monospace, monospace); color: var(--ink-soft, #5a5246); background: rgba(251,246,236,0.92); border: 1px solid var(--rule, rgba(30,27,22,0.12)); padding: 0.35rem 0.55rem; border-radius: 6px; opacity: 0; transform: translateY(4px); transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.23, 1, 0.32, 1); }
+.xo-hint.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .xo-tags, .xo-hint { display: none; } }
