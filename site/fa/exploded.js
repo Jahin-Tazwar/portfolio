@@ -513,10 +513,14 @@
       var nw = host.clientWidth < 560;
       if (nw !== narrow) { narrow = nw; root.classList.toggle('xv-nolabels', narrow || touch); }
       computeFit(); cam.style.transform = camTransform(); draw();
-      // the camera eases to its new fit, so the overlay follows it until it settles
-      track(reduce ? 60 : 950);
+      // the camera eases to its new fit, so the overlay follows it until it settles. A drawing well off the screen
+      // is hidden, so nobody sees the overlay follow: it is drawn once, where the camera comes to rest
+      if (near()) track(reduce ? 60 : 950);
+      else { clearTimeout(farT); farT = setTimeout(function () { if (host.isConnected) draw(); }, reduce ? 60 : 960); }
       if (host.clientWidth !== lastW) { lastW = host.clientWidth; sizeNotesSoon(); }
     }
+    var farT = 0;
+    function near() { var r = stage.getBoundingClientRect(), vh = window.FA && FA.vh ? FA.vh() : window.innerHeight; return r.bottom > -vh * 0.6 && r.top < vh * 1.6; }
     var lastW = host.clientWidth;
     var ro = window.ResizeObserver ? new ResizeObserver(function () { relayout(); }) : null;
     if (ro) ro.observe(stage); else window.addEventListener('resize', relayout);

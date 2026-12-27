@@ -11,8 +11,8 @@
 
 /* ---------------- the signal path (fa/signal.js) ---------------- */
 .sig { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; overflow: visible; }
-/* the layer folds to 0 to measure the page; under reduced motion the page-wide tiny transition would
-   keep its old height for that read, and the page could never get shorter (a strip under the footer) */
+/* the wire is many small drawings, each placed where it stands (left, top, size set by fa/signal.js);
+   none of them may animate its box, or a measurement could read a part still on its way */
 .sig { transition: none !important; }
 .sig path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .sig-ahead { stroke: var(--copper); stroke-opacity: 0.28; stroke-width: 1; stroke-dasharray: 1 5; }

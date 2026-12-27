@@ -13,14 +13,14 @@
    This file runs as soon as its markup is parsed (top of <body>), so the first paint is already the enclosure.
    FA.Open = { on, landed(fn), left() } */
 (function () {
-  var root = document.documentElement, box = document.getElementById('faOpen'), skipB = document.getElementById('faSkip');
+  var root = document.documentElement, box = document.getElementById('faOpen'), desk = document.getElementById('faDesk'), skipB = document.getElementById('faSkip');
   var landFns = [], landedYet = false, finished = false;
   function landed(fn) { if (landedYet) fn(); else landFns.push(fn); }
   function land() { if (landedYet) return; landedYet = true; var f = landFns; landFns = []; f.forEach(function (fn) { try { fn(); } catch (e) {} }); }
   var api = { on: false, landed: landed, left: function () { return 0; } };
   window.FA = window.FA || {}; FA.Open = api;
-  function gone() { if (box && box.parentNode) box.parentNode.removeChild(box); if (skipB && skipB.parentNode) skipB.parentNode.removeChild(skipB); }
-  if (!box || !root.classList.contains('fa-intro') || !window.requestAnimationFrame) { root.classList.remove('fa-intro', 'fa-still'); gone(); landedYet = true; return; }
+  function gone() { [box, desk, skipB].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); }); }
+  if (!box || !desk || !root.classList.contains('fa-intro') || !window.requestAnimationFrame) { root.classList.remove('fa-intro', 'fa-still'); gone(); landedYet = true; return; }
   api.on = true;
   var still = root.classList.contains('fa-still');
 
@@ -31,8 +31,8 @@
   function seg(t, a, b) { return c01((t - a) / (b - a)); }
   function f1(v) { return Math.round(v * 10) / 10; }
 
-  var desk = box.querySelector('.fo-desk'), wood = box.querySelector('.fo-wood'), shade = box.querySelector('.fo-shadow'),
-      glowEl = box.querySelector('.fo-glow'), ao = box.querySelector('.fo-ao'), floorEl = box.querySelector('.fo-floor'),
+  var wood = desk.querySelector('.fo-wood'), shade = desk.querySelector('.fo-shadow'),
+      glowEl = desk.querySelector('.fo-glow'), ao = box.querySelector('.fo-ao'), floorEl = box.querySelector('.fo-floor'),
       seam = box.querySelector('.fo-seam'), svg = box.querySelector('.fo-svg'), top = box.querySelector('.fo-top'),
       wallsG = svg.querySelector('.fo-walls'), rimP = svg.querySelector('.fo-rim'), frameP = svg.querySelector('.fo-frame'),
       lamp = svg.querySelector('#foLamp');
@@ -79,8 +79,6 @@
     H = st.H;
     var s = F / H, rs = F / (H - BH);
     var fl = cx - fx * s, ft = cy - fy * s, fr = cx + fx * s, fb = cy + fy * s;
-    desk.style.clipPath = 'polygon(evenodd, 0 0, ' + VW + 'px 0, ' + VW + 'px ' + VH + 'px, 0 ' + VH + 'px, 0 0, '
-      + f1(fl) + 'px ' + f1(ft) + 'px, ' + f1(fr) + 'px ' + f1(ft) + 'px, ' + f1(fr) + 'px ' + f1(fb) + 'px, ' + f1(fl) + 'px ' + f1(fb) + 'px, ' + f1(fl) + 'px ' + f1(ft) + 'px)';
     wood.style.transform = 'scale(' + (s / s0).toFixed(4) + ')';
     shade.style.transform = 'translate(' + f1(VW * 0.012 * rs) + 'px,' + f1(VH * 0.03 * rs) + 'px) scale(' + (rs * 1.2).toFixed(4) + ')';
     glowEl.style.transform = 'scale(' + (rs * 1.9).toFixed(4) + ')';
@@ -142,7 +140,7 @@
     var a1 = pl(0, -AS, BH), b1 = pl(0, AS, BH), ln = Math.hypot(b1[0] - a1[0], b1[1] - a1[1]);
     seam.style.transform = 'translate(' + f1(a1[0]) + 'px,' + f1(a1[1]) + 'px) rotate(' + (Math.atan2(b1[1] - a1[1], b1[0] - a1[0]) * 180 / Math.PI).toFixed(2) + 'deg) scaleX(' + (ln / 100).toFixed(4) + ')';
     seam.style.opacity = st.seam.toFixed(3);
-    box.style.opacity = (1 - st.out).toFixed(3);
+    box.style.opacity = desk.style.opacity = (1 - st.out).toFixed(3);
   }
 
   // ---------- the timeline (ms) ----------
@@ -188,10 +186,11 @@
     if (hero) hero.style.transformOrigin = f1(cx) + 'px ' + f1(cy) + 'px';
     if (still) {
       frame(stillState());
-      setTimeout(function () { land(); box.classList.add('fo-fade'); setTimeout(function () { finish(false); }, 650); }, 900);
+      setTimeout(function () { land(); box.classList.add('fo-fade'); desk.classList.add('fo-fade'); setTimeout(function () { finish(false); }, 650); }, 900);
       return;
     }
-    if (hero) hero.style.transform = 'scale(' + s0.toFixed(5) + ')';
+    // the room comes up over the bench, cut to the screen: the camera's scale turns that cut into the box's floor
+    if (hero) { hero.style.transform = 'scale(' + s0.toFixed(5) + ')'; hero.style.clipPath = 'inset(0 0 ' + f1(Math.max(0, hero.offsetHeight - VH)) + 'px 0)'; root.classList.add('fo-go'); }
     t0 = performance.now(); base = 0; speed = 1;
     raf = requestAnimationFrame(tick);
   }
@@ -211,9 +210,9 @@
     finished = true;
     cancelAnimationFrame(raf); raf = 0;
     if (!hero) hero = document.getElementById('top');
-    if (hero) { hero.style.transform = ''; hero.style.transformOrigin = ''; }
+    if (hero) { hero.style.transform = ''; hero.style.transformOrigin = ''; hero.style.clipPath = ''; }
     land();
-    root.classList.remove('fa-intro', 'fa-still');
+    root.classList.remove('fa-intro', 'fa-still', 'fo-go');
     gone();
     off();
     // the hero was scaled while the camera came in, so anything that measured it during the opening (the dive,
@@ -226,9 +225,12 @@
   function onKey(e) { if (!KEYS_IGNORED[e.key]) hurry(); }
   function onScroll() { if (window.scrollY > 2) hurry(); }
   function onHide() { if (document.hidden) finish(); }
+  // a phone fires resize while the page loads and whenever its address bar settles, at the same size or a bar's
+  // height off; only a real change of size (a turn of the phone, a resized window) ends the opening
+  function onResize() { var w = root.clientWidth || window.innerWidth, h = window.innerHeight; if (Math.abs(w - VW) > 2 || Math.abs(h - VH) > 160) finish(); }
   var evs = [['wheel', hurry, { passive: true }], ['touchstart', hurry, { passive: true }], ['pointerdown', hurry, { passive: true }],
              ['keydown', onKey, false], ['scroll', onScroll, { passive: true }], ['hashchange', hurry, false],
-             ['resize', function () { finish(); }, false], ['pagehide', function () { finish(); }, false]];
+             ['resize', onResize, false], ['pagehide', function () { finish(); }, false]];
   function on() { evs.forEach(function (e) { window.addEventListener(e[0], e[1], e[2]); }); document.addEventListener('visibilitychange', onHide); }
   function off() { evs.forEach(function (e) { window.removeEventListener(e[0], e[1], e[2]); }); document.removeEventListener('visibilitychange', onHide); }
   on();

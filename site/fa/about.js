@@ -103,7 +103,8 @@
     var band = el('div', 'ab-band');
     var desk = document.createElementNS(NS, 'svg'); desk.setAttribute('class', 'ab-desk'); desk.setAttribute('viewBox', '0 0 780 250');
     desk.setAttribute('aria-hidden', 'true'); desk.innerHTML = DESK;
-    var dark = el('div', 'ab-dark'), glow = el('div', 'ab-glow');
+    var dark = el('div', 'ab-dark'), glow = el('div', 'ab-glow'), bulb = el('div', 'ab-bulb');
+    bulb.setAttribute('aria-hidden', 'true');
     var labels = el('div', 'ab-labels');
     var count = el('p', 'ab-count'); count.setAttribute('aria-live', 'polite');
     var hits = el('div', 'ab-hits');
@@ -115,7 +116,7 @@
       hits.appendChild(b);
     });
     if (cp) { var slot = labels.querySelectorAll('.ab-label')[3].querySelector('.cp'); slot.innerHTML = cp.innerHTML; cp.remove(); }
-    [wall, trace, shade, words, cap, band, desk, dark, glow, lit, labels, hits, count].forEach(function (n) { pin.appendChild(n); });
+    [wall, trace, shade, words, cap, band, desk, dark, glow, lit, labels, hits, count, bulb].forEach(function (n) { pin.appendChild(n); });
     track.appendChild(pin);
     grid.style.display = 'none';
     grid.parentNode.insertBefore(track, grid);
@@ -218,7 +219,10 @@
     // ---------- a frame ----------
     var P = 0, on = false, raf = 0, last = 0, seen = true;
     var dwell = notes.map(function () { return 0; }), found = notes.map(function () { return false; }), nFound = 0, focusI = -1, focusT = 0;
-    function setv(k, v) { var c = pin._v || (pin._v = {}); if (c[k] !== v) { c[k] = v; pin.style.setProperty(k, v); } }
+    // Each value goes only onto the layers that read it. Set on the stage, a custom property is inherited by
+    // every element in the room, and the browser restyles all of them on every frame of the scroll
+    var uses = { '--bx': [dark, glow, lit, bulb], '--by': [dark, glow, lit, bulb], '--ba': [dark, glow, lit], '--cw': [dark, glow, lit], '--dk': [dark, glow], '--sh': [shade], '--mo': [shade] };
+    function setv(k, v) { var c = pin._v || (pin._v = {}); if (c[k] !== v) { c[k] = v; (uses[k] || [pin]).forEach(function (n) { n.style.setProperty(k, v); }); } }
     function frame(force, dt) {
       var p = still ? 0.9 : P;
       var k = at(p), hx = k[0], hy = k[1];

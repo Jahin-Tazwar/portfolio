@@ -44,10 +44,12 @@
       if (row.getBoundingClientRect().width > room) row.style.fontSize = (s * 0.97).toFixed(2) + 'px';
     };
     fit();
-    // measure in the real face: the 800 weight may not have been asked for yet when fonts.ready settles
-    if (document.fonts && document.fonts.load) document.fonts.load('800 100px "Bricolage Grotesque"').then(fit, fit);
-    window.addEventListener('load', fit);
-    window.addEventListener('resize', fit);
+    // measure in the real face: the 800 weight may not have been asked for yet when fonts.ready settles.
+    // While the opening plays, wait: it asks everything to measure again when it lands
+    var refit = function () { if (!document.documentElement.classList.contains('fa-intro')) fit(); };
+    if (document.fonts && document.fonts.load) document.fonts.load('800 100px "Bricolage Grotesque"').then(refit, refit);
+    window.addEventListener('load', refit);
+    window.addEventListener('resize', refit);
     if (reduce || !('IntersectionObserver' in window)) coda.classList.add('decoded');
     else {
       coda.classList.add('raw');

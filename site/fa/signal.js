@@ -15,25 +15,46 @@
     var start = opts.start, end = opts.end;
     if (!start || !end) return null;
 
-    var svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('class', 'sig'); svg.setAttribute('aria-hidden', 'true');
-    function mk(tag, cls, parent) { var e = document.createElementNS(NS, tag); e.setAttribute('class', cls); (parent || svg).appendChild(e); return e; }
-    var gStubs = mk('g', 'sig-stubs');
-    var ahead = mk('path', 'sig-ahead'), trace = mk('path', 'sig-trace'), echo = mk('path', 'sig-echo');
     var byte = document.createElement('div');
     byte.className = 'sig-byte'; byte.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(svg); document.body.appendChild(byte);
+    document.body.appendChild(byte);
+
+    /* The wire is drawn as many small drawings, not one. A single drawing would be as tall as the page, and a
+       phone gives a layer that size its own page of tiles: it then rasters the page twice on every scroll, and
+       pulls whatever sits above the wire into a third page-tall layer. Each part here is only as big as the
+       few hundred pixels of wire it holds, in page coordinates (its viewBox is where it stands).
+       The boxes are tight on purpose. Where the wire crosses a moving layer the browser lifts that part out of
+       the page, and every part touching it after; a box that reached into a build card would lift the whole
+       card with it */
+    function part() {
+      var s = document.createElementNS(NS, 'svg');
+      s.setAttribute('class', reduce ? 'sig still' : 'sig'); s.setAttribute('aria-hidden', 'true');
+      document.body.insertBefore(s, byte);
+      return s;
+    }
+    function place(s, x0, y0, x1, y1) {
+      var w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+      s.setAttribute('width', w.toFixed(1)); s.setAttribute('height', h.toFixed(1));
+      s.setAttribute('viewBox', x0.toFixed(1) + ' ' + y0.toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1));
+      s.style.left = x0.toFixed(1) + 'px'; s.style.top = y0.toFixed(1) + 'px';
+    }
+    function bounds(P, pad) {
+      var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      P.forEach(function (q) { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); });
+      return [x0 - pad, y0 - pad, x1 + pad, y1 + pad];
+    }
+    function mk(tag, cls, parent) { var e = document.createElementNS(NS, tag); e.setAttribute('class', cls); parent.appendChild(e); return e; }
 
     var ports = [].slice.call(document.querySelectorAll('[data-port]')).map(function (el) {
       var p = { id: el.getAttribute('data-port'), el: el, s: 0, on: false, fired: false };
-      p.stub = mk('path', 'sig-stub', gStubs); p.node = mk('circle', 'sig-node', gStubs); p.node.setAttribute('r', 3);
+      p.box = part(); p.stub = mk('path', 'sig-stub', p.box); p.node = mk('circle', 'sig-node', p.box); p.node.setAttribute('r', 3);
       return p;
     });
     // where the wire comes out of a scene it went into, a socket of its own
     var socks = [];
-    var gRuns = mk('g', 'sig-runs'); svg.insertBefore(gRuns, ahead);
-    ahead.remove(); trace.remove();
     var runs = [];
+    // the whole wire as one path, for the reply pulse; its drawing exists only while the pulse runs
+    var dAll = '', pageW = 0, pageH = 0;
 
     var pts = [], seg = [], total = 1, cur = 0, tgt = 0, raf = 0, ready = false, idleT = 0, started = false;
 
@@ -64,6 +85,26 @@
       var z = P[P.length - 1];
       return d + 'L' + z[0].toFixed(1) + ' ' + z[1].toFixed(1);
     }
+    // A run of corners cut into pieces about PIECE long, along the wire from length s0. Cuts fall only inside
+    // straight stretches, at least two corner radii from either end, so every corner keeps its curve and the
+    // pieces meet in a straight line
+    var PIECE = 360;
+    function pieces(P, s0) {
+      var out = [], cur = [P[0]], at = s0, from = s0, gap = 2 * 18 + 4;
+      for (var i = 1; i < P.length; i++) {
+        var a = P[i - 1], b = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), done = 0;
+        while (L - done > gap && (at + (L - done)) - from > PIECE) {
+          var cut = Math.max(done + gap, Math.min(L - gap, done + (from + PIECE - at)));
+          if (cut <= done || cut >= L - gap + 0.01) break;
+          var u = cut / L, q = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+          cur.push(q); out.push({ P: cur, s0: from, s1: at + (cut - done) });
+          at += cut - done; from = at; done = cut; cur = [q];
+        }
+        at += L - done; cur.push(b);
+      }
+      out.push({ P: cur, s0: from, s1: at });
+      return out;
+    }
 
     /* The route. The wire is not a rule down the margin: it is one cable that runs from scene to scene.
        - Beside ordinary sections it runs just left of that section's own text column, so it always reads as
@@ -74,11 +115,12 @@
          it at its top, x pixels in, and picks up again at its bottom. */
     function layout() {
       docH = 0;
-      // the wire's own layer is as tall as the page; fold it away before measuring, or the page could never get shorter
-      svg.style.height = '0px';
+      // the old parts come away before measuring: one left below a page that got shorter would hold it long
+      runs.forEach(function (r) { r.box.remove(); }); runs = [];
+      socks.forEach(function (c) { c._box.remove(); }); socks = [];
+      ports.forEach(function (p) { p.box.style.display = 'none'; });
       var W = doc.clientWidth, H = doc.scrollHeight, vh = window.innerHeight;
-      svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-      svg.style.height = H + 'px';
+      pageW = W; pageH = H;
       var narrow = W < 720, GAP = narrow ? 12 : 26, EDGE = narrow ? 6 : 12;
       // the text column of an ordinary section: the fallback for a scene that spans the whole width
       var ref = document.querySelector(opts.column || '#build .wrap') || document.body;
@@ -136,7 +178,6 @@
         var j = Math.max(Y + 18, before);
         to(X, j); to(x, j);
       }
-      socks.forEach(function (c) { c.remove(); }); socks = [];
       Q.forEach(function (q) {
         var p = q.p;
         q.x = near(q.x);
@@ -144,8 +185,9 @@
           jogTo(q.x, Math.min(q.top, q.sec > Y + 30 ? q.sec : q.top) - 40);
           to(q.x, q.top); p.plug = [q.x, q.top]; p.tipX = null;
           hide(q.x, q.bot);
-          var c = mk('circle', 'sig-node sig-sock', gStubs); c.setAttribute('r', 3); c.setAttribute('cx', q.x); c.setAttribute('cy', q.bot.toFixed(1));
-          socks.push(c); c._y = q.bot;
+          var sb = part(), c = mk('circle', 'sig-node sig-sock', sb); c.setAttribute('r', 3); c.setAttribute('cx', q.x); c.setAttribute('cy', q.bot.toFixed(1));
+          place(sb, q.x - 4.5, q.bot - 4.5, q.x + 4.5, q.bot + 4.5);
+          socks.push(c); c._y = q.bot; c._box = sb;
         } else if (q.kind === 'carry') {
           jogTo(q.x, q.sec > Y + 30 ? q.sec - 20 : q.cTop - 40);
           to(q.x, q.cTop - 14); to(q.cx, q.cTop - 14); to(q.cx, q.cTop);
@@ -163,8 +205,8 @@
 
       // lengths along the whole wire, hidden legs included: the byte travels inside a scene too, out of sight
       seg = []; total = 0; pts = [];
-      runs.forEach(function (r) { r.trace.remove(); r.ahead.remove(); }); runs = [];
-      var dAll = '';
+      dAll = '';
+      var RAD = narrow ? 10 : 18;
       legs.forEach(function (lg) {
         if (lg.P.length < 2) return;
         var s0 = total;
@@ -173,24 +215,32 @@
           seg.push({ a: a, b: b, s0: total, L: L, vis: lg.vis }); total += L; pts.push(b);
         }
         if (!lg.vis) return;
-        var d = pathD(lg.P, narrow ? 10 : 18);
-        var ah = mk('path', 'sig-ahead', gRuns), tr = mk('path', 'sig-trace', gRuns);
-        ah.setAttribute('d', d); tr.setAttribute('d', d);
-        var RL = tr.getTotalLength() || 1;
-        tr.style.strokeDasharray = RL + ' ' + RL;
-        runs.push({ trace: tr, ahead: ah, s0: s0, s1: total, L: RL });
-        dAll += d;
+        // Each piece of a run is its own small drawing: the dotted wire ahead and the lit trace over it. As the
+        // trace grows only the piece at its tip changes, so the browser redraws a few pixels around the tip.
+        // The dots carry on from piece to piece: each piece starts its dash pattern where the last one stopped
+        var along = 0;
+        pieces(lg.P, s0).forEach(function (pc) {
+          var box = part(), pd = pathD(pc.P, RAD), bb = bounds(pc.P, 2);
+          place(box, bb[0], bb[1], bb[2], bb[3]);
+          var ah = mk('path', 'sig-ahead', box); ah.setAttribute('d', pd);
+          var tr = mk('path', 'sig-trace', box); tr.setAttribute('d', pd);
+          var RL = tr.getTotalLength() || 1;
+          ah.style.strokeDashoffset = (along % 6).toFixed(2); along += RL;
+          tr.style.strokeDasharray = RL + ' ' + RL;
+          runs.push({ box: box, trace: tr, s0: pc.s0, s1: pc.s1, L: RL });
+        });
+        dAll += pathD(lg.P, RAD);
       });
-      echo.setAttribute('d', dAll);
       total = Math.max(1, total);
 
       ports.forEach(function (p) {
-        if (p.skip) { p.stub.setAttribute('d', ''); p.node.style.display = 'none'; p.s = total + 1; return; }
-        p.node.style.display = '';
+        if (p.skip) { p.stub.setAttribute('d', ''); p.s = total + 1; return; }
+        p.box.style.display = '';
         if (p.plug) {
           p.s = sAtPoint(p.plug);
           p.stub.setAttribute('d', '');
           p.node.setAttribute('cx', p.plug[0]); p.node.setAttribute('cy', p.plug[1].toFixed(1));
+          place(p.box, p.plug[0] - 4.5, p.plug[1] - 4.5, p.plug[0] + 4.5, p.plug[1] + 4.5);
         } else {
           var gx = xAtY(p.y);
           p.s = sAtY(p.y);
@@ -198,6 +248,8 @@
           p.stub.setAttribute('d', 'M' + gx + ' ' + p.y.toFixed(1) + 'H' + x2.toFixed(1));
           p.stub.style.strokeDasharray = sl + ' ' + sl; p.stub.style.setProperty('--sl', sl);
           p.node.setAttribute('cx', gx); p.node.setAttribute('cy', p.y.toFixed(1));
+          // the branch has square ends, so its box stops where the branch does
+          place(p.box, gx - 4.5, p.y - 4.5, x2 + 0.5, p.y + 4.5);
         }
       });
       socks.forEach(function (c) { c._s = sAtY(c._y); });
@@ -262,8 +314,13 @@
         lastCur = cur;
         runs.forEach(function (r) {
           var f = Math.max(0, Math.min(1, (cur - r.s0) / ((r.s1 - r.s0) || 1)));
-          var d = (r.L * (1 - f)).toFixed(1);
-          if (d !== r._d) { r._d = d; r.trace.style.strokeDashoffset = d; }
+          // a piece the signal has not reached is hidden outright, so no round cap is left as a dot at its start
+          var d = f <= 0 ? 'off' : (r.L * (1 - f)).toFixed(1);
+          if (d !== r._d) {
+            if (d === 'off') r.trace.style.visibility = 'hidden';
+            else { if (r._d === 'off' || r._d === undefined) r.trace.style.visibility = ''; r.trace.style.strokeDashoffset = d; }
+            r._d = d;
+          }
         });
         socks.forEach(function (c) { c.classList.toggle('on', cur >= c._s - 1); });
       }
@@ -293,7 +350,9 @@
     }
 
     var lay = 0;
-    function relayout() { if (!lay) lay = requestAnimationFrame(function () { lay = 0; layout(); }); }
+    // while the opening plays the room is scaled down, so anything measured in it is wrong, and the opening asks
+    // everything to measure again when it lands: wait for that rather than laying the wire out twice
+    function relayout() { if (document.documentElement.classList.contains('fa-intro')) return; if (!lay) lay = requestAnimationFrame(function () { lay = 0; layout(); }); }
     window.addEventListener('scroll', function () { aim(); }, { passive: true });
     window.addEventListener('resize', relayout);
     if (window.ResizeObserver) new ResizeObserver(relayout).observe(document.body);
@@ -305,7 +364,6 @@
     layout();
 
     if (reduce) {
-      svg.classList.add('still');
       ports.forEach(function (p) { power(p, true); });
     } else {
       // the byte is printed by the monitor before it travels
@@ -316,17 +374,22 @@
       }, opts.delay || 400);
     }
     // the reply: a bright pulse runs the whole wire backwards, from the contact section to the monitor
-    var echoAnim = null;
+    var echoAnim = null, echoBox = null;
     function reply(done) {
-      if (reduce || !echo.animate || !ready) { if (done) done(); return; }
+      if (reduce || !Element.prototype.animate || !ready || !dAll) { if (done) done(); return; }
       if (echoAnim) echoAnim.cancel();
+      if (echoBox) echoBox.remove();
+      // the pulse runs the whole page, so its drawing is page-sized, and it is made for the pulse and thrown away after
+      echoBox = part(); place(echoBox, 0, 0, pageW, pageH);
+      var echo = mk('path', 'sig-echo', echoBox); echo.setAttribute('d', dAll);
       var seg = 90, T = echo.getTotalLength() || total;
       echo.style.strokeDasharray = seg + ' ' + (T + seg);
       echoAnim = echo.animate([{ strokeDashoffset: -(T), opacity: 1 }, { strokeDashoffset: -(T * 0.04), opacity: 1, offset: 0.96 }, { strokeDashoffset: seg, opacity: 0 }],
         { duration: Math.max(1600, Math.min(3200, T * 0.32)), easing: 'cubic-bezier(0.6, 0, 0.35, 1)' });
-      echoAnim.onfinish = function () { echoAnim = null; if (done) done(); };
+      var box = echoBox;
+      echoAnim.onfinish = function () { echoAnim = null; box.remove(); if (echoBox === box) echoBox = null; if (done) done(); };
     }
-    return { relayout: relayout, svg: svg, byte: byte, reply: reply };
+    return { relayout: relayout, byte: byte, reply: reply };
   }
 
   window.FA = window.FA || {};

@@ -648,12 +648,13 @@
   /* the active link fills underneath as you read through its section */
   .nav .links a::after { content: ""; position: absolute; left: 0.7rem; right: 0.7rem; bottom: 2px; height: 2px; border-radius: 2px;
     background: var(--oxblood); transform: scaleX(var(--sp, 0)); transform-origin: left; opacity: 0; transition: opacity 0.25s; }
-  .nav .links a.active::after { opacity: 1; }
+  .nav .links a.active::after { opacity: 1; will-change: transform; }
   .nav .links a.active::before { content: ""; position: absolute; left: 0.7rem; right: 0.7rem; bottom: 2px; height: 2px; border-radius: 2px; background: rgba(162,51,39,0.14); }
   .nav .links.home .glider { opacity: 0; }
   /* phones have no links on the bar, so the whole page's progress rides along the pill's bottom edge instead */
   .nav .prog { display: none; position: absolute; left: 20px; right: 20px; bottom: 4px; height: 2px; overflow: hidden; border-radius: 2px; }
-  .nav .prog i { display: block; height: 100%; width: 100%; transform: scaleX(var(--p, 0)); transform-origin: left; background: var(--oxblood); border-radius: 2px; }
+  /* its own layer: the bar scales every frame of a scroll, and on its own layer that never repaints the nav */
+  .nav .prog i { display: block; height: 100%; width: 100%; transform: scaleX(var(--p, 0)); transform-origin: left; background: var(--oxblood); border-radius: 2px; will-change: transform; }
   @media (max-width: 920px) { .nav .prog { display: block; } }
 
 
@@ -852,22 +853,22 @@
     #orbit .obj:nth-child(7) { left: 66% !important; top: 74.5% !important; }
   }
 </style>
-<link rel="stylesheet" href="fa/exploded.css?v=68">
-<link rel="stylesheet" href="fa/life.css?v=68">
-<link rel="stylesheet" href="fa/cursor.css?v=68">
-<link rel="stylesheet" href="fa/alive.css?v=68">
-<link rel="stylesheet" href="fa/bench.css?v=68">
-<link rel="stylesheet" href="fa/stepback.css?v=68">
-<link rel="stylesheet" href="fa/reel.css?v=68">
-<link rel="stylesheet" href="fa/travel.css?v=68">
-<link rel="stylesheet" href="fa/about.css?v=68">
-<link rel="stylesheet" href="fa/run.css?v=68">
-<link rel="stylesheet" href="fa/open.css?v=68">
+<link rel="stylesheet" href="fa/exploded.css?v=76">
+<link rel="stylesheet" href="fa/life.css?v=76">
+<link rel="stylesheet" href="fa/cursor.css?v=76">
+<link rel="stylesheet" href="fa/alive.css?v=76">
+<link rel="stylesheet" href="fa/bench.css?v=76">
+<link rel="stylesheet" href="fa/stepback.css?v=76">
+<link rel="stylesheet" href="fa/reel.css?v=76">
+<link rel="stylesheet" href="fa/travel.css?v=76">
+<link rel="stylesheet" href="fa/about.css?v=76">
+<link rel="stylesheet" href="fa/run.css?v=76">
+<link rel="stylesheet" href="fa/open.css?v=76">
 </head>
 <body>
 <!-- the opening: a black box on the bench, and the camera goes down into it (fa/open.js) -->
+<div class="fo-desk" id="faDesk" aria-hidden="true"><i class="fo-wood"></i><i class="fo-shadow"></i><i class="fo-glow"></i></div>
 <div class="fa-open" id="faOpen" aria-hidden="true">
-  <div class="fo-desk"><i class="fo-wood"></i><i class="fo-shadow"></i><i class="fo-glow"></i></div>
   <i class="fo-floor"></i><i class="fo-ao"></i>
   <svg class="fo-svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
     <defs>
@@ -891,7 +892,7 @@
   </svg>
 </div>
 <button type="button" class="fo-skip" id="faSkip">Skip intro</button>
-<script src="fa/open.js?v=68"></script>
+<script src="fa/open.js?v=76"></script>
 
 <div class="cursorlight" id="cursorLight" aria-hidden="true"></div>
 
@@ -1154,30 +1155,30 @@
   </div>
 </div>
 
-<script src="fa/lenis.min.js?v=68"></script>
-<script src="fa/motion.js?v=68"></script>
-<script src="fa/dive.js?v=68"></script>
-<script src="fa/flourish.js?v=68"></script>
-<script src="fa/stage.js?v=68"></script>
-<script src="fa/bench.js?v=68"></script>
-<script src="fa/projects.js?v=68"></script>
-<script src="fa/hard.js?v=68"></script>
-<script src="fa/tags.js?v=68"></script>
-<script src="fa/journey.js?v=68"></script>
-<script src="fa/travel.js?v=68"></script>
-<script src="fa/notebook.js?v=68"></script>
-<script src="fa/reel.js?v=68"></script>
-<script src="fa/exploded.js?v=68"></script>
-<script src="fa/run.js?v=68"></script>
-<script src="fa/alphabeta.js?v=68"></script>
-<script src="fa/life.js?v=68"></script>
-<script src="fa/cursor.js?v=68"></script>
-<script src="fa/signal.js?v=68"></script>
-<script src="fa/lamp.js?v=68"></script>
-<script src="fa/about.js?v=68"></script>
-<script src="fa/toss.js?v=68"></script>
-<script src="fa/stepback.js?v=68"></script>
-<script src="fa/scenes.js?v=68"></script>
+<script src="fa/lenis.min.js?v=76"></script>
+<script src="fa/motion.js?v=76"></script>
+<script src="fa/dive.js?v=76"></script>
+<script src="fa/flourish.js?v=76"></script>
+<script src="fa/stage.js?v=76"></script>
+<script src="fa/bench.js?v=76"></script>
+<script src="fa/projects.js?v=76"></script>
+<script src="fa/hard.js?v=76"></script>
+<script src="fa/tags.js?v=76"></script>
+<script src="fa/journey.js?v=76"></script>
+<script src="fa/travel.js?v=76"></script>
+<script src="fa/notebook.js?v=76"></script>
+<script src="fa/reel.js?v=76"></script>
+<script src="fa/exploded.js?v=76"></script>
+<script src="fa/run.js?v=76"></script>
+<script src="fa/alphabeta.js?v=76"></script>
+<script src="fa/life.js?v=76"></script>
+<script src="fa/cursor.js?v=76"></script>
+<script src="fa/signal.js?v=76"></script>
+<script src="fa/lamp.js?v=76"></script>
+<script src="fa/about.js?v=76"></script>
+<script src="fa/toss.js?v=76"></script>
+<script src="fa/stepback.js?v=76"></script>
+<script src="fa/scenes.js?v=76"></script>
 <script>
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1942,7 +1943,8 @@
     });
   }
   var loomT = 0;
-  function loomSoon() { clearTimeout(loomT); loomT = setTimeout(function () { sizeNote(); drawLoom(); }, 120); }
+  // while the opening plays, wait: it asks everything to measure again when it lands
+  function loomSoon() { if (root.classList.contains('fa-intro')) return; clearTimeout(loomT); loomT = setTimeout(function () { sizeNote(); drawLoom(); }, 120); }
   window.addEventListener('resize', loomSoon);
   // the section slides in on reveal; draw again once it has settled
   constellEl.addEventListener('transitionend', function (e) { if (e.target === constellEl) loomSoon(); });

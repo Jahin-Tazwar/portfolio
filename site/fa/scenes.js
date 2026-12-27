@@ -179,7 +179,8 @@
     }
     layout();
     var lay = 0;
-    function relayout() { if (!lay) lay = requestAnimationFrame(function () { lay = 0; layout(); }); }
+    // while the opening plays, wait: it asks everything to measure again when it lands
+    function relayout() { if (document.documentElement.classList.contains('fa-intro')) return; if (!lay) lay = requestAnimationFrame(function () { lay = 0; layout(); }); }
     window.addEventListener('resize', relayout);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
     // the card's height follows its answer: keep the frame the size of the card it becomes

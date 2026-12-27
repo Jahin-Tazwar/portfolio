@@ -1,7 +1,8 @@
 /* Field Alive: About, after hours (fa/about.js). A room at night: the wall, the desk, the lamp, what the light
    falls on and the shadows it throws. Everything that moves is driven from about.js through a few custom
-   properties on the pinned stage: --dk (how dark the room is), --bx/--by (the bulb), --ba/--cw (the cone),
-   --sh and --mo (the shadows and how far they have gathered into the figure). */
+   properties: --dk (how dark the room is), --bx/--by (the bulb), --ba/--cw (the cone), --sh and --mo (the
+   shadows and how far they have gathered into the figure). The stage holds their starting values; about.js
+   writes each one only onto the layers that read it, so a frame restyles those layers and not the room. */
 #about.ab-on { padding: 0; overflow: visible; }
 #about.ab-on::before, #about.ab-on::after { display: none; }
 
@@ -64,11 +65,11 @@
           mask-image: conic-gradient(from calc(var(--ba) - 8deg) at var(--bx) var(--by), transparent 0deg, #000 9deg, #000 calc(var(--cw) + 7deg), transparent calc(var(--cw) + 16deg));
   mix-blend-mode: soft-light; transition: opacity 0.4s ease; }
 .ab.on .ab-glow { opacity: calc(0.4 + var(--dk) * 0.6); }
-.ab-pin::after { content: ""; position: absolute; z-index: 6; left: var(--bx); top: var(--by); width: 70px; height: 70px; margin: -35px 0 0 -35px;
+.ab-bulb { position: absolute; z-index: 6; left: var(--bx); top: var(--by); width: 70px; height: 70px; margin: -35px 0 0 -35px;
   border-radius: 50%; background: radial-gradient(circle, rgba(255, 240, 200, 0.85), rgba(255, 220, 150, 0.25) 35%, transparent 70%);
   opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
-.ab.on .ab-pin::after { opacity: 1; }
-.ab.warm .ab-glow, .ab.warm .ab-pin::after { animation: abWarm 0.7s linear; }
+.ab.on .ab-bulb { opacity: 1; }
+.ab.warm .ab-glow, .ab.warm .ab-bulb { animation: abWarm 0.7s linear; }
 @keyframes abWarm { 0% { opacity: 0; } 12% { opacity: 0.9; } 20% { opacity: 0.15; } 34% { opacity: 1; } 44% { opacity: 0.5; } 100% { opacity: 1; } }
 
 /* the notes on the wall: a faint trace everywhere, the words only where the light is */
