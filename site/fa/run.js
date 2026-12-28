@@ -230,7 +230,7 @@
     S.forEach(function (s) {
       var p = s.p;
       if (p.view && FA.Exploded) {
-        s.xv = FA.Exploded.mount(s.view, p, { reduce: reduce, touch: touch });
+        s.xv = FA.Exploded.mount(s.view, p, { reduce: reduce, touch: touch, reveal: function (st) { return reveal(st); } });
         var below = s.view.querySelector('.xv-below');
         if (below && s.parts) { s.parts.appendChild(below); s.parts.insertAdjacentHTML('afterbegin', '<h4 class="wi-h">The parts, and what each one does</h4>'); }
       } else s.view.innerHTML = '<div class="fx-none"><b>No drawing for this one yet.</b>Its source is linked below.</div>';
@@ -837,6 +837,16 @@
       return -1;
     }
     function jump(y, now) { o.scrollToY(y, now); }
+    // stacked, the notes open under the drawing: a part taken out from there is taken out where it can be seen.
+    // On the bench the drawing is always in front, so nothing moves. Returns how long to wait for the scroll.
+    function reveal(st) {
+      if (mode === 'run') return 0;
+      var r = st.getBoundingClientRect(), top = 76, vh = window.innerHeight;
+      if (r.top >= top - 2 && r.bottom <= vh + 2) return 0;
+      var room = vh - top, y = window.scrollY + r.top - top - Math.max(0, (room - r.height) * 0.25);
+      o.scrollToY(Math.max(0, y), reduce);
+      return reduce ? 0 : Math.min(700, 260 + Math.abs(y - window.scrollY) * 0.25);
+    }
     function go(id, opts) {
       opts = opts || {};
       if (insp >= 0) uninspect();

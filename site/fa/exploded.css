@@ -294,7 +294,7 @@
 }
 .xv-out.on { opacity: 1; translate: 0 0; }
 /* a drawing with unbuilt parts has a third key in its corner label, so the note leaves it more room */
-.xv:has(.xv-title span:nth-child(3)) .xv-out { max-width: min(31rem, calc(100% - 410px)); }
+@media (min-width: 721px) { .xv:has(.xv-title span:nth-child(3)) .xv-out { max-width: min(31rem, calc(100% - 410px)); } }
 /* a part set down under the note can still be picked up: only the button takes the pointer */
 .xv-out.on .xv-back { pointer-events: auto; }
 .xv-out p { margin: 0; }
@@ -306,7 +306,9 @@
 }
 .xv-back:hover, .xv-pull:hover { background: var(--oxblood); color: var(--paper-hi); }
 .xv-pull { margin-left: auto; font-size: 0.7rem; padding: 0.2rem 0.6rem; }
-@media (max-width: 720px) { .xv-out { left: 10px; right: 10px; bottom: 10px; max-width: none; } }
+/* narrow: the note is set under the drawing, in the flow, and takes room only while a part is out */
+.xv-sheet > .xv-out { position: relative; left: auto; bottom: auto; max-width: none; margin: 0 10px 10px; translate: none; }
+.xv-sheet > .xv-out:not(.on) { display: none; }
 @media (prefers-reduced-motion: reduce) { .xv-part.carry, .xv-part.home, .xv-out { transition: none; } }
 
 /* unplugging: wires pull taut, snap with a spark, and the packets that keep coming pile up at the gap */

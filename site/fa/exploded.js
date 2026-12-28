@@ -620,11 +620,23 @@
       }, 700);
     }
     if (outEl) outEl.addEventListener('click', function (e) { if (e.target.closest('.xv-back')) { putBack(true); stage.focus(); } });
+    // the notes can sit under the drawing (stacked builds), so the button may be pressed with the drawing off
+    // screen: the host brings it into view first and says how long that takes, and the part comes out on arrival
+    var pullDue = null;
     info.addEventListener('click', function (e) {
-      var b = e.target.closest('.xv-pull'); if (!b) return;
+      var b = e.target.closest('.xv-pull'); if (!b || pullDue) return;
       var i = +b.getAttribute('data-pull');
-      if (outI === i) putBack(true); else takeOut(i);
+      var go = function () { pullDue = null; if (outI === i) putBack(true); else takeOut(i); };
+      var wait = opts.reveal ? opts.reveal(stage) || 0 : 0;
+      if (wait > 0) pullDue = setTimeout(go, wait); else go();
     });
+    // on a narrow drawing the note would cover half of it, so it goes under the drawing instead
+    if (outEl && window.matchMedia) {
+      var narrowQ = window.matchMedia('(max-width: 720px)'), sheet = root.querySelector('.xv-sheet');
+      var seatOut = function () { if (narrowQ.matches) sheet.insertBefore(outEl, stage.nextSibling); else stage.insertBefore(outEl, stage.querySelector('.xv-title')); };
+      seatOut();
+      if (narrowQ.addEventListener) narrowQ.addEventListener('change', seatOut);
+    }
 
     // ---------- explode / reassemble ----------
     function setState(s) {
