@@ -264,3 +264,62 @@
 .xv.scrub .xv-wires, .xv.scrub .xv-tags { opacity: 1; transition: none; }
 .xv.scrub .xv-tag { pointer-events: none; }
 .xv.scrolled[data-state="exploded"] .xv-wires, .xv.scrolled[data-state="exploded"] .xv-tags { opacity: 1; transition: none; }
+
+/* ---------- pull a part out: the gap it leaves, what goes dark, and what the program says ---------- */
+.xv-slot { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; pointer-events: none; opacity: 0; transition: opacity 0.25s var(--out); }
+.xv-slot.on { opacity: 1; }
+.xv-slot i { position: absolute; box-sizing: border-box; }
+.xv-slot .xv-sb { border: 1px dashed rgba(162,51,39,0.3); background: rgba(162,51,39,0.05); }
+.xv-slot .xv-st { border: 1.5px dashed var(--oxblood); }
+.xv-part.out { --edge: var(--oxblood); cursor: grabbing; }
+.xv-part.out .xv-f.t { box-shadow: 0 0 0 1px rgba(162,51,39,0.25); }
+.xv-part.carry { transition: transform 0.14s var(--out); }
+.xv-part.home { transition: transform 0.52s cubic-bezier(0.25, 1.35, 0.45, 1); }
+.xv-part .xv-f { transition-delay: var(--dk, 0s); }
+.xv-part.starve .xv-f { opacity: 0.24; }
+.xv-shd.starve { opacity: 0.05 !important; }
+.xv-tag { transition: opacity 0.35s var(--out) var(--dk, 0s); }
+.xv-tag.starve { opacity: 0.35; }
+.xv-wires .fl.dead { opacity: 0.14; }
+.xv-wires .fl.cut { stroke: var(--oxblood); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.xv-wires.pk-stop .pk { fill: var(--oxblood); stroke: var(--oxblood); }
+/* a part that leaks: its wires still carry, but what comes out of the gap is wrong */
+.xv-wires .fl.leak { stroke: var(--oxblood); stroke-dasharray: 2 3; }
+.xv-wires.pk-bad .pk { fill: var(--oxblood); stroke: var(--oxblood); transition: opacity 0.18s, fill 0.2s, stroke 0.2s; }
+.xv-out {
+  position: absolute; z-index: 4; left: 20px; bottom: 16px; max-width: min(31rem, calc(100% - 330px));
+  display: flex; align-items: flex-end; gap: 0.75rem; padding: 0.6rem 0.75rem; border: 1px solid rgba(162,51,39,0.35);
+  background: var(--paper-hi); color: var(--ink-soft); font-size: 0.82rem; line-height: 1.45;
+  opacity: 0; translate: 0 6px; pointer-events: none; transition: opacity 0.22s var(--out), translate 0.22s var(--out);
+}
+.xv-out.on { opacity: 1; translate: 0 0; }
+/* a drawing with unbuilt parts has a third key in its corner label, so the note leaves it more room */
+.xv:has(.xv-title span:nth-child(3)) .xv-out { max-width: min(31rem, calc(100% - 410px)); }
+/* a part set down under the note can still be picked up: only the button takes the pointer */
+.xv-out.on .xv-back { pointer-events: auto; }
+.xv-out p { margin: 0; }
+.xv-out b { color: var(--oxblood); font-weight: 600; }
+.xv-out code, .xv-info dd code { font-family: var(--mono); font-size: 0.76rem; color: var(--ink); }
+.xv-back, .xv-pull {
+  flex: none; font-family: var(--body); font-weight: 600; font-size: 0.74rem; cursor: pointer; border-radius: 100px;
+  padding: 0.3rem 0.7rem; border: 1px solid var(--oxblood); color: var(--oxblood); background: none;
+}
+.xv-back:hover, .xv-pull:hover { background: var(--oxblood); color: var(--paper-hi); }
+.xv-pull { margin-left: auto; font-size: 0.7rem; padding: 0.2rem 0.6rem; }
+@media (max-width: 720px) { .xv-out { left: 10px; right: 10px; bottom: 10px; max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .xv-part.carry, .xv-part.home, .xv-out { transition: none; } }
+
+/* unplugging: wires pull taut, snap with a spark, and the packets that keep coming pile up at the gap */
+.xv[data-state="exploded"] .xv-part.can-pull { cursor: grab; }
+.xv-part.tug { transition: transform 0.4s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.xv-wires .fl.taut { stroke: var(--copper, #b8692c); }
+.xv-wires .spark { fill: none; stroke: var(--oxblood); stroke-width: 1.6; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.xv-wires .spark.go { animation: xvSpark 0.5s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes xvSpark { from { opacity: 1; transform: scale(0.35); } to { opacity: 0; transform: scale(2.3); } }
+.xv-wires .pq { fill: var(--dusk-1, #f0c178); stroke: var(--wood, #241c14); stroke-width: 1.4; opacity: 0; transition: opacity 0.18s, fill 0.2s, stroke 0.2s; }
+.xv-wires .pq.on { opacity: 1; }
+.xv-wires .pq.stuck { fill: var(--oxblood); stroke: var(--oxblood); }
+.xv-hint.cue { animation: xvCue 1.6s var(--out); }
+@keyframes xvCue { 0%, 60% { color: var(--oxblood); } 100% { color: inherit; } }
+@media (prefers-reduced-motion: reduce) { .xv-wires .pq, .xv-wires .spark { display: none; } .xv-part.tug { transition: none; } .xv-part .xv-f { transition-delay: 0s; } }
+.xv-pulled .xv-stage, .xv[data-state="exploded"] .xv-stage:has(.can-pull) { -webkit-user-select: none; user-select: none; }

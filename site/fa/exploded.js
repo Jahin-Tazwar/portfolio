@@ -67,8 +67,18 @@
       var sw = pt.box[0] + 22, sd = pt.box[1] + 22;
       sceneHtml += '<i class="xv-shd" data-i="' + i + '" style="left:' + (-sw / 2) + 'px;top:' + (-sd / 2) + 'px;width:' + sw + 'px;height:' + sd + 'px"></i>';
     });
+    // a part that can be pulled out leaves a dashed slot where it sat, so the gap has a place
+    var pulls = parts.some(function (pt) { return pt.without; });
     parts.forEach(function (pt, i) {
-      sceneHtml += '<div class="xv-part k-' + pt.kind + '" data-i="' + i + '">' + partFaces(pt)
+      if (!pt.without) return;
+      var w = pt.box[0], d = pt.box[1], h = pt.box[2];
+      sceneHtml += '<div class="xv-slot" data-s="' + i + '" style="transform:translate3d(' + pt.e[0] + 'px,' + pt.e[1] + 'px,' + pt.e[2] + 'px)">'
+        + '<i class="xv-sb" style="left:' + (-w / 2) + 'px;top:' + (-d / 2) + 'px;width:' + w + 'px;height:' + d + 'px"></i>'
+        + '<i class="xv-st" style="left:' + (-w / 2) + 'px;top:' + (-d / 2) + 'px;width:' + w + 'px;height:' + d + 'px;transform:translateZ(' + h + 'px)"></i>'
+        + '<i class="xv-port" style="transform:translateZ(' + h + 'px)"></i></div>';
+    });
+    parts.forEach(function (pt, i) {
+      sceneHtml += '<div class="xv-part k-' + pt.kind + (pt.without && !touch ? ' can-pull' : '') + '" data-i="' + i + '">' + partFaces(pt)
         + '<i class="xv-port" style="transform:translateZ(' + pt.box[2] + 'px)"></i></div>';
     });
     function status(pt) { return pt.kind === 'ghost' ? 'planned' : (pt.status || ''); }
@@ -80,11 +90,12 @@
         + '<span class="fi">' + esc(pt.file) + '</span></span></button></li>';
     }).join('');
     // the line beside the button finishes its sentence: take it apart, then pick a part. Once it is apart, it says how to turn it
-    function hintFor(s) { return s === 'exploded' ? (touch ? 'Tap a part' : 'Drag to turn it') : (touch ? 'then tap a part to see what it does' : 'then pick a part to see what it does'); }
+    function hintFor(s) { return s === 'exploded' ? (touch ? 'Tap a part' : pulls ? 'Drag a block out to unplug it' : 'Drag to turn it') : (touch ? 'then tap a part to see what it does' : 'then pick a part to see what it does'); }
     var label = 'How ' + strip(proj.name) + ' is built: a drawing of its ' + parts.length + ' parts';
     var keys = touch
       ? 'Take it apart with the button, then tap a part to read about it. The same parts are listed below the drawing.'
       : 'Enter or Space takes it apart and puts it back together. Arrow keys turn it, Home resets the angle, Escape clears the selected part. The same parts are listed below the drawing.';
+    if (pulls) keys += ' Pick a part, then Take it out in its notes to hear what breaks without it.';
 
     host.innerHTML =
       '<div class="xv' + (touch ? ' xv-touch' : '') + '" data-state="assembled" style="--xv-h:' + (view.h || 380) + 'px">'
@@ -100,6 +111,7 @@
       + '<div class="xv-hud"><button type="button" class="xv-go" aria-pressed="false">Take it apart</button>'
       + '<span class="xv-hint">' + hintFor('assembled') + '</span>'
       + '<button type="button" class="xv-reset">Reset view</button></div>'
+      + (pulls ? '<div class="xv-out" aria-live="polite"></div>' : '')
       + '<div class="xv-title" aria-hidden="true"><span><b>' + esc(proj.name) + '</b></span><span>drawn from the source</span>'
       + (unbuilt ? '<span class="xv-key"><i></i>not built yet</span>' : '') + '</div>'
       + '</div>'
@@ -114,6 +126,12 @@
     var hintEl = root.querySelector('.xv-hint');
     var goBtn = root.querySelector('.xv-go'), resetBtn = root.querySelector('.xv-reset'), info = root.querySelector('.xv-info');
     var listBtns = [].slice.call(root.querySelectorAll('.xv-list button'));
+    var slotEls = {}, slotPorts = {}, outEl = root.querySelector('.xv-out');
+    // a pulled part: which one, how far from its slot (scene px) and how high it is held
+    var outI = null, outOff = [0, 0], outZ = 0, dead = {}, starve = {}, stopAt = -1, cutJ = -1, seeds = [], leaking = false;
+    // tether: a part lifted from its slot whose wires have not snapped yet; they stretch with it until SNAP
+    var tether = null, SNAP = 100, snapT = -1e9, sparkDue = false, darkOrder = [], dkT = 0;
+    [].slice.call(root.querySelectorAll('.xv-slot')).forEach(function (sl) { var i = +sl.getAttribute('data-s'); slotEls[i] = sl; slotPorts[i] = sl.querySelector('.xv-port'); });
     if (narrow || touch) root.classList.add('xv-nolabels');
 
     // overlay elements, built once and moved each frame
@@ -179,8 +197,9 @@
       parts.forEach(function (pt, i) {
         var c = state === 'exploded' ? pt.e : pt.a;
         var lift = (state === 'exploded' && sel === i) ? 14 : 0;
+        if ((i === outI || i === tether) && state === 'exploded') { c = [pt.e[0] + outOff[0], pt.e[1] + outOff[1], pt.e[2]]; lift = outZ; }
         var k0 = (state === 'exploded' ? i : (n - 1 - i)) / Math.max(1, n - 1);
-        var delay = (!animate || reduce) ? 0 : Math.round(spread * Math.pow(k0, 0.72));
+        var delay = (!animate || reduce || i === outI || i === tether) ? 0 : Math.round(spread * Math.pow(k0, 0.72));
         maxDelay = Math.max(maxDelay, delay);
         partEls[i].style.transitionDelay = delay + 'ms';
         shdEls[i].style.transitionDelay = delay + 'ms';
@@ -208,11 +227,19 @@
       if (!sr.width) return;
       svg.setAttribute('viewBox', '0 0 ' + sr.width + ' ' + sr.height);
       var P = portEls.map(function (p) { var r = p.getBoundingClientRect(); return [r.left - sr.left, r.top - sr.top]; });
+      var PL = P;
+      if (outI != null && slotPorts[outI]) {
+        var rs = slotPorts[outI].getBoundingClientRect(), S = [rs.left - sr.left, rs.top - sr.top], ts = performance.now() - snapT;
+        PL = P.slice(); PL[outI] = S;
+        if (ts < 520 && !reduce) { var sp = 1 - Math.exp(-ts / 75) * Math.cos(ts / 46); PL[outI] = [P[outI][0] + (S[0] - P[outI][0]) * sp, P[outI][1] + (S[1] - P[outI][1]) * sp]; }
+        if (sparkDue) { sparkDue = false; spark.setAttribute('cx', P[outI][0].toFixed(1)); spark.setAttribute('cy', P[outI][1].toFixed(1)); spark.classList.remove('go'); void spark.getBBox(); spark.classList.add('go'); }
+      }
+      var stretch = tether != null ? Math.min(1, Math.hypot(outOff[0], outOff[1]) / SNAP) : 0;
       var cx = 0, cy = 0; P.forEach(function (q) { cx += q[0]; cy += q[1]; }); cx /= P.length; cy /= P.length;
       var active = sel != null ? sel : hover;
 
       links.forEach(function (l) {
-        var ia = parts.indexOf(l.a), ib = parts.indexOf(l.b), A = P[ia], B = P[ib];
+        var ia = parts.indexOf(l.a), ib = parts.indexOf(l.b), A = PL[ia], B = PL[ib];
         var dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1;
         var bow = l.opt === 'curve' ? 0.32 : 0.14;
         var nx = -dy / len, ny = dx / len; if (ny > 0) { nx = -nx; ny = -ny; } // bow upward on screen
@@ -221,16 +248,23 @@
         var la = Math.hypot(ua[0], ua[1]) || 1, lb = Math.hypot(ub[0], ub[1]) || 1;
         var A2 = [A[0] + ua[0] / la * trim, A[1] + ua[1] / la * trim], B2 = [B[0] + ub[0] / lb * trim, B[1] + ub[1] / lb * trim];
         l.path.setAttribute('d', 'M' + A2[0].toFixed(1) + ' ' + A2[1].toFixed(1) + 'Q' + C[0].toFixed(1) + ' ' + C[1].toFixed(1) + ' ' + B2[0].toFixed(1) + ' ' + B2[1].toFixed(1));
-        var hot = active != null && (ia === active || ib === active), dim = active != null && !hot;
+        var hot = active != null && (ia === active || ib === active), dim = active != null && !hot && outI == null;
         var mk = 'url(#' + (hot ? 'xvH' : 'xvA') + id + ')';
-        l.path.setAttribute('marker-end', l.opt === 'planned' ? '' : mk);
-        l.path.setAttribute('marker-start', l.opt === 'both' ? mk : '');
+        var j = links.indexOf(l), isCut = j === cutJ, isDead = !!dead[j] && !isCut;
+        if (isCut) mk = 'url(#xvH' + id + ')';
+        l.path.setAttribute('marker-end', l.opt === 'planned' || isDead ? '' : mk);
+        l.path.setAttribute('marker-start', l.opt === 'both' && !isDead && !isCut ? mk : '');
+        l.path.classList.toggle('dead', isDead); l.path.classList.toggle('cut', isCut);
+        l.path.classList.toggle('leak', leaking && (ia === outI || ib === outI));
+        var taut = tether != null && (ia === tether || ib === tether);
+        l.path.classList.toggle('taut', taut); l.path.style.strokeWidth = taut ? (1.3 + 1.1 * stretch).toFixed(2) : '';
         l.path.classList.toggle('hot', hot); l.path.classList.toggle('dim', dim);
         var M = [0.25 * A[0] + 0.5 * C[0] + 0.25 * B[0], 0.25 * A[1] + 0.5 * C[1] + 0.25 * B[1]];
         l.text.setAttribute('x', M[0].toFixed(1)); l.text.setAttribute('y', (M[1] - 5).toFixed(1));
         l.text.classList.toggle('hot', hot); l.text.classList.toggle('dim', dim);
       });
 
+      if (stream && !sRaf) streamPaint(performance.now());
       // balloons: pushed outward from the drawing's centre, then nudged apart
       var T = P.map(function (q) {
         var dx = q[0] - cx, dy = q[1] - cy, d = Math.hypot(dx, dy);
@@ -246,7 +280,7 @@
       }
       T.forEach(function (t, i) {
         t[0] = Math.max(24, Math.min(sr.width - 24, t[0])); t[1] = Math.max(58, Math.min(sr.height - 22, t[1]));
-        var tg = tags[i], on = active === i, dim = active != null && !on;
+        var tg = tags[i], on = active === i, dim = active != null && !on && outI == null;
         tg.style.left = t[0].toFixed(1) + 'px'; tg.style.top = t[1].toFixed(1) + 'px';
         tg.classList.toggle('flip', t[0] < P[i][0] - 4 || t[0] > sr.width - 150);
         tg.classList.toggle('on', on); tg.classList.toggle('dim', dim);
@@ -265,36 +299,114 @@
     var flow = links.filter(function (l) { return l.opt !== 'planned'; });
     var pk = el('rect', 'pk'); pk.setAttribute('width', 9); pk.setAttribute('height', 9); pk.setAttribute('rx', 1.5);
     var pkRaf = 0, pkT0 = 0, pkSeen = false, pkLast = -1, SEG = 760, GAP = 240, REST = 1100;
-    function pkStop() { if (pkRaf) cancelAnimationFrame(pkRaf); pkRaf = 0; svg.classList.remove('pk-on'); flow.forEach(function (l) { l.path.classList.remove('live'); }); }
+    // run: the legs the packet walks. With a part out and nothing blocked behind it, it walks only the live ones;
+    // a part that leaks lets it through, and from just past the gap the packet carries bad data (badFrom)
+    var run = flow, badFrom = -1;
+    function pkStop() { streamStop(); if (pkRaf) cancelAnimationFrame(pkRaf); pkRaf = 0; svg.classList.remove('pk-on', 'pk-stop', 'pk-bad'); flow.forEach(function (l) { l.path.classList.remove('live'); }); }
     function pkStart(delay) {
       if (reduce || !flow.length || !pkSeen || state !== 'exploded') return;
+      if (outI != null && stopAt >= 0) { streamStart(delay); return; }
+      run = outI == null ? flow : flow.filter(function (l) { return leaking || !dead[links.indexOf(l)]; });
+      badFrom = -1;
+      if (leaking) for (var b = 0; b < run.length; b++) if (run[b].a === parts[outI] || run[b].b === parts[outI]) { badFrom = b; break; }
+      if (!run.length) return;
       pkT0 = performance.now() + (delay || 0); pkLast = -1;
       if (!pkRaf) pkRaf = requestAnimationFrame(pkFrame);
     }
     function pkFrame(now) {
       pkRaf = 0;
       if (state !== 'exploded' || !pkSeen) { pkStop(); return; }
-      var t = now - pkT0, cyc = flow.length * (SEG + GAP) + REST;
+      if (stream) { svg.classList.remove('pk-on'); return; } // the stream carries it while a part blocks the way
+      var t = now - pkT0, cyc = run.length * (SEG + GAP) + REST;
       if (t < 0) { pkRaf = requestAnimationFrame(pkFrame); return; }
       // two full passes, then rest; coming back into view or taking it apart again starts it over
       if (t >= cyc * 2) { pkStop(); return; }
       t = t % cyc;
       var k = Math.floor(t / (SEG + GAP)), u = (t - k * (SEG + GAP)) / SEG;
-      flow.forEach(function (l, j) { l.path.classList.toggle('live', j === k && u <= 1); });
-      if (k >= flow.length || u > 1) { svg.classList.remove('pk-on'); }
+      svg.classList.remove('pk-stop');
+      flow.forEach(function (l) { l.path.classList.toggle('live', l === run[k] && u <= 1); });
+      svg.classList.toggle('pk-bad', badFrom >= 0 && (k > badFrom || (k === badFrom && u > 0.5)));
+      if (k >= run.length || u > 1) { svg.classList.remove('pk-on'); }
       else {
-        var l = flow[k], L = l.path.getTotalLength(), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        var l = run[k], L = l.path.getTotalLength(), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
         var q = l.path.getPointAtLength(e * L);
         pk.setAttribute('x', (q.x - 4.5).toFixed(1)); pk.setAttribute('y', (q.y - 4.5).toFixed(1));
         svg.classList.add('pk-on');
         var key = Math.floor((now - pkT0) / cyc) * 100 + k;
         if (u > 0.94 && key !== pkLast) {
           pkLast = key;
-          var rx = partEls[parts.indexOf(l.b)];
+          var rx = parts.indexOf(l.b) === outI ? null : partEls[parts.indexOf(l.b)];
           if (rx) { rx.classList.remove('rx'); void rx.offsetWidth; rx.classList.add('rx'); }
         }
       }
       pkRaf = requestAnimationFrame(pkFrame);
+    }
+    // ---------- the stream: with a part out, packets keep coming and pile up at the gap ----------
+    // One leaves the input every EMIT ms, walks the live legs, runs most of the way along the cut wire, stops
+    // dead and shakes; the next parks just behind it. After QMAX it goes quiet (nothing animates). Plugging
+    // the part back in sends the queue through the rest of the flow in a rush, front of the queue first.
+    var pool = [], stream = null, sRaf = 0, SEGS = 620, GAPS = 80, SEGR = 240, QMAX = 5, EMIT = 760;
+    var spark = el('circle', 'spark'); spark.setAttribute('r', 7);
+    function pkEl(n) { if (!pool[n]) { var r = el('rect', 'pq'); r.setAttribute('width', 9); r.setAttribute('height', 9); r.setAttribute('rx', 1.5); pool[n] = r; } return pool[n]; }
+    function streamStop() { if (sRaf) cancelAnimationFrame(sRaf); sRaf = 0; stream = null; pool.forEach(function (r) { r.classList.remove('on', 'stuck'); }); }
+    function streamStart(delay) {
+      streamStop();
+      if (reduce || !pkSeen || outI == null || stopAt < 0 || state !== 'exploded') return;
+      // the packets walk only the chain that leads to the wire they stop on, traced back to where input comes in
+      var pre = [], cur = flow[stopAt].a, seen = {};
+      while (cur && !seen[cur.id] && seeds.indexOf(parts.indexOf(cur)) < 0) {
+        seen[cur.id] = 1;
+        var feed = null;
+        for (var k = stopAt - 1; k >= 0; k--) if (flow[k].b === cur && !dead[links.indexOf(flow[k])]) { feed = flow[k]; break; }
+        if (!feed) break;
+        pre.unshift(feed); cur = feed.a;
+      }
+      stream = { t0: performance.now() + (delay || 0), pre: pre, at: flow[stopAt], post: flow.slice(stopAt), pk: [], q: 0, rush: false };
+      sRaf = requestAnimationFrame(streamFrame);
+    }
+    function ez(u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+    function ptOn(l, f) { var pa = l.path; return pa.getPointAtLength(Math.max(0, Math.min(1, f)) * pa.getTotalLength()); }
+    function parkF(q, l) { var L = l.path.getTotalLength() || 1; return Math.max(0.08, 0.72 - q * 13 / L); }
+    function streamPaint(now) {
+      var st = stream, busy = false, per = SEGS + GAPS, np = st ? st.pre.length : 0;
+      if (!st) return false;
+      if (!st.rush) { while (st.pk.length < QMAX && now >= st.t0 + st.pk.length * EMIT) st.pk.push({ t0: st.t0 + st.pk.length * EMIT, q: -1 }); if (st.pk.length < QMAX) busy = true; }
+      st.pk.forEach(function (p, n) {
+        var r = pkEl(n), q = null, jx = 0, stuck = false, e, leg, u;
+        if (st.rush) {
+          e = now - p.go;
+          if (p.q < 0) q = null;
+          else if (e < 0) { q = ptOn(st.at, parkF(p.q, st.at)); stuck = true; busy = true; }
+          else {
+            leg = Math.floor(e / SEGR); u = (e % SEGR) / SEGR;
+            if (leg < st.post.length) { var f0 = leg === 0 ? parkF(p.q, st.at) : 0; q = ptOn(st.post[leg], f0 + (1 - f0) * ez(u)); busy = true; }
+          }
+        } else {
+          e = now - p.t0;
+          if (p.q >= 0) {
+            q = ptOn(st.at, parkF(p.q, st.at)); stuck = true;
+            var h = now - p.hit; if (h < 380) { jx = Math.sin(h / 22) * 3 * (1 - h / 380); busy = true; }
+          } else if (e >= 0) {
+            busy = true; leg = Math.floor(e / per);
+            if (leg < np) q = ptOn(st.pre[leg], ez(Math.min(1, (e - leg * per) / SEGS)));
+            else {
+              u = Math.min(1, (e - np * per) / (SEGS * 0.8));
+              q = ptOn(st.at, (1 - Math.pow(1 - u, 3)) * parkF(st.q, st.at));
+              if (u >= 1) { p.q = st.q++; p.hit = now; }
+            }
+          }
+        }
+        r.classList.toggle('on', !!q); r.classList.toggle('stuck', stuck);
+        if (q) { r.setAttribute('x', (q.x - 4.5 + jx).toFixed(1)); r.setAttribute('y', (q.y - 4.5).toFixed(1)); }
+      });
+      if (st.rush && !busy) { streamStop(); setTimeout(function () { pkStart(200); }, 0); return false; }
+      return busy;
+    }
+    function streamFrame(now) {
+      sRaf = 0;
+      if (!stream) return;
+      if (state !== 'exploded' || !pkSeen) { streamStop(); return; }
+      if (streamPaint(now)) sRaf = requestAnimationFrame(streamFrame);
     }
     var pkIO = window.IntersectionObserver ? new IntersectionObserver(function (es) {
       pkSeen = es[0].isIntersecting;
@@ -324,7 +436,8 @@
         if (l[3] === 'both') return '<li>trades ' + lab + ' with ' + esc(other) + plan + '</li>';
         return l[0] === pt.id ? '<li>sends ' + lab + ' to ' + esc(other) + plan + '</li>' : '<li>gets ' + lab + ' from ' + esc(other) + plan + '</li>';
       }).join('');
-      info.innerHTML = '<h4><span class="n" aria-hidden="true">' + pt.n + '</span>' + esc(pt.name) + statusHtml(pt) + '</h4><code>' + esc(pt.file) + '</code>'
+      var pullBtn = pt.without ? '<button type="button" class="xv-pull" data-pull="' + i + '">' + (outI === i ? 'Put it back' : 'Take it out') + '</button>' : '';
+      info.innerHTML = '<h4><span class="n" aria-hidden="true">' + pt.n + '</span>' + esc(pt.name) + statusHtml(pt) + pullBtn + '</h4><code>' + esc(pt.file) + '</code>'
         + '<dl><dt>What it does</dt><dd>' + pt.what + '</dd><dt>Why it exists</dt><dd>' + pt.why + '</dd>'
         + (talk ? '<dt>Talks to</dt><dd><ul>' + talk + '</ul></dd>' : '')
         + '<dt>Built with</dt><dd class="tech">' + pt.tech.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</dd></dl>';
@@ -354,9 +467,9 @@
       info.style.minHeight = max + 'px';
     }
     function paintSel() {
-      var a = sel != null ? sel : hover;
-      partEls.forEach(function (p, i) { p.classList.toggle('on', a === i); p.classList.toggle('dim', a != null && a !== i); });
-      shdEls.forEach(function (s, i) { s.classList.toggle('dim', a != null && a !== i); });
+      var a = sel != null ? sel : hover, quiet = outI != null; // with a part out, only what it cut off goes dark
+      partEls.forEach(function (p, i) { p.classList.toggle('on', a === i); p.classList.toggle('dim', !quiet && a != null && a !== i); });
+      shdEls.forEach(function (s, i) { s.classList.toggle('dim', !quiet && a != null && a !== i); });
       listBtns.forEach(function (b, i) { b.setAttribute('aria-pressed', String(sel === i)); });
     }
     function select(i, fromList) {
@@ -371,9 +484,152 @@
       draw();
     }
 
+    // ---------- pull a part out: the drawing behaves as the program would without it ----------
+    // Input comes in at the sources (view.from, or else the first part). Everything that can no longer be reached
+    // from one goes dark, every link that touches the gap or leaves a dark part goes dead, and the packet runs
+    // up to the first dead wire it can still reach and piles up there. A part's own note (projects.js, without)
+    // says what the real program does at that point:
+    //   cuts    links that carry nothing for a reason the graph cannot see
+    //   spares  parts that keep working anyway (they count as sources while this part is out)
+    //   leaks   the program keeps running without it, worse: nothing goes dark, the wires to the gap leak,
+    //           and the packet goes through the gap and comes out carrying bad data
+    // A part no flow link touches (a frame, a check that watches from the side, a part not built yet) never goes dark.
+    function computeOut() {
+      dead = {}; starve = {}; stopAt = -1; cutJ = -1; seeds = []; leaking = false;
+      if (outI == null) { darkOrder = []; return; }
+      var gone = parts[outI], w = gone.without, cuts = w.cuts || [], reach = {}, touched = {};
+      var isCut = function (l) { return cuts.some(function (c) { return c[0] === l.a.id && c[1] === l.b.id; }); };
+      leaking = !!w.leaks;
+      (view.from || [parts[0].id]).concat(w.spares || []).forEach(function (id) {
+        var i = parts.indexOf(byId[id]); if (i >= 0 && i !== outI && seeds.indexOf(i) < 0) seeds.push(i);
+      });
+      seeds.forEach(function (i) { reach[i] = true; });
+      flow.forEach(function (l) { touched[parts.indexOf(l.a)] = touched[parts.indexOf(l.b)] = true; });
+      for (var go = true; go;) {
+        go = false;
+        flow.forEach(function (l) {
+          var ia = parts.indexOf(l.a), ib = parts.indexOf(l.b);
+          if (ia === outI || ib === outI || isCut(l)) return;
+          if (reach[ia] && !reach[ib]) { reach[ib] = true; go = true; }
+          if (l.opt === 'both' && reach[ib] && !reach[ia]) { reach[ia] = true; go = true; }
+        });
+      }
+      if (!leaking) parts.forEach(function (p, i) { if (i !== outI && touched[i] && !reach[i]) starve[i] = true; });
+      darkOrder = [];
+      flow.forEach(function (l) { [l.b, l.a].forEach(function (pt) { var i = parts.indexOf(pt); if (starve[i] && darkOrder.indexOf(i) < 0) darkOrder.push(i); }); });
+      parts.forEach(function (p, i) { if (starve[i] && darkOrder.indexOf(i) < 0) darkOrder.push(i); });
+      links.forEach(function (l, j) {
+        var ia = parts.indexOf(l.a), ib = parts.indexOf(l.b);
+        if (isCut(l) || (!leaking && (ia === outI || ib === outI || starve[ia] || starve[ib]))) dead[j] = true;
+      });
+      if (leaking) return; // the packet goes through: no pile-up
+      for (var k = 0; k < flow.length; k++) {
+        var j = links.indexOf(flow[k]), ia = parts.indexOf(flow[k].a);
+        if (dead[j] && reach[ia]) { stopAt = k; cutJ = j; break; }
+      }
+    }
+    function paintOut(dl, gap) {
+      dl = dl || {};
+      var mx = 0; Object.keys(dl).forEach(function (k) { mx = Math.max(mx, dl[k]); });
+      partEls.forEach(function (e, i) { e.style.setProperty('--dk', (dl[i] || 0) + 'ms'); });
+      tags.forEach(function (t, i) { t.style.setProperty('--dk', (dl[i] || 0) + 'ms'); });
+      links.forEach(function (l) {
+        var ia = parts.indexOf(l.a), ib = parts.indexOf(l.b);
+        var d = ia === gap || ib === gap ? 0 : dl[ia] != null ? dl[ia] : dl[ib] != null ? dl[ib] : 0;
+        l.path.style.transitionDelay = d ? d + 'ms' : '';
+      });
+      clearTimeout(dkT);
+      if (mx) dkT = setTimeout(function () {
+        partEls.forEach(function (e) { e.style.removeProperty('--dk'); }); tags.forEach(function (t) { t.style.removeProperty('--dk'); });
+        links.forEach(function (l) { l.path.style.transitionDelay = ''; });
+      }, mx + 700);
+      partEls.forEach(function (e, i) { e.classList.toggle('starve', !!starve[i]); e.classList.toggle('out', i === outI); });
+      shdEls.forEach(function (e, i) { e.classList.toggle('starve', !!starve[i]); });
+      tags.forEach(function (t, i) { t.classList.toggle('starve', !!starve[i]); });
+      Object.keys(slotEls).forEach(function (k) { slotEls[k].classList.toggle('on', +k === outI); });
+      root.classList.toggle('xv-pulled', outI != null);
+      if (outEl) {
+        if (outI == null) { outEl.innerHTML = ''; outEl.classList.remove('on'); }
+        else {
+          var w = parts[outI].without;
+          outEl.innerHTML = '<p><b>Without ' + esc(w.the) + '</b> ' + w.says + '</p><button type="button" class="xv-back">Put it back</button>';
+          outEl.classList.add('on');
+        }
+      }
+    }
+    function takeOut(i, off, z) {
+      if (!parts[i] || !parts[i].without) return;
+      if (state !== 'exploded') setState('exploded');
+      if (outI != null && outI !== i) putBack(false);
+      tether = null; unplugged = true; try { sessionStorage.setItem('fa-unplugged', '1'); } catch (x) {}
+      outI = i; outOff = off || [0, 92]; outZ = z == null ? 38 : z;
+      snapT = performance.now(); sparkDue = !reduce;
+      computeOut();
+      var dl = {}; if (!reduce) darkOrder.forEach(function (k, n) { dl[k] = 140 + n * 300; });
+      paintOut(dl, i); paintSel();
+      partEls[i].classList.remove('home', 'tug'); partEls[i].classList.add('carry');
+      place(false); notes(); track(reduce ? 60 : 900);
+      pkStop(); if (stopAt >= 0) streamStart(reduce ? 0 : 420); else pkStart(reduce ? 0 : 420);
+    }
+    function putBack(animate) {
+      if (outI == null) return;
+      var i = outI, order = darkOrder.slice(), rush = !!(animate && !reduce && stream && stream.pk.some(function (p) { return p.q >= 0; }));
+      outI = null; outOff = [0, 0]; outZ = 0;
+      if (rush) {
+        // the queue goes through as the part seats: the front packet first, the rest close behind
+        var t0 = performance.now(); stream.rush = true;
+        stream.pk.forEach(function (p) { p.go = t0 + 430 + Math.max(0, p.q) * 110; });
+        if (!sRaf) sRaf = requestAnimationFrame(streamFrame);
+      } else streamStop();
+      computeOut();
+      var dl = {}; if (animate && !reduce) order.forEach(function (k, n) { dl[k] = 430 + (n + 1) * SEGR; });
+      paintOut(dl, -1); paintSel();
+      partEls[i].classList.remove('carry');
+      if (animate && !reduce) {
+        partEls[i].classList.add('home');
+        setTimeout(function () { partEls[i].classList.remove('home'); var e = partEls[i]; e.classList.remove('rx'); void e.offsetWidth; e.classList.add('rx'); }, 430);
+      }
+      place(false); notes(); track(reduce ? 60 : 800);
+      if (animate && !rush) { pkStop(); pkStart(reduce ? 0 : 520); }
+    }
+    // a tethered part let go before its wires snapped springs back into its slot
+    function springHome(i) {
+      tether = null; outOff = [0, 0]; outZ = 0;
+      var e = partEls[i]; e.classList.remove('carry', 'tug');
+      if (!reduce) { e.classList.add('home'); setTimeout(function () { e.classList.remove('home'); }, 620); }
+      place(false); track(reduce ? 60 : 760);
+    }
+    // the cue: a block tugs at its wires and drops back, so a visitor sees the parts come loose
+    var unplugged = false, cued = false;
+    try { unplugged = !!sessionStorage.getItem('fa-unplugged'); } catch (x) {}
+    function tug(i, dist) {
+      if (reduce || touch || drag || outI != null || tether != null || state !== 'exploded' || !parts[i] || !parts[i].without) return;
+      tether = i; outOff = [0, dist]; outZ = 16;
+      var e = partEls[i]; e.classList.remove('home', 'carry'); e.classList.add('tug');
+      place(false); track(1300);
+      setTimeout(function () { if (tether === i && !drag) springHome(i); }, 560);
+    }
+    function cueSoon() {
+      if (!pulls || touch || reduce || unplugged || cued) return;
+      setTimeout(function () {
+        if (unplugged || cued || !pkSeen || state !== 'exploded' || drag || root.classList.contains('scrub')) return;
+        var c = view.cue ? parts.indexOf(byId[view.cue]) : -1;
+        if (c < 0) { var can = []; parts.forEach(function (p, i) { if (p.without) can.push(i); }); c = can[Math.floor(can.length / 2)]; }
+        cued = true; tug(c, 30);
+        if (hintEl) { hintEl.classList.remove('cue'); void hintEl.offsetWidth; hintEl.classList.add('cue'); }
+      }, 700);
+    }
+    if (outEl) outEl.addEventListener('click', function (e) { if (e.target.closest('.xv-back')) { putBack(true); stage.focus(); } });
+    info.addEventListener('click', function (e) {
+      var b = e.target.closest('.xv-pull'); if (!b) return;
+      var i = +b.getAttribute('data-pull');
+      if (outI === i) putBack(true); else takeOut(i);
+    });
+
     // ---------- explode / reassemble ----------
     function setState(s) {
       if (s === state) return;
+      if (s !== 'exploded') { putBack(false); tether = null; }
       // every call here is somebody's choice (a click, a key, a jump to this build), so scroll leaves it be
       manual = s; root.classList.remove('scrub', 'scrolled'); scrubClear(); prog = -1;
       state = s; root.setAttribute('data-state', s);
@@ -386,7 +642,7 @@
         root.classList.add('crouch');
         setTimeout(function () { root.classList.remove('crouch'); if (state === 'exploded') { place(true); track(settle + 200); } }, 110);
         notes(); track(400);
-        setTimeout(function () { if (state === 'exploded') pkStart(0); }, 110 + 900);
+        setTimeout(function () { if (state === 'exploded') { pkStart(0); cueSoon(); } }, 110 + 900);
         return;
       }
       place(true); notes();
@@ -426,7 +682,7 @@
     function settled() { return calm && state === 'exploded' && !drag && !root.classList.contains('scrub') && !root.classList.contains('crouch') && performance.now() >= until; }
     function hitAt(x, y) {
       var e = document.elementFromPoint(x, y);
-      if (!e || !stage.contains(e) || e.closest('.xv-hud')) return null;
+      if (!e || !stage.contains(e) || e.closest('.xv-hud, .xv-out')) return null;
       var t = e.closest('.xv-tag, .xv-part');
       return t ? +t.getAttribute('data-i') : null;
     }
@@ -460,9 +716,14 @@
     }
     stage.addEventListener('click', function (e) {
       if (suppress) { suppress = false; return; }
-      if (e.target.closest('.xv-hud')) return;
+      if (e.target.closest('.xv-hud, .xv-out')) return;
       var part = e.target.closest('.xv-part');
-      if (part) { if (state !== 'exploded') { setState('exploded'); return; } select(+part.getAttribute('data-i')); return; }
+      if (part) {
+        if (state !== 'exploded') { setState('exploded'); return; }
+        var pi = +part.getAttribute('data-i'); select(pi);
+        if (sel === pi && pulls && parts[pi].without && outI == null) tug(pi, 22);
+        return;
+      }
       if (state !== 'exploded') return;
       if (sel != null) { sel = null; place(false); track(500); paintSel(); notes(); draw(); }
     });
@@ -473,13 +734,35 @@
     }
     if (!touch) {
       stage.addEventListener('pointerdown', function (e) {
-        if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('.xv-hud, .xv-tag')) return;
-        drag = { x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch, moved: false };
+        if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('.xv-hud, .xv-tag, .xv-out')) return;
+        var pe = state === 'exploded' && pulls ? e.target.closest('.xv-part') : null, pi = pe ? +pe.getAttribute('data-i') : -1;
+        drag = { x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch, moved: false, part: pi >= 0 && parts[pi].without ? pi : -1 };
+        if (drag.part >= 0) {
+          drag.off = outI === drag.part ? outOff.slice() : [0, 0];
+          // no text selection and no native drag: either one cancels the pointer stream mid-pull
+          e.preventDefault(); var gs = window.getSelection && window.getSelection(); if (gs && !gs.isCollapsed) gs.removeAllRanges();
+        }
       });
+      stage.addEventListener('dragstart', function (e) { if (pulls) e.preventDefault(); });
       window.addEventListener('pointermove', onMove = function (e) {
         if (!drag) return;
         var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+        if (drag.part >= 0) {
+          if (!drag.moved) { drag.moved = true; cand = null; if (hover != null) preview(null); }
+          // the pointer moves the part across the floor: undo the camera's turn and tilt for the screen delta
+          var f = fit.exploded, a = yaw * Math.PI / 180, pc = pitch * Math.PI / 180;
+          var x1 = dx / f.s, y1 = dy / (f.s * Math.max(0.3, Math.cos(pc)));
+          var ox = drag.off[0] + x1 * Math.cos(a) + y1 * Math.sin(a), oy = drag.off[1] - x1 * Math.sin(a) + y1 * Math.cos(a);
+          var r = Math.hypot(ox, oy), cap = 180; if (r > cap) { ox *= cap / r; oy *= cap / r; }
+          if (outI === drag.part) { outOff = [ox, oy]; outZ = 52; place(false); track(260); return; }
+          if (outI != null) putBack(true);
+          if (tether !== drag.part) { tether = drag.part; partEls[tether].classList.remove('home', 'tug'); partEls[tether].classList.add('carry'); }
+          var rr = Math.hypot(ox, oy);
+          if (rr > SNAP) takeOut(drag.part, [ox, oy], 52); // the wires give
+          else { outOff = [ox, oy]; outZ = 10 + 34 * rr / SNAP; place(false); track(260); }
+          return;
+        }
         if (!drag.moved) { drag.moved = true; stage.classList.add('drag'); cand = null; if (hover != null) preview(null); }
         yaw = Math.max(base - YAW_RANGE, Math.min(base + YAW_RANGE, drag.yaw + dx * 0.3));
         pitch = Math.max(PITCH_MIN, Math.min(PITCH_MAX, drag.pitch - dy * 0.22));
@@ -488,6 +771,15 @@
       window.addEventListener('pointerup', onUp = function () {
         if (!drag) return;
         if (drag.moved) { suppress = true; setTimeout(function () { suppress = false; }, 0); stage.classList.remove('drag'); }
+        if (drag.part >= 0 && tether === drag.part) springHome(drag.part);
+        else if (drag.part >= 0 && drag.moved && outI === drag.part) {
+          // dropped near its slot it seats itself; anywhere else it is set down beside the build
+          // a held part floats above the floor, so it looks over its slot while it sits a little behind it
+          var la = yaw * Math.PI / 180, lb = -outZ * Math.tan(pitch * Math.PI / 180);
+          var gx = outOff[0] - lb * Math.sin(la), gy = outOff[1] - lb * Math.cos(la);
+          if (Math.hypot(outOff[0], outOff[1]) < 44 || Math.hypot(gx, gy) < 50) putBack(true);
+          else { outZ = 26; place(false); track(500); }
+        }
         drag = null; askHover();
       });
     }
@@ -500,6 +792,7 @@
       else if (k === 'ArrowDown') pitch = Math.max(PITCH_MIN, pitch - 4);
       else if (k === 'Home') { yaw = base; pitch = PITCH; }
       else if (k === 'Enter' || k === ' ') { setState(state === 'exploded' ? 'assembled' : 'exploded'); }
+      else if (k === 'Escape' && outI != null) { putBack(true); }
       else if (k === 'Escape' && sel != null) { sel = null; place(false); paintSel(); notes(); }
       else used = false;
       if (used) { e.preventDefault(); viewChanged(); track(reduce ? 60 : 950); }
@@ -592,13 +885,14 @@
           state = 'exploded'; root.setAttribute('data-state', 'exploded');
           goBtn.setAttribute('aria-pressed', 'true'); goBtn.textContent = 'Put it back together';
           if (hintEl) hintEl.textContent = hintFor('exploded');
-          notes(); pkStart(150); askHover(); // a still pointer over a part picks it up now the drawing has settled
+          notes(); pkStart(150); cueSoon(); askHover(); // a still pointer over a part picks it up now the drawing has settled
         }
         place(false); cam.style.transform = camTransform(); draw();
         return;
       }
       root.classList.remove('scrolled');
       if (state === 'exploded') {
+        putBack(false);
         state = 'assembled'; root.setAttribute('data-state', 'assembled');
         goBtn.setAttribute('aria-pressed', 'false'); goBtn.textContent = 'Take it apart';
         if (hintEl) hintEl.textContent = hintFor('assembled');
